@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use g-lam in your work, please cite it as below."
+title: "g-lam: a fast, robust Lambert solver with exact first- and second-order sensitivities"
+version: 1.0.0
+license: Apache-2.0
+type: software
+authors:
+  - family-names: "Güven"
+    given-names: "Ozan"
+repository-code: "https://github.com/ozan-g/g-lam"
+keywords:
+  - Lambert's problem
+  - astrodynamics
+  - orbital boundary-value problem
+  - sensitivities

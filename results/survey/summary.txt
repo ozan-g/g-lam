@@ -1,0 +1,79 @@
+FAILS beyond max(1e-8,10 kappa) or unsolved (+ existence errors on mrev)
+set                  n     g-lam      izzo   gooding    ivlam2       ccs   ccs_api    excali exact_v22fex_oldenhuis lh_thorne    lh_der
+main              5000         0         0         0         0         0         0         0      1641         0         0        46
+hyperbolic        5000         0         0         0         0         0         0         0      5000         0         0         0
+nearpara          5000         0         0         0         0         0         0         0      2529         4         0      1867
+longtof           5000         0      1789         0         0         0         0         0        64      1766         0         0
+near180           5000         0         0         0         0         0         0         0      1655         0         0       116
+near0             5000         0         0         0         0         0         0         0      1947         1         0        32
+near360           5000         0         0         0         0         0         0         0      1810         0         0        67
+nearsame          5000         0       390         0      3457         0         0         0      4728      2289        17       142
+x_ratio           3000         0         2         0         0         0         0         0      1033         0         2        41
+x_sigma_tiny      3000         0       710         0      3000       326       326         0      2796      1758         2       733
+x_ultrafast       3000         0       118         0      3000      1287      1295         0      3000         0      1509         0
+x_ultralong       3000         0       588         0         0         0         0         0      2997      3000         0         0
+mrev1             1959         0         0         0         0         0         0         0         -         0         -       126
+mrev5             1927         0         0         0         0         0         0         0         -         0         -       102
+mrev20            1924         0         0         0         0         0         0         0         -         0         -        35
+mrev100           1927         0         0      1715         0         0         0         0         -         0         -        24
+mrev1000           964         0         0       883         0         0         0         0         -         0         -         1
+mrev10000          976         0         0       952         0         0         0         0         -         0         -         0
+mrev100000         959         0         0       959         0         0         0         0         -         0         -         0
+mrev_nearmin1     1500         0         0         0       951         0         0         0         -      1142         -      1500
+mrev_nearmin10    1500         0         0         2       930         0         0         0         -      1241         -      1500
+mrev_far1         1500         0         0         0         0         0         0         0         -      1390         -         0
+mrev_far10        1500         0         0         0         0         0         0         0         -      1346         -         0
+mrev_nearsame1    1500         0        65         0      1050        89        91         0         -       824         -       268
+mrev_nearsame10   1500         0        16        42      1046       138       142         0         -       882         -       177
+x_mrev_edge       1500         0         0         0         1         0         0         0         -      1467         -         1
+x_mrev_hugeM      1448         0         0      1451         0        34        34         0         -         0         -         1
+x_mrev_tight      1053       117        91       441       951       462       466       586         -       951         -       951
+TOTAL                        117      3769      6445     14386      2336      2354       586     29200     18061      1530      7730
+
+MAX ERROR
+set                  n     g-lam      izzo   gooding    ivlam2       ccs   ccs_api    excali exact_v22fex_oldenhuis lh_thorne    lh_der
+main              5000   1.1e-14   4.9e-13   1.6e-14   2.8e-13   1.5e-13   2.1e-13   1.8e-14       inf   9.3e-13   2.7e-12       inf
+hyperbolic        5000   2.9e-15   4.2e-13   4.4e-15   2.3e-13   1.6e-09   2.0e-09   4.4e-15       inf   7.8e-13   1.2e-10   6.6e-12
+nearpara          5000   1.7e-14   8.8e-13   1.7e-14   4.0e-13   8.7e-15   2.9e-14   1.2e-10       inf       inf   9.2e-12       inf
+longtof           5000   1.8e-14       inf   5.0e-14   3.7e-13   8.8e-15   2.9e-14   2.1e-14   6.8e-04       inf   3.6e-13   1.1e-10
+near180           5000   1.2e-12   7.2e-11   1.2e-12   2.5e-11   4.7e-12   4.3e-12   4.7e-12       inf   1.4e-10   1.3e-10       inf
+near0             5000   4.0e-13   4.1e-10   6.7e-13   2.8e-13   6.7e-13   6.2e-13   4.8e-13       inf   6.0e-08   4.2e-10       inf
+near360           5000   3.4e-13   5.5e-11   7.5e-13   4.3e-10   7.5e-13   7.5e-13   8.0e-13       inf   2.1e-10   4.3e-09       inf
+nearsame          5000   1.6e-09       inf   2.5e-08       inf   7.9e-09   1.3e-08   4.8e-09       inf       inf   4.8e-08       inf
+x_ratio           3000   4.6e-14   2.8e-08   1.6e-12   4.1e-11   9.7e-14   3.1e-13   6.8e-14       inf   6.3e-10   2.8e-08       inf
+x_sigma_tiny      3000   2.5e-05       inf   8.8e-05       inf       inf       inf   2.3e-05       inf       inf   5.0e-04       inf
+x_ultrafast       3000   1.1e-15       inf   1.7e-15       inf       inf       inf   1.1e-15       inf   1.0e-12       inf   1.0e-13
+x_ultralong       3000   1.6e-14       inf   3.7e-14   5.2e-13   7.3e-15   5.9e-14   2.9e-14   2.0e+00       inf   1.8e-13   8.5e-11
+mrev1             1959   6.0e-14   3.4e-12   6.0e-14   3.0e-12   6.5e-14   2.0e-13   6.5e-14         -   7.3e-13         -       inf
+mrev5             1927   3.5e-14   1.2e-12   3.8e-14   1.1e-12   7.9e-14   2.4e-13   2.4e-13         -   2.0e-13         -       inf
+mrev20            1924   2.8e-14   1.2e-12   1.8e-10   6.0e-12   1.6e-13   2.2e-13   2.2e-13         -   6.7e-13         -   2.1e+00
+mrev100           1927   4.8e-13   1.5e-13   2.7e-05   3.1e-13   3.2e-13   2.6e-13   3.6e-13         -   2.0e-13         -   1.7e+00
+mrev1000           964   3.8e-14   1.6e-13   3.5e-02   1.5e-13   9.3e-13   9.3e-13   1.5e-14         -   4.5e-14         -   3.9e-01
+mrev10000          976   8.0e-15   2.1e-13   6.8e-01   1.9e-13   6.6e-12   6.6e-12   4.8e-14         -   4.8e-14         -   4.4e-10
+mrev100000         959   1.6e-14   2.4e-14   3.2e+00   3.8e-14   1.2e-10   1.2e-10   2.8e-14         -   3.2e-14         -   7.9e-13
+mrev_nearmin1     1500   6.5e-09   3.7e-09   5.3e-09       inf   5.6e-09   6.2e-09   8.1e-09         -       inf         -       inf
+mrev_nearmin10    1500   3.7e-08   2.9e-08   1.3e-07       inf   1.3e-07   1.3e-07   1.3e-07         -       inf         -       inf
+mrev_far1         1500   5.3e-15   4.9e-14   7.5e-14   1.9e-13   7.6e-15   9.0e-15   8.2e-15         -       inf         -   1.8e-11
+mrev_far10        1500   2.1e-14   6.3e-13   8.1e-11   2.5e-13   4.3e-14   9.0e-14   5.9e-14         -       inf         -   1.5e-10
+mrev_nearsame1    1500   1.2e-09       inf   1.7e-08       inf       inf       inf   3.0e-09         -       inf         -       inf
+mrev_nearsame10   1500   2.1e-09       inf   1.2e-07       inf       inf       inf   2.0e-09         -       inf         -       inf
+x_mrev_edge       1500   6.4e-13   1.8e-10   7.1e-13       inf   5.0e-12   1.3e-11   5.0e-12         -       inf         -   2.5e-06
+x_mrev_hugeM      1448   6.6e-13   1.8e-10       inf   1.4e-10   6.5e-08   6.5e-08   5.2e-12         -   4.2e-11         -   2.6e-06
+x_mrev_tight      1053       inf       inf       inf       inf   2.6e-06   5.9e-06   5.9e-06         -       inf         -       inf
+
+TIME, ns per call (min of 7 interleaved reps; multi-rev: both solutions)
+set              g-lam      izzo   gooding    ivlam2       ccs   ccs_api    excali exact_v22fex_oldenhuis lh_thorne    lh_der
+main               111       146       293       173       196       296       196       608       685       846      2419
+hyperbolic          97        99       248       171       195       288       207        13       749       944     12804
+nearpara           107       154       328       164       148       241       177       429       720      1450       955
+longtof             95       170       280       192       164       266       174       877       681       742      1180
+near180            111       138       268       175       200       299       193       604       644       813      2201
+near0              110       147       285       177       196       285       202       603       713       845      2643
+near360            101       148       284       168       183       279       185       605       723       825      3201
+nearsame           173       172       256        95       478       560       199       585      1227      1122      4928
+mrev1              287       379       665       394       370       551       374         -      1438         -      2427
+mrev5              254       368       657       387       504       688       372         -      1477         -      2502
+mrev20             251       365       652       384       504       687       413         -      1486         -      2713
+mrev100            247       363       707       381       500       682       409         -      1477         -      2803
+mrev1000           247       362      1498       380       500       682       408         -      1466         -      3115
+mrev100000         246       358     87073       408       500       680       407         -      1462         -      3819

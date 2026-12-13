@@ -1,0 +1,13 @@
+# Public glam::solve (lambert.hpp) per call, data/time_main.bin (1 M problems), min of 15 passes,
+# Apple M2, one core, clang 21.0.0 (clang-2100.1.1.101) -O3 -mcpu=native. 'before' = lambert.hpp/glam.hpp/sens.hpp at git HEAD
+# (before the plane-normal and units changes), 'after' = working tree. Alternated 5 times. 2026-11-27
+before 1000000 cases, public glam::solve: 117.7 ns (min of 15)
+after  1000000 cases, public glam::solve: 116.3 ns (min of 15)
+before 1000000 cases, public glam::solve: 118.3 ns (min of 15)
+after  1000000 cases, public glam::solve: 116.3 ns (min of 15)
+before 1000000 cases, public glam::solve: 117.7 ns (min of 15)
+after  1000000 cases, public glam::solve: 116.2 ns (min of 15)
+before 1000000 cases, public glam::solve: 117.7 ns (min of 15)
+after  1000000 cases, public glam::solve: 116.2 ns (min of 15)
+before 1000000 cases, public glam::solve: 117.6 ns (min of 15)
+after  1000000 cases, public glam::solve: 116.3 ns (min of 15)

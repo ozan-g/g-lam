@@ -1,0 +1,45 @@
+acc main 14:59:54
+acc hyperbolic 14:59:54
+acc nearpara 14:59:54
+acc longtof 14:59:54
+acc near180 14:59:54
+acc near0 14:59:54
+acc near360 14:59:54
+acc nearsame 14:59:54
+acc x_ratio 14:59:54
+acc x_sigma_tiny 14:59:54
+acc x_ultrafast 14:59:55
+acc x_ultralong 14:59:55
+macc mrev1 14:59:55
+macc mrev5 14:59:55
+macc mrev20 14:59:55
+macc mrev100 14:59:55
+macc mrev1000 14:59:55
+macc mrev10000 14:59:55
+macc mrev100000 14:59:55
+macc mrev_nearmin1 14:59:55
+macc mrev_nearmin10 14:59:55
+macc mrev_far1 14:59:55
+macc mrev_far10 14:59:55
+macc mrev_nearsame1 14:59:56
+macc mrev_nearsame10 14:59:56
+macc x_mrev_edge 14:59:56
+macc x_mrev_hugeM 14:59:56
+macc x_mrev_tight 15:00:23
+load before timing: 15:00  up 2 days, 22:01, 1 user, load averages: 4.28 3.35 2.56
+time main 15:00:23
+time hyperbolic 15:00:40
+time nearpara 15:00:42
+time longtof 15:00:45
+time near180 15:00:49
+time near0 15:00:52
+time near360 15:00:56
+time nearsame 15:00:59
+mtime mrev1 15:01:03
+mtime mrev5 15:01:08
+mtime mrev20 15:01:14
+mtime mrev100 15:01:19
+mtime mrev1000 15:01:25
+mtime mrev100000 15:01:28
+load after timing: 15:02  up 2 days, 22:03, 1 user, load averages: 3.50 3.29 2.65
+SURVEY_DONE

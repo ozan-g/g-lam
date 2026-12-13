@@ -1,0 +1,3 @@
+== 286 accuracy jobs on 2 parallel workers
+accuracy_all_gcc.csv: 459 rows; survey_acc_gcc.csv: 570 rows
+accuracy_all_clang.csv: 459 rows; survey_acc_clang.csv: 570 rows

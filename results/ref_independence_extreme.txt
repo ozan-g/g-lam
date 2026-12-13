@@ -1,0 +1,19 @@
+data/acc_x_ultralong.bin: 3000 refs, max verify err 1.30e-30
+data/acc_x_ultralong.bin: 3000 cases, max verify err (position and velocity) 2.88e-42
+data/acc_x_ultralong.uvref.bin: n=3000 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+data/acc_x_ultrafast.bin: 3000 refs, max verify err inf
+data/acc_x_ultrafast.bin: 3000 cases, max verify err (position and velocity) 1.54e-43
+data/acc_x_ultrafast.uvref.bin: n=3000 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+data/acc_x_ratio.bin: 3000 refs, max verify err 1.53e-47
+data/acc_x_ratio.bin: 3000 cases, max verify err (position and velocity) 1.04e-66
+data/acc_x_ratio.uvref.bin: n=3000 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+data/acc_x_mrev_hugeM.bin: 1500 cases, 1448 with solutions, max verify err 1.77e-46
+data/acc_x_mrev_hugeM.bin: 1500 cases, max verify err (position and velocity) 5.59e-61
+data/acc_x_mrev_hugeM.uvref.bin: n=1500 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+data/acc_x_mrev_edge.bin: 1500 cases, 1500 with solutions, max verify err 1.47e-28
+data/acc_x_mrev_edge.bin: 1500 cases, max verify err (position and velocity) 1.98e-40
+data/acc_x_mrev_edge.uvref.bin: n=1500 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+data/acc_x_mrev_tight.bin: 1500 cases, 1053 with solutions, max verify err 4.15e-53
+data/acc_x_mrev_tight.bin: 1500 cases, max verify err (position and velocity) 4.42e-70
+data/acc_x_mrev_tight.uvref.bin: n=1500 max rel diff 0.00e+00 median 0.00e+00 existence mismatches 0
+DONE

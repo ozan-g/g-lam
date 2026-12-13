@@ -1,0 +1,1018 @@
+compiler,set,solver,min_ns,median_ns,q25_ns,q75_ns
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,g-lam,109.91,110.73,110.60,110.86
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,izzo,145.96,146.00,145.98,146.10
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,gooding,291.64,292.48,291.96,292.68
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,mcelreath,809.76,810.44,810.11,811.48
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,vallado,515.18,516.02,515.86,516.07
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,battin,1063.77,1073.56,1066.51,1080.30
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,avanzini,1379.25,1380.40,1379.27,1380.77
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,gauss,55470.53,55509.54,55472.28,55539.87
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,ivlam2,172.14,172.42,172.17,172.64
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,arora_fat,223.00,223.07,223.01,223.51
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,ivlam1_hires,114.12,115.03,114.79,115.52
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,g-lam,96.93,97.41,97.05,97.53
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,izzo,98.76,99.16,98.94,99.38
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,gooding,245.32,247.42,247.12,248.24
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,mcelreath,2250.22,2250.76,2250.48,2251.39
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,vallado,895.14,899.11,896.76,899.56
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,battin,753.10,765.41,761.08,766.82
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,avanzini,1457.65,1458.80,1458.33,1459.90
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,gauss,37018.38,37216.95,37033.50,37283.32
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,ivlam2,170.83,171.11,171.02,171.26
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,arora_fat,677.94,679.95,678.40,681.07
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,ivlam1_hires,107.05,127.47,113.82,128.60
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,g-lam,106.38,106.71,106.60,107.28
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,izzo,153.01,153.68,153.65,154.29
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,gooding,325.64,326.66,326.50,327.38
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,mcelreath,2500.96,2505.63,2504.27,2509.05
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,vallado,414.38,425.32,423.69,426.93
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,battin,946.57,967.38,947.45,967.97
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,avanzini,1861.64,1863.48,1861.76,1864.39
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,gauss,50671.92,50675.94,50674.10,50707.14
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,ivlam2,163.69,164.15,163.83,164.93
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,arora_fat,279.81,285.15,284.36,285.88
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,ivlam1_hires,95.91,96.19,96.18,96.52
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,g-lam,94.59,94.97,94.85,95.25
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,izzo,166.00,167.72,167.49,171.43
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,gooding,278.01,279.89,278.09,280.35
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,mcelreath,795.07,796.15,795.58,796.48
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,vallado,1236.78,1240.22,1238.11,1253.32
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,battin,1521.30,1526.18,1522.02,1532.80
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,avanzini,1158.67,1161.52,1160.46,1162.14
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,gauss,16391.88,16396.11,16392.87,16397.30
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,ivlam2,191.27,192.14,191.58,192.20
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,arora_fat,296.46,302.97,296.66,303.34
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,ivlam1_hires,68.05,83.80,72.96,84.73
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,g-lam,111.15,111.27,111.22,111.51
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,izzo,137.06,137.63,137.46,137.72
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,gooding,265.73,267.13,266.43,268.29
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,mcelreath,811.41,812.14,811.48,813.28
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,vallado,445.19,457.30,445.56,457.73
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,battin,1096.99,1100.51,1099.04,1102.91
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,avanzini,1046.28,1050.83,1050.23,1052.02
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,gauss,7893.77,7899.11,7896.43,7912.83
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,ivlam2,174.66,175.19,174.73,175.59
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,arora_fat,206.90,211.97,210.96,212.07
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,ivlam1_hires,107.74,109.38,107.84,111.48
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,g-lam,109.45,110.74,110.54,111.08
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,izzo,145.28,147.05,146.41,148.18
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,gooding,281.06,284.50,281.79,284.95
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,mcelreath,830.02,831.27,830.08,838.02
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,vallado,592.76,605.44,594.25,609.48
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,battin,860.00,867.46,861.94,871.45
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,avanzini,3073.98,3085.08,3080.15,3099.39
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,gauss,32406.86,32436.54,32422.90,32497.84
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,ivlam2,175.92,176.53,175.98,176.61
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,arora_fat,215.71,220.03,219.66,221.05
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,ivlam1_hires,105.23,106.76,105.98,107.69
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,g-lam,100.61,100.94,100.66,101.08
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,izzo,144.78,147.83,145.54,148.72
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,gooding,280.02,283.01,282.51,284.50
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,mcelreath,922.52,924.08,923.01,925.99
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,vallado,508.41,522.79,508.78,523.32
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,battin,1106.89,1110.03,1108.21,1112.06
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,avanzini,2752.73,2756.15,2754.05,2758.99
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,gauss,65111.91,65162.00,65121.26,65211.14
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,ivlam2,167.20,167.54,167.39,167.65
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,arora_fat,229.61,234.43,233.86,235.07
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,ivlam1_hires,101.39,103.98,102.53,106.06
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,g-lam,172.72,173.60,172.86,174.12
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,izzo,167.88,171.77,171.30,172.62
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,gooding,250.00,255.84,250.44,256.06
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,mcelreath,3076.41,3080.80,3077.17,3083.40
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,vallado,1184.40,1192.09,1184.47,1216.23
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,battin,1494.57,1533.69,1496.07,1534.51
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,avanzini,3060.82,3066.01,3061.48,3067.05
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,gauss,32048.96,32060.67,32056.52,32069.34
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,ivlam2,95.42,95.51,95.42,96.06
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,arora_fat,717.89,721.40,719.35,721.62
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,ivlam1_hires,56.41,56.95,56.45,57.30
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1.bin,g-lam,285.05,286.55,285.75,286.73
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1.bin,izzo,376.08,378.91,378.82,379.00
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1.bin,gooding,658.82,665.82,664.96,665.93
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1.bin,mcelreath,2075.97,2078.68,2076.43,2079.71
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1.bin,ivlam2,392.50,392.80,392.50,393.26
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev5.bin,g-lam,250.19,250.59,250.43,250.81
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev5.bin,izzo,359.50,365.35,364.87,365.49
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev5.bin,gooding,649.63,649.90,649.72,650.65
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev5.bin,mcelreath,2054.15,2056.10,2054.74,2056.55
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev5.bin,ivlam2,383.13,383.67,383.37,384.38
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev20.bin,g-lam,247.82,248.28,248.00,248.85
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev20.bin,izzo,361.53,362.50,361.53,362.84
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev20.bin,gooding,646.14,646.51,646.37,646.78
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev20.bin,mcelreath,2055.70,2058.31,2057.45,2059.08
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev20.bin,ivlam2,381.25,381.96,381.83,382.14
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100.bin,g-lam,246.56,247.35,247.05,247.80
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100.bin,izzo,361.38,362.36,362.26,362.72
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100.bin,gooding,704.73,705.31,704.75,706.29
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100.bin,mcelreath,2070.13,2073.23,2070.75,2074.98
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100.bin,ivlam2,380.50,381.27,380.67,381.53
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1000.bin,g-lam,246.00,246.40,246.18,246.52
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1000.bin,izzo,361.07,361.32,361.09,361.94
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1000.bin,gooding,1481.90,1502.44,1499.28,1549.73
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1000.bin,mcelreath,2041.82,2044.52,2043.48,2074.48
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev1000.bin,ivlam2,379.80,380.74,380.08,381.52
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100000.bin,g-lam,242.91,246.27,245.41,246.85
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100000.bin,izzo,351.64,361.07,353.03,364.81
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100000.bin,gooding,86556.68,86567.51,86557.82,86681.69
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100000.bin,mcelreath,2029.56,2038.85,2037.45,2039.19
+clang 21.0.0 (clang-2100.1.1.101),data/time_mrev100000.bin,ivlam2,405.67,406.83,406.50,407.92
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,g-lam,91.73,91.97,91.75,91.98
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,izzo,134.51,134.95,134.65,136.67
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,gooding,259.69,262.75,260.83,263.82
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,mcelreath,684.23,689.85,688.54,690.73
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,vallado,443.91,456.66,447.70,457.23
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,battin,927.59,935.31,930.00,948.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,avanzini,1070.72,1085.46,1085.32,1086.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,gauss,62925.68,62927.87,62926.76,62929.89
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,ivlam2,155.49,158.14,157.46,158.53
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,arora_fat,171.59,173.20,171.94,173.38
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero.bin,ivlam1_hires,87.74,92.17,89.99,94.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,g-lam,106.11,106.43,106.24,106.45
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,izzo,154.78,155.82,154.99,158.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,gooding,286.55,290.14,289.94,290.30
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,mcelreath,710.67,710.91,710.85,711.23
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,vallado,461.00,463.92,462.03,474.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,battin,950.40,958.91,953.95,959.84
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,avanzini,1204.30,1205.39,1204.46,1206.00
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,gauss,62884.30,62900.45,62886.87,62991.12
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,ivlam2,182.04,182.18,182.10,182.36
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,arora_fat,188.12,193.12,191.42,193.34
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_mars_zero_shuf.bin,ivlam1_hires,108.45,119.27,114.61,123.36
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,g-lam,91.48,92.03,91.97,92.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,izzo,139.14,142.72,139.84,142.80
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,gooding,259.35,262.34,260.01,265.00
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,mcelreath,684.21,685.23,685.12,685.47
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,vallado,467.94,480.92,468.88,481.55
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,battin,963.76,966.96,965.03,985.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,avanzini,1090.11,1109.95,1108.88,1113.62
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,gauss,64017.19,64249.24,64060.22,64583.80
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,ivlam2,149.85,150.51,150.50,150.59
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,arora_fat,167.25,171.25,167.89,171.58
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero.bin,ivlam1_hires,89.51,93.15,92.38,93.49
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,g-lam,103.59,103.77,103.69,103.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,izzo,159.64,164.21,159.65,164.29
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,gooding,285.42,289.07,288.56,289.52
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,mcelreath,702.19,702.51,702.39,702.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,vallado,484.61,485.90,484.95,498.10
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,battin,985.99,996.05,986.05,1000.83
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,avanzini,1180.61,1193.26,1192.36,1193.76
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,gauss,63989.29,64015.96,64013.73,64028.17
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,ivlam2,172.10,173.76,173.72,174.13
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,arora_fat,182.42,186.17,184.55,186.24
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_venus_zero_shuf.bin,ivlam1_hires,108.23,123.75,123.67,132.15
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,g-lam,91.08,91.22,91.14,91.32
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,izzo,133.19,133.72,133.33,133.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,gooding,259.73,261.29,260.08,262.24
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,mcelreath,672.54,674.06,673.00,676.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,vallado,414.07,422.26,415.22,425.10
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,battin,948.42,950.61,949.89,954.12
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,avanzini,1129.49,1132.01,1129.67,1132.13
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,gauss,64597.32,65253.07,64609.49,65540.70
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,ivlam2,146.52,146.80,146.61,146.88
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,arora_fat,175.45,179.36,175.93,180.12
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero.bin,ivlam1_hires,87.50,90.59,88.43,91.17
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,g-lam,103.15,103.44,103.42,103.65
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,izzo,154.83,156.28,155.92,160.18
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,gooding,285.34,291.74,288.04,291.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,mcelreath,692.81,697.46,696.63,698.19
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,vallado,425.34,436.73,433.65,436.89
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,battin,974.33,992.56,975.82,998.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,avanzini,1244.42,1249.66,1245.92,1250.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,gauss,64726.08,64739.93,64736.99,64750.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,ivlam2,167.90,168.70,168.57,168.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,arora_fat,191.49,195.09,193.54,195.27
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_jupiter_zero_shuf.bin,ivlam1_hires,104.71,116.75,108.40,117.58
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,g-lam,102.94,103.78,103.57,104.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,izzo,131.28,131.42,131.41,131.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,gooding,274.82,276.94,275.69,277.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,mcelreath,849.17,854.97,850.25,873.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,vallado,507.47,508.79,507.72,522.66
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,battin,932.45,935.75,932.78,939.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,avanzini,1341.86,1343.93,1342.01,1352.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,gauss,53043.68,53057.13,53054.14,53070.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,ivlam2,173.10,173.65,173.29,173.72
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,arora_fat,196.85,198.69,197.03,201.42
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero.bin,ivlam1_hires,112.57,167.05,115.40,187.16
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,g-lam,103.38,104.55,104.21,106.26
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,izzo,131.32,131.91,131.88,131.91
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,gooding,275.73,276.41,276.09,278.73
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,mcelreath,861.42,866.26,865.35,872.13
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,vallado,507.64,509.47,508.26,522.62
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,battin,937.82,938.89,938.49,941.10
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,avanzini,1343.64,1369.92,1347.51,1370.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,gauss,53045.62,53069.65,53055.02,53106.45
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,ivlam2,174.20,175.32,175.06,178.91
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,arora_fat,196.65,197.48,197.00,198.54
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_zero_shuf.bin,ivlam1_hires,117.74,177.86,122.95,189.67
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,g-lam,109.12,110.69,110.56,114.49
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,izzo,157.21,158.37,157.23,158.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,gooding,289.98,291.30,290.49,296.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,mcelreath,732.67,736.71,735.72,737.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,vallado,467.04,468.88,467.96,470.43
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,battin,1122.09,1124.45,1122.14,1149.32
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,avanzini,1220.38,1226.77,1224.54,1255.62
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,gauss,60783.30,60842.38,60833.91,60860.30
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,ivlam2,171.04,173.51,171.62,175.04
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,arora_fat,215.63,218.82,216.09,222.43
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero.bin,ivlam1_hires,113.13,170.01,116.49,181.96
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,g-lam,109.41,110.99,109.99,113.29
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,izzo,158.04,159.01,158.91,160.15
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,gooding,289.33,294.55,289.56,296.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,mcelreath,719.18,737.04,736.75,737.36
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,vallado,467.52,469.15,468.38,469.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,battin,1120.09,1147.51,1143.02,1148.96
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,avanzini,1222.80,1238.88,1225.89,1255.79
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,gauss,60809.32,60831.88,60811.87,60911.01
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,ivlam2,173.26,174.29,173.99,174.95
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,arora_fat,216.71,219.78,217.96,221.60
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_zero_shuf.bin,ivlam1_hires,116.52,156.08,127.09,172.01
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,g-lam,87.29,89.74,89.57,89.83
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,izzo,156.03,156.58,156.16,157.03
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,gooding,255.95,263.54,256.06,264.56
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,mcelreath,501.60,504.41,502.74,505.20
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,vallado,531.44,547.59,531.75,548.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,battin,396.34,396.55,396.39,397.17
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,avanzini,1470.71,1509.34,1509.01,1510.98
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,gauss,1856.98,1860.13,1858.83,1865.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,ivlam2,166.86,169.41,166.88,169.43
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,arora_fat,175.64,176.74,175.80,180.88
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero.bin,ivlam1_hires,86.12,86.31,86.26,86.41
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,g-lam,87.04,90.04,89.80,90.26
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,izzo,155.94,156.56,155.94,160.38
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,gooding,255.85,257.27,256.23,263.49
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,mcelreath,493.96,504.25,500.99,504.79
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,vallado,532.16,546.62,534.91,547.87
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,battin,386.86,396.54,396.51,396.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,avanzini,1474.80,1478.40,1475.78,1510.97
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,gauss,1855.48,1859.92,1858.44,1861.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,ivlam2,165.97,169.22,169.16,169.32
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,arora_fat,175.70,176.85,176.70,180.85
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_iod_zero_shuf.bin,ivlam1_hires,84.00,86.21,84.36,86.35
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,g-lam,105.75,107.13,106.36,107.35
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,izzo,159.88,159.91,159.90,159.94
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,gooding,274.47,275.64,274.57,275.80
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,mcelreath,649.40,654.16,652.41,654.26
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,vallado,490.11,493.39,490.80,503.23
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,battin,1051.26,1057.60,1051.72,1060.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,avanzini,1160.69,1183.45,1163.62,1191.90
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,gauss,64651.26,64656.75,64653.33,64677.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,ivlam2,161.47,164.28,163.03,165.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,arora_fat,198.76,203.30,199.31,204.09
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero.bin,ivlam1_hires,101.47,112.58,106.06,114.83
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,g-lam,106.48,108.17,107.62,108.23
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,izzo,160.62,161.13,160.74,164.65
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,gooding,277.00,281.76,277.74,283.54
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,mcelreath,650.50,654.40,651.98,654.58
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,vallado,489.65,499.54,493.98,505.09
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,battin,1045.21,1069.97,1061.80,1103.36
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,avanzini,1161.76,1170.49,1162.79,1198.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,gauss,64644.59,64699.12,64671.02,64713.31
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,ivlam2,160.99,165.24,163.87,168.42
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,arora_fat,199.29,204.52,200.76,204.87
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_zero_shuf.bin,ivlam1_hires,101.88,116.55,103.40,117.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,g-lam,105.27,105.49,105.45,105.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,izzo,161.55,162.08,161.94,162.45
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,gooding,284.91,285.37,285.09,287.43
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,mcelreath,700.08,703.32,700.96,703.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,vallado,478.72,480.98,478.72,491.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,battin,1038.08,1039.46,1038.67,1046.97
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,avanzini,1309.53,1315.64,1311.74,1316.05
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,gauss,64456.46,64469.93,64457.21,64472.80
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,ivlam2,165.64,166.27,166.24,166.37
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,arora_fat,194.59,198.07,196.12,199.73
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero.bin,ivlam1_hires,107.63,126.45,114.26,128.66
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,g-lam,105.64,105.85,105.72,105.95
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,izzo,161.37,161.93,161.70,162.47
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,gooding,284.03,291.37,285.32,293.46
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,mcelreath,701.07,702.54,702.00,702.78
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,vallado,478.49,491.05,479.64,491.62
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,battin,1039.74,1045.98,1040.00,1063.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,avanzini,1306.82,1315.88,1312.26,1315.98
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,gauss,64365.62,64393.68,64392.72,64395.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,ivlam2,165.17,166.22,165.91,166.85
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,arora_fat,193.79,199.23,197.02,199.94
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_zero_shuf.bin,ivlam1_hires,107.55,121.27,116.98,122.11
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,g-lam,108.27,108.70,108.32,108.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,izzo,158.95,159.80,159.32,160.07
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,gooding,287.21,292.21,288.86,292.34
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,mcelreath,699.22,700.45,699.86,701.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,vallado,457.79,458.60,458.00,469.78
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,battin,1042.36,1045.78,1043.83,1046.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,avanzini,1281.33,1284.97,1283.71,1285.79
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,gauss,64785.21,64809.19,64795.65,64818.64
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,ivlam2,162.47,163.21,162.80,163.22
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,arora_fat,204.29,207.71,206.32,209.67
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero.bin,ivlam1_hires,106.62,124.29,118.23,126.48
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,g-lam,108.55,108.79,108.66,108.87
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,izzo,159.04,159.51,159.23,160.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,gooding,291.38,292.37,292.13,295.29
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,mcelreath,700.68,701.66,701.09,702.03
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,vallado,458.15,458.45,458.20,471.23
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,battin,1042.29,1050.29,1045.65,1060.02
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,avanzini,1278.63,1284.05,1283.79,1284.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,gauss,64809.48,64852.29,64822.16,64874.41
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,ivlam2,162.28,162.99,162.74,163.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,arora_fat,204.07,207.85,205.07,209.90
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_zero_shuf.bin,ivlam1_hires,107.71,126.48,113.87,127.60
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,g-lam,102.74,103.26,103.00,103.35
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,izzo,123.17,123.70,123.66,127.34
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,gooding,275.99,279.58,277.19,280.00
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,mcelreath,897.75,898.56,898.06,900.71
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,vallado,426.40,429.11,427.36,437.58
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,battin,932.01,934.71,932.71,935.22
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,avanzini,1326.22,1330.36,1330.18,1331.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,gauss,57163.16,57205.04,57166.17,57215.22
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,ivlam2,173.87,174.89,174.56,174.94
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,arora_fat,226.27,231.26,226.87,231.53
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero.bin,ivlam1_hires,110.47,130.55,119.54,131.87
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,g-lam,102.60,103.22,102.99,103.30
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,izzo,122.69,123.89,122.97,126.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,gooding,274.86,278.19,276.14,281.76
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,mcelreath,895.90,898.26,897.57,899.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,vallado,425.79,428.21,426.73,438.05
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,battin,930.77,934.74,933.71,953.45
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,avanzini,1326.39,1329.57,1327.81,1331.07
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,gauss,57164.47,57181.99,57173.89,57194.58
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,ivlam2,174.74,175.30,175.14,175.79
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,arora_fat,226.24,231.18,228.00,232.15
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/oumuamua_zero_shuf.bin,ivlam1_hires,115.10,128.45,116.41,137.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,g-lam,109.85,110.15,110.14,110.18
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,izzo,160.84,165.48,161.25,165.55
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,gooding,287.00,291.85,289.01,294.82
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,mcelreath,707.87,708.18,708.11,709.31
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,vallado,577.39,585.62,578.58,594.88
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,battin,1127.51,1138.44,1131.58,1141.69
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,avanzini,1336.12,1347.50,1341.66,1347.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,gauss,63543.16,63582.82,63555.01,63601.85
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,ivlam2,160.22,161.62,161.40,161.64
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,arora_fat,198.34,200.28,198.36,200.39
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero.bin,ivlam1_hires,113.24,126.70,116.41,133.78
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,g-lam,109.79,110.21,110.19,110.45
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,izzo,160.74,161.76,161.73,163.66
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,gooding,288.00,294.67,289.13,294.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,mcelreath,706.12,708.21,707.70,709.66
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,vallado,578.20,578.88,578.41,593.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,battin,1128.61,1132.05,1130.00,1136.82
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,avanzini,1345.90,1348.86,1347.83,1350.27
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,gauss,63557.15,63566.66,63563.92,63575.76
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,ivlam2,160.40,161.43,161.02,161.59
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,arora_fat,195.09,196.58,195.28,200.18
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_zero_shuf.bin,ivlam1_hires,113.18,129.86,119.08,134.87
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,g-lam,103.55,104.35,104.27,104.38
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,izzo,146.34,148.52,146.51,150.43
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,gooding,282.54,286.66,283.60,287.33
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,mcelreath,709.46,710.29,710.19,710.50
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,vallado,692.40,693.43,692.51,712.11
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,battin,987.87,992.68,991.57,994.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,avanzini,1225.48,1231.54,1231.45,1232.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,gauss,65265.63,65296.56,65278.86,65302.53
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,ivlam2,172.14,172.66,172.54,173.12
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,arora_fat,215.72,221.55,219.37,221.85
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero.bin,ivlam1_hires,100.30,107.24,103.57,107.85
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,g-lam,104.24,104.48,104.27,104.62
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,izzo,145.99,146.11,146.04,147.18
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,gooding,282.11,285.28,282.93,285.61
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,mcelreath,707.41,709.82,709.41,710.24
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,vallado,692.48,696.13,692.53,711.79
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,battin,989.94,994.41,991.23,997.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,avanzini,1227.80,1232.31,1229.96,1232.67
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,gauss,65283.31,65316.45,65285.60,65328.00
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,ivlam2,172.82,172.99,172.86,173.16
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,arora_fat,215.47,219.55,218.23,221.42
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/cislunar_zero_shuf.bin,ivlam1_hires,100.25,105.46,104.67,107.05
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,g-lam,104.67,105.78,104.84,105.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,izzo,159.48,161.25,159.88,164.20
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,gooding,287.05,289.51,289.20,292.49
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,mcelreath,705.28,706.26,705.62,707.47
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,vallado,494.90,496.30,495.03,508.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,battin,1007.70,1008.24,1007.70,1008.82
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,avanzini,1286.22,1296.77,1296.26,1297.26
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,gauss,63838.34,63844.18,63842.75,63861.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,ivlam2,168.88,170.17,169.60,170.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,arora_fat,183.32,186.12,184.07,187.69
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero.bin,ivlam1_hires,108.27,124.05,113.45,132.61
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,g-lam,103.96,105.53,105.53,105.61
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,izzo,159.40,162.11,159.94,164.24
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,gooding,287.04,291.72,290.57,292.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,mcelreath,703.68,706.36,704.18,708.46
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,vallado,494.70,496.46,495.35,508.16
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,battin,1004.86,1010.12,1007.54,1010.26
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,avanzini,1283.54,1293.23,1288.21,1297.80
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,gauss,63823.91,63842.03,63831.44,63857.76
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,ivlam2,169.07,170.23,170.11,171.02
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,arora_fat,187.44,187.74,187.47,187.77
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_zero_shuf.bin,ivlam1_hires,108.44,126.16,114.29,128.08
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev.bin,g-lam,220.42,224.06,222.75,229.12
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev.bin,izzo,301.93,307.37,302.67,312.93
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev.bin,gooding,522.30,527.75,522.89,536.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev.bin,mcelreath,1564.29,1577.78,1564.87,1606.71
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev.bin,ivlam2,275.59,277.23,275.60,283.10
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev_shuf.bin,g-lam,234.35,235.72,234.77,236.17
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev_shuf.bin,izzo,314.33,316.41,316.13,316.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev_shuf.bin,gooding,538.65,541.27,540.58,543.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev_shuf.bin,mcelreath,1611.34,1613.31,1613.28,1614.88
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/jupiter_moons_mrev_shuf.bin,ivlam2,285.37,286.88,286.02,287.19
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev.bin,g-lam,249.91,250.09,250.07,250.18
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev.bin,izzo,356.61,356.86,356.76,356.87
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev.bin,gooding,653.56,654.27,653.70,654.55
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev.bin,mcelreath,2025.15,2026.58,2026.41,2026.73
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev.bin,ivlam2,368.24,368.60,368.50,369.18
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev_shuf.bin,g-lam,263.84,264.25,263.99,264.63
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev_shuf.bin,izzo,367.86,368.20,368.06,368.37
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev_shuf.bin,gooding,660.79,661.72,660.92,663.52
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev_shuf.bin,mcelreath,2051.33,2051.81,2051.39,2052.19
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/leo_debris_mrev_shuf.bin,ivlam2,372.43,373.33,373.06,373.50
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev.bin,g-lam,255.49,255.93,255.91,256.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev.bin,izzo,360.02,361.53,361.35,361.83
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev.bin,gooding,616.27,617.81,616.91,617.85
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev.bin,mcelreath,1916.74,1917.01,1916.80,1917.25
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev.bin,ivlam2,357.15,357.48,357.24,357.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev_shuf.bin,g-lam,267.90,268.34,268.10,268.43
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev_shuf.bin,izzo,369.21,369.32,369.28,369.37
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev_shuf.bin,gooding,625.99,626.80,626.62,627.02
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev_shuf.bin,mcelreath,1927.58,1929.07,1928.77,1929.37
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/geo_reloc_mrev_shuf.bin,ivlam2,360.78,361.22,360.78,361.81
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev.bin,g-lam,235.32,235.68,235.61,235.83
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev.bin,izzo,318.22,318.42,318.24,318.50
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev.bin,gooding,544.09,544.61,544.11,545.04
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev.bin,mcelreath,1631.19,1633.31,1631.61,1633.42
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev.bin,ivlam2,297.07,297.54,297.44,297.61
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev_shuf.bin,g-lam,243.30,243.72,243.48,244.06
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev_shuf.bin,izzo,322.75,322.95,322.88,323.16
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev_shuf.bin,gooding,550.09,550.73,550.49,551.15
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev_shuf.bin,mcelreath,1636.70,1637.60,1636.83,1638.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_neo_mrev_shuf.bin,ivlam2,301.53,301.99,301.63,302.10
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev.bin,g-lam,228.92,229.25,229.05,229.47
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev.bin,izzo,320.83,321.40,321.31,322.15
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev.bin,gooding,565.60,566.00,565.75,566.14
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev.bin,mcelreath,1740.74,1741.25,1741.21,1743.05
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev.bin,ivlam2,304.94,305.48,305.31,305.57
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev_shuf.bin,g-lam,238.42,238.70,238.51,238.95
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev_shuf.bin,izzo,327.42,327.75,327.46,327.94
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev_shuf.bin,gooding,570.08,571.03,570.83,571.05
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev_shuf.bin,mcelreath,1752.84,1753.29,1752.85,1753.46
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/earth_comet_mrev_shuf.bin,ivlam2,308.80,308.93,308.92,308.97
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev.bin,g-lam,246.73,247.21,246.90,247.44
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev.bin,izzo,346.64,347.22,346.99,347.28
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev.bin,gooding,630.60,630.80,630.63,630.94
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev.bin,mcelreath,1882.90,1884.65,1884.01,1885.21
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev.bin,ivlam2,355.83,355.95,355.88,356.40
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev_shuf.bin,g-lam,258.91,259.18,258.94,259.33
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev_shuf.bin,izzo,349.05,355.68,355.49,355.76
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev_shuf.bin,gooding,635.48,636.20,636.04,636.82
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev_shuf.bin,mcelreath,1901.81,1902.13,1902.08,1902.14
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/saturn_moons_mrev_shuf.bin,ivlam2,356.03,356.08,356.07,356.75
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev.bin,g-lam,214.71,215.02,214.78,215.13
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev.bin,izzo,290.08,297.33,296.81,297.39
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev.bin,gooding,478.38,489.30,488.51,489.46
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev.bin,mcelreath,1487.95,1488.54,1488.14,1488.94
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev.bin,ivlam2,256.48,256.64,256.51,257.01
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev_shuf.bin,g-lam,219.24,219.46,219.35,219.66
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev_shuf.bin,izzo,300.50,300.57,300.53,301.02
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev_shuf.bin,gooding,491.37,491.69,491.62,491.77
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev_shuf.bin,mcelreath,1491.18,1491.61,1491.32,1492.35
+clang 21.0.0 (clang-2100.1.1.101),data/scenarios/timing/gto_geo_mrev_shuf.bin,ivlam2,256.67,256.88,256.73,256.98
+gcc 16.2.0,data/time_main.bin,g-lam,105.77,105.88,105.79,106.11
+gcc 16.2.0,data/time_main.bin,izzo,147.50,150.11,149.99,150.20
+gcc 16.2.0,data/time_main.bin,gooding,280.59,283.23,281.65,283.98
+gcc 16.2.0,data/time_main.bin,mcelreath,806.98,807.48,807.09,807.56
+gcc 16.2.0,data/time_main.bin,vallado,558.44,560.85,560.56,560.94
+gcc 16.2.0,data/time_main.bin,battin,1159.72,1176.80,1169.09,1181.05
+gcc 16.2.0,data/time_main.bin,avanzini,1425.70,1426.35,1426.11,1426.97
+gcc 16.2.0,data/time_main.bin,gauss,55920.72,55928.07,55922.40,55948.98
+gcc 16.2.0,data/time_main.bin,ivlam2,172.29,172.63,172.44,172.68
+gcc 16.2.0,data/time_main.bin,arora_fat,219.66,224.48,223.78,224.71
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_main.bin,ivlam1_hires,111.96,115.08,114.37,115.36
+gcc 16.2.0,data/time_hyperbolic.bin,g-lam,87.97,88.36,88.18,88.55
+gcc 16.2.0,data/time_hyperbolic.bin,izzo,102.51,104.51,104.14,104.94
+gcc 16.2.0,data/time_hyperbolic.bin,gooding,231.03,235.69,231.40,236.74
+gcc 16.2.0,data/time_hyperbolic.bin,mcelreath,1794.67,1794.83,1794.69,1796.17
+gcc 16.2.0,data/time_hyperbolic.bin,vallado,885.64,888.88,886.70,889.31
+gcc 16.2.0,data/time_hyperbolic.bin,battin,829.54,847.80,841.94,847.96
+gcc 16.2.0,data/time_hyperbolic.bin,avanzini,1532.81,1539.27,1536.27,1541.62
+gcc 16.2.0,data/time_hyperbolic.bin,gauss,37254.28,37264.54,37258.90,37279.69
+gcc 16.2.0,data/time_hyperbolic.bin,ivlam2,170.69,170.97,170.75,171.27
+gcc 16.2.0,data/time_hyperbolic.bin,arora_fat,671.41,677.94,674.43,678.84
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_hyperbolic.bin,ivlam1_hires,106.38,127.88,109.31,130.30
+gcc 16.2.0,data/time_nearpara.bin,g-lam,94.29,94.46,94.35,94.71
+gcc 16.2.0,data/time_nearpara.bin,izzo,156.48,160.57,158.12,160.80
+gcc 16.2.0,data/time_nearpara.bin,gooding,272.61,277.67,277.46,278.38
+gcc 16.2.0,data/time_nearpara.bin,mcelreath,2460.47,2463.21,2461.81,2464.69
+gcc 16.2.0,data/time_nearpara.bin,vallado,466.81,479.53,478.19,479.90
+gcc 16.2.0,data/time_nearpara.bin,battin,1029.52,1052.06,1034.89,1053.15
+gcc 16.2.0,data/time_nearpara.bin,avanzini,1956.22,1961.17,1956.66,1962.09
+gcc 16.2.0,data/time_nearpara.bin,gauss,51082.76,51097.33,51092.54,51105.68
+gcc 16.2.0,data/time_nearpara.bin,ivlam2,163.19,163.75,163.26,163.94
+gcc 16.2.0,data/time_nearpara.bin,arora_fat,277.92,285.32,279.28,286.28
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_nearpara.bin,ivlam1_hires,95.72,96.43,96.15,96.53
+gcc 16.2.0,data/time_longtof.bin,g-lam,93.57,94.09,93.59,94.25
+gcc 16.2.0,data/time_longtof.bin,izzo,171.27,172.75,171.94,176.32
+gcc 16.2.0,data/time_longtof.bin,gooding,270.36,271.07,270.71,277.66
+gcc 16.2.0,data/time_longtof.bin,mcelreath,829.51,830.93,829.60,831.77
+gcc 16.2.0,data/time_longtof.bin,vallado,1343.12,1345.18,1343.31,1380.70
+gcc 16.2.0,data/time_longtof.bin,battin,1639.60,1646.57,1642.74,1651.27
+gcc 16.2.0,data/time_longtof.bin,avanzini,1226.28,1231.37,1230.09,1232.15
+gcc 16.2.0,data/time_longtof.bin,gauss,16519.09,16527.35,16519.27,16533.61
+gcc 16.2.0,data/time_longtof.bin,ivlam2,194.75,195.12,194.86,195.31
+gcc 16.2.0,data/time_longtof.bin,arora_fat,294.67,300.63,296.74,303.75
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_longtof.bin,ivlam1_hires,70.53,79.73,71.23,83.25
+gcc 16.2.0,data/time_near180.bin,g-lam,104.90,105.22,105.14,105.33
+gcc 16.2.0,data/time_near180.bin,izzo,138.25,141.72,138.80,142.29
+gcc 16.2.0,data/time_near180.bin,gooding,253.59,254.65,254.03,259.89
+gcc 16.2.0,data/time_near180.bin,mcelreath,804.19,805.79,804.64,806.93
+gcc 16.2.0,data/time_near180.bin,vallado,489.22,497.37,491.79,504.77
+gcc 16.2.0,data/time_near180.bin,battin,1197.55,1213.98,1204.26,1229.20
+gcc 16.2.0,data/time_near180.bin,avanzini,1107.78,1110.07,1107.87,1111.14
+gcc 16.2.0,data/time_near180.bin,gauss,7954.20,7963.79,7955.10,7968.78
+gcc 16.2.0,data/time_near180.bin,ivlam2,174.80,175.14,174.95,175.70
+gcc 16.2.0,data/time_near180.bin,arora_fat,205.54,211.47,207.73,212.58
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_near180.bin,ivlam1_hires,107.79,109.68,108.35,110.09
+gcc 16.2.0,data/time_near0.bin,g-lam,104.50,104.83,104.78,105.06
+gcc 16.2.0,data/time_near0.bin,izzo,148.33,151.28,150.35,152.13
+gcc 16.2.0,data/time_near0.bin,gooding,269.16,276.45,269.86,277.55
+gcc 16.2.0,data/time_near0.bin,mcelreath,845.51,847.37,846.40,849.06
+gcc 16.2.0,data/time_near0.bin,vallado,660.84,668.42,665.35,671.43
+gcc 16.2.0,data/time_near0.bin,battin,973.72,982.71,982.52,984.01
+gcc 16.2.0,data/time_near0.bin,avanzini,3252.72,3258.00,3255.36,3259.41
+gcc 16.2.0,data/time_near0.bin,gauss,32681.07,32694.52,32684.05,32697.96
+gcc 16.2.0,data/time_near0.bin,ivlam2,176.19,176.37,176.21,176.78
+gcc 16.2.0,data/time_near0.bin,arora_fat,216.02,220.04,218.23,220.50
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_near0.bin,ivlam1_hires,105.34,105.97,105.35,107.23
+gcc 16.2.0,data/time_near360.bin,g-lam,95.13,95.48,95.37,95.78
+gcc 16.2.0,data/time_near360.bin,izzo,148.87,151.63,148.92,152.69
+gcc 16.2.0,data/time_near360.bin,gooding,265.17,267.36,266.08,273.03
+gcc 16.2.0,data/time_near360.bin,mcelreath,947.26,947.65,947.33,948.14
+gcc 16.2.0,data/time_near360.bin,vallado,549.52,560.80,550.25,566.26
+gcc 16.2.0,data/time_near360.bin,battin,1214.88,1235.24,1219.28,1244.06
+gcc 16.2.0,data/time_near360.bin,avanzini,2897.21,2923.30,2918.77,2925.67
+gcc 16.2.0,data/time_near360.bin,gauss,65639.48,65662.10,65648.04,65675.22
+gcc 16.2.0,data/time_near360.bin,ivlam2,167.22,167.55,167.33,168.05
+gcc 16.2.0,data/time_near360.bin,arora_fat,229.51,234.31,229.77,234.55
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_near360.bin,ivlam1_hires,101.22,103.54,101.48,104.61
+gcc 16.2.0,data/time_nearsame.bin,g-lam,169.81,171.16,171.01,171.37
+gcc 16.2.0,data/time_nearsame.bin,izzo,174.58,176.18,175.30,176.37
+gcc 16.2.0,data/time_nearsame.bin,gooding,242.60,248.73,243.74,250.14
+gcc 16.2.0,data/time_nearsame.bin,mcelreath,3170.39,3172.87,3171.63,3174.03
+gcc 16.2.0,data/time_nearsame.bin,vallado,1334.71,1359.34,1353.26,1360.73
+gcc 16.2.0,data/time_nearsame.bin,battin,1587.00,1600.39,1591.82,1630.94
+gcc 16.2.0,data/time_nearsame.bin,avanzini,3238.62,3243.50,3240.29,3246.43
+gcc 16.2.0,data/time_nearsame.bin,gauss,32259.92,32273.25,32264.28,32303.54
+gcc 16.2.0,data/time_nearsame.bin,ivlam2,95.14,95.52,95.18,95.78
+gcc 16.2.0,data/time_nearsame.bin,arora_fat,720.05,722.27,720.66,722.62
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/time_nearsame.bin,ivlam1_hires,56.12,56.32,56.17,57.08
+gcc 16.2.0,data/time_mrev1.bin,g-lam,273.38,273.95,273.73,275.16
+gcc 16.2.0,data/time_mrev1.bin,izzo,350.69,351.56,351.13,352.18
+gcc 16.2.0,data/time_mrev1.bin,gooding,657.68,659.56,658.14,660.31
+gcc 16.2.0,data/time_mrev1.bin,mcelreath,2277.48,2281.95,2280.82,2283.83
+gcc 16.2.0,data/time_mrev1.bin,ivlam2,392.71,393.15,393.01,393.71
+gcc 16.2.0,data/time_mrev5.bin,g-lam,238.92,239.35,238.98,239.46
+gcc 16.2.0,data/time_mrev5.bin,izzo,332.85,333.76,333.01,334.17
+gcc 16.2.0,data/time_mrev5.bin,gooding,644.12,644.66,644.61,645.52
+gcc 16.2.0,data/time_mrev5.bin,mcelreath,2251.20,2251.58,2251.54,2254.93
+gcc 16.2.0,data/time_mrev5.bin,ivlam2,383.39,383.61,383.50,383.66
+gcc 16.2.0,data/time_mrev20.bin,g-lam,237.26,237.65,237.33,243.87
+gcc 16.2.0,data/time_mrev20.bin,izzo,329.86,330.33,329.89,334.83
+gcc 16.2.0,data/time_mrev20.bin,gooding,640.86,642.10,641.08,648.41
+gcc 16.2.0,data/time_mrev20.bin,mcelreath,2253.72,2259.72,2255.36,2282.55
+gcc 16.2.0,data/time_mrev20.bin,ivlam2,381.44,381.68,381.55,382.18
+gcc 16.2.0,data/time_mrev100.bin,g-lam,236.00,236.52,236.38,236.63
+gcc 16.2.0,data/time_mrev100.bin,izzo,325.02,329.81,326.06,330.26
+gcc 16.2.0,data/time_mrev100.bin,gooding,707.23,709.30,708.58,711.25
+gcc 16.2.0,data/time_mrev100.bin,mcelreath,2268.76,2270.71,2270.49,2271.25
+gcc 16.2.0,data/time_mrev100.bin,ivlam2,380.96,381.54,381.02,382.33
+gcc 16.2.0,data/time_mrev1000.bin,g-lam,235.31,235.83,235.51,236.04
+gcc 16.2.0,data/time_mrev1000.bin,izzo,328.52,329.01,328.97,330.01
+gcc 16.2.0,data/time_mrev1000.bin,gooding,1467.10,1496.59,1493.19,1497.55
+gcc 16.2.0,data/time_mrev1000.bin,mcelreath,2240.47,2241.82,2241.26,2242.80
+gcc 16.2.0,data/time_mrev1000.bin,ivlam2,379.47,380.05,379.87,381.16
+gcc 16.2.0,data/time_mrev100000.bin,g-lam,235.00,235.64,235.20,235.84
+gcc 16.2.0,data/time_mrev100000.bin,izzo,322.18,328.60,322.45,329.49
+gcc 16.2.0,data/time_mrev100000.bin,gooding,86443.92,86474.27,86448.55,86515.14
+gcc 16.2.0,data/time_mrev100000.bin,mcelreath,2228.53,2231.77,2229.96,2232.76
+gcc 16.2.0,data/time_mrev100000.bin,ivlam2,402.29,406.21,403.76,407.91
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,g-lam,87.40,89.54,89.48,89.68
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,izzo,138.71,140.06,139.06,141.20
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,gooding,255.89,259.95,258.54,262.91
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,mcelreath,714.16,714.76,714.65,715.06
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,vallado,493.83,498.30,494.10,508.46
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,battin,1008.62,1019.50,1017.45,1020.74
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,avanzini,1149.51,1164.37,1162.33,1166.46
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,gauss,63353.68,63400.17,63380.83,63719.26
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,ivlam2,157.08,158.06,157.95,158.46
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,arora_fat,170.31,173.38,173.08,174.19
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero.bin,ivlam1_hires,88.01,89.89,89.76,90.36
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,g-lam,101.80,102.53,102.39,102.81
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,izzo,157.99,159.30,158.13,162.62
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,gooding,279.59,279.99,279.90,282.53
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,mcelreath,736.96,738.13,738.08,738.72
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,vallado,514.22,528.76,516.66,528.81
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,battin,1049.84,1068.94,1063.13,1068.95
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,avanzini,1255.80,1264.29,1263.50,1264.89
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,gauss,63391.15,63406.47,63396.40,63411.60
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,ivlam2,182.07,182.49,182.43,182.88
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,arora_fat,189.45,192.57,192.32,193.15
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_mars_zero_shuf.bin,ivlam1_hires,108.07,122.54,111.53,122.97
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,g-lam,88.47,90.04,89.90,90.12
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,izzo,143.68,143.79,143.69,147.16
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,gooding,259.34,262.92,259.41,263.62
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,mcelreath,713.52,714.57,714.28,714.81
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,vallado,518.91,521.10,519.55,533.33
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,battin,1050.46,1072.13,1070.87,1074.73
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,avanzini,1181.65,1183.59,1182.95,1184.55
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,gauss,64500.20,64526.68,64518.04,64533.64
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,ivlam2,148.92,150.65,150.54,150.74
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,arora_fat,166.59,171.37,171.28,171.46
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero.bin,ivlam1_hires,89.53,92.19,91.07,95.91
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,g-lam,99.23,100.35,99.61,100.74
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,izzo,163.34,164.06,163.75,168.05
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,gooding,281.14,286.57,281.32,286.99
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,mcelreath,731.30,733.15,731.67,733.41
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,vallado,549.08,554.24,554.09,554.33
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,battin,1087.63,1108.03,1107.88,1110.70
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,avanzini,1250.12,1254.96,1252.95,1256.02
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,gauss,64510.51,64525.75,64513.89,64582.93
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,ivlam2,173.22,173.46,173.36,173.50
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,arora_fat,180.92,184.85,181.90,185.91
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_venus_zero_shuf.bin,ivlam1_hires,107.33,119.49,112.29,126.39
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,g-lam,87.35,88.71,87.90,88.89
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,izzo,138.11,138.91,138.50,141.91
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,gooding,255.83,262.00,258.92,262.41
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,mcelreath,698.27,700.80,699.94,701.40
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,vallado,471.46,478.52,475.38,484.26
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,battin,1033.37,1047.10,1046.98,1047.75
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,avanzini,1212.93,1214.36,1214.19,1215.08
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,gauss,65288.75,65314.94,65312.78,65328.60
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,ivlam2,143.99,146.97,146.81,147.27
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,arora_fat,176.28,178.51,176.87,179.97
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero.bin,ivlam1_hires,86.39,91.70,89.19,92.06
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,g-lam,98.64,99.42,99.35,99.48
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,izzo,159.79,163.62,160.54,163.73
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,gooding,281.02,286.68,281.50,286.80
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,mcelreath,717.05,720.93,719.64,722.19
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,vallado,486.11,489.70,486.14,498.81
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,battin,1079.69,1095.82,1081.05,1096.98
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,avanzini,1305.02,1308.10,1306.73,1310.05
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,gauss,65281.29,65283.14,65282.91,65291.69
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,ivlam2,168.35,168.72,168.50,168.86
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,arora_fat,193.59,195.70,193.75,195.94
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_jupiter_zero_shuf.bin,ivlam1_hires,104.84,112.83,108.44,114.21
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,g-lam,99.86,101.50,101.10,101.53
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,izzo,136.62,137.03,136.79,140.64
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,gooding,269.98,274.66,270.51,275.40
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,mcelreath,836.88,840.16,839.04,841.83
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,vallado,553.49,554.88,554.76,569.23
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,battin,1054.74,1055.88,1055.44,1057.04
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,avanzini,1393.98,1423.25,1404.36,1425.68
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,gauss,53493.26,53519.75,53500.71,53539.84
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,ivlam2,177.85,178.67,178.34,179.08
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,arora_fat,198.21,202.35,198.31,202.55
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero.bin,ivlam1_hires,118.10,171.82,123.71,208.62
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,g-lam,99.75,101.50,101.36,101.52
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,izzo,136.31,136.39,136.38,137.20
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,gooding,269.87,275.00,270.55,275.61
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,mcelreath,829.46,837.89,837.59,840.12
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,vallado,553.42,554.24,553.61,569.90
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,battin,1045.04,1053.88,1046.40,1055.60
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,avanzini,1390.75,1422.50,1411.95,1425.10
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,gauss,53487.43,53499.78,53493.08,53511.27
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,ivlam2,174.21,175.54,174.68,177.53
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,arora_fat,196.99,197.44,197.10,197.98
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_zero_shuf.bin,ivlam1_hires,114.41,186.65,136.16,194.73
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,g-lam,106.02,108.30,107.06,108.66
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,izzo,160.88,161.67,161.04,161.99
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,gooding,284.71,286.26,286.02,291.99
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,mcelreath,762.72,763.55,763.36,766.39
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,vallado,517.65,519.12,518.80,533.05
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,battin,1229.20,1248.02,1234.71,1252.51
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,avanzini,1300.46,1307.11,1305.05,1313.31
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,gauss,61308.58,61324.03,61314.15,61376.72
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,ivlam2,171.67,174.67,172.69,177.19
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,arora_fat,215.91,217.20,216.73,218.20
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero.bin,ivlam1_hires,117.61,196.27,140.67,206.80
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,g-lam,107.21,107.89,107.21,111.07
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,izzo,160.97,161.73,161.62,161.75
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,gooding,284.65,292.16,286.07,292.44
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,mcelreath,762.83,765.64,764.60,766.17
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,vallado,518.28,523.02,521.36,534.25
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,battin,1228.46,1238.77,1229.69,1253.85
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,avanzini,1290.15,1308.24,1298.78,1320.58
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,gauss,61307.64,61312.80,61309.69,61319.38
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,ivlam2,171.56,175.26,174.25,177.33
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,arora_fat,216.78,218.41,217.63,221.26
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/leo_debris_zero_shuf.bin,ivlam1_hires,117.38,162.55,117.73,203.51
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,g-lam,81.84,84.19,83.29,84.22
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,izzo,162.16,162.73,162.31,166.91
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,gooding,247.99,255.42,248.67,256.23
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,mcelreath,530.55,531.84,531.61,532.14
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,vallado,617.48,622.63,621.22,636.12
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,battin,474.65,475.00,474.85,476.08
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,avanzini,1597.39,1613.21,1613.02,1616.33
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,gauss,1871.38,1876.20,1874.03,1878.31
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,ivlam2,165.87,169.68,165.92,169.78
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,arora_fat,175.24,176.63,175.93,176.80
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero.bin,ivlam1_hires,86.25,86.41,86.30,86.78
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,g-lam,82.88,83.98,83.96,84.17
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,izzo,162.15,162.80,162.61,166.72
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,gooding,248.33,255.20,248.38,255.51
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,mcelreath,530.16,531.77,531.05,531.78
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,vallado,617.93,635.85,619.44,635.93
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,battin,474.22,475.38,474.76,475.63
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,avanzini,1607.29,1614.29,1613.64,1614.97
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,gauss,1876.75,1878.23,1877.79,1880.28
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,ivlam2,165.25,168.28,167.96,169.28
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,arora_fat,175.51,175.86,175.78,180.48
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/geo_iod_zero_shuf.bin,ivlam1_hires,86.19,86.32,86.23,86.33
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,g-lam,101.82,103.96,103.55,105.14
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,izzo,164.23,164.72,164.58,169.10
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,gooding,275.65,277.44,275.92,280.87
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,mcelreath,682.65,688.87,685.41,690.30
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,vallado,529.83,531.75,530.67,545.71
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,battin,1147.23,1167.95,1167.06,1171.96
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,avanzini,1239.53,1268.45,1264.78,1268.84
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,gauss,65192.91,65231.20,65225.53,65239.47
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,ivlam2,162.90,165.83,163.54,167.68
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,arora_fat,199.45,200.47,200.09,203.03
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero.bin,ivlam1_hires,104.03,113.40,104.13,113.83
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,g-lam,101.44,103.94,102.92,104.58
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,izzo,164.22,164.95,164.28,168.60
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,gooding,276.66,281.63,277.76,281.75
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,mcelreath,685.48,687.73,686.96,687.89
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,vallado,532.70,545.14,532.98,547.33
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,battin,1151.08,1167.66,1167.24,1168.58
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,avanzini,1256.15,1266.51,1265.28,1266.59
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,gauss,65197.82,65247.58,65203.48,65278.56
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,ivlam2,162.77,165.27,163.24,165.34
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,arora_fat,199.06,203.58,199.16,203.85
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/geo_reloc_zero_shuf.bin,ivlam1_hires,102.95,108.38,103.97,116.46
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,g-lam,101.79,102.65,102.61,102.67
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,izzo,165.81,168.12,166.49,169.58
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,gooding,281.95,283.43,282.08,288.42
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,mcelreath,727.60,732.79,731.70,733.74
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,vallado,527.75,537.03,531.28,541.94
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,battin,1139.21,1150.04,1148.25,1159.17
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,avanzini,1357.91,1366.60,1364.08,1366.64
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,gauss,64975.77,64993.23,64986.18,65014.00
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,ivlam2,165.86,166.37,165.95,166.77
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,arora_fat,194.64,197.99,195.85,198.33
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero.bin,ivlam1_hires,107.45,127.11,117.34,128.71
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,g-lam,101.44,102.93,102.73,102.98
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,izzo,165.46,165.79,165.67,166.53
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,gooding,280.62,288.02,282.34,288.11
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,mcelreath,733.35,733.49,733.41,733.62
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,vallado,526.61,540.95,528.36,541.23
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,battin,1141.73,1164.12,1164.09,1164.55
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,avanzini,1362.74,1367.78,1365.43,1368.55
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,gauss,64915.62,64920.75,64917.85,64926.16
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,ivlam2,165.84,166.42,166.30,166.61
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,arora_fat,194.08,198.39,197.71,199.55
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_neo_zero_shuf.bin,ivlam1_hires,113.41,130.26,127.93,131.52
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,g-lam,104.82,105.37,105.08,105.41
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,izzo,162.85,163.07,163.04,164.77
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,gooding,283.10,285.13,283.27,285.17
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,mcelreath,728.50,729.37,728.83,729.73
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,vallado,510.72,511.73,510.95,524.42
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,battin,1149.73,1171.28,1155.75,1172.90
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,avanzini,1336.63,1337.63,1336.65,1338.15
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,gauss,65343.42,65350.58,65344.19,65371.29
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,ivlam2,163.06,163.68,163.57,163.92
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,arora_fat,206.30,208.03,206.52,210.57
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero.bin,ivlam1_hires,106.49,125.94,115.80,133.51
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,g-lam,102.51,105.33,105.28,105.53
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,izzo,163.17,166.13,163.45,168.40
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,gooding,283.94,284.20,284.13,285.62
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,mcelreath,727.55,727.98,727.90,728.15
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,vallado,510.11,511.43,510.58,525.26
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,battin,1146.88,1170.98,1163.23,1174.35
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,avanzini,1337.32,1337.83,1337.51,1338.24
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,gauss,65345.04,65370.52,65355.18,65375.83
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,ivlam2,162.95,163.26,163.09,163.40
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,arora_fat,207.67,210.30,207.87,211.16
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/earth_comet_zero_shuf.bin,ivlam1_hires,108.30,121.73,110.03,125.02
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,g-lam,94.71,95.47,95.31,95.48
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,izzo,128.07,132.17,129.16,133.02
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,gooding,266.76,270.94,267.19,271.16
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,mcelreath,858.76,860.24,859.04,860.56
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,vallado,463.92,474.44,464.74,476.74
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,battin,1018.13,1045.34,1023.71,1045.63
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,avanzini,1386.76,1398.26,1397.86,1398.52
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,gauss,57629.30,57667.63,57658.88,57672.93
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,ivlam2,174.28,174.63,174.55,174.75
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,arora_fat,225.03,228.30,227.73,231.16
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero.bin,ivlam1_hires,110.20,125.84,118.42,138.72
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,g-lam,94.80,95.33,95.21,95.36
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,izzo,128.79,130.58,129.55,131.91
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,gooding,264.61,270.90,266.44,270.99
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,mcelreath,859.20,860.02,859.36,860.17
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,vallado,463.72,476.27,467.68,476.91
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,battin,1024.67,1045.41,1045.16,1046.39
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,avanzini,1391.36,1398.71,1394.21,1399.57
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,gauss,57656.10,57670.59,57668.22,57676.78
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,ivlam2,171.92,174.47,174.15,174.83
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,arora_fat,225.57,227.90,227.55,231.07
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/oumuamua_zero_shuf.bin,ivlam1_hires,111.43,133.04,118.35,134.66
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,g-lam,108.24,109.38,109.31,109.50
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,izzo,164.52,164.67,164.58,166.77
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,gooding,284.02,285.87,284.45,286.40
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,mcelreath,740.13,740.95,740.24,742.70
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,vallado,625.10,626.42,625.95,642.57
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,battin,1234.70,1238.59,1235.67,1249.51
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,avanzini,1397.25,1398.99,1398.44,1399.31
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,gauss,64080.47,64122.45,64117.32,64273.93
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,ivlam2,160.68,161.44,160.70,161.48
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,arora_fat,195.96,197.17,196.08,200.26
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero.bin,ivlam1_hires,113.25,135.60,119.36,139.05
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,g-lam,108.59,109.41,109.41,109.78
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,izzo,164.66,164.86,164.76,165.38
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,gooding,283.09,285.00,283.96,290.63
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,mcelreath,740.34,740.91,740.50,741.19
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,vallado,624.87,625.74,625.17,642.21
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,battin,1236.58,1238.67,1236.84,1255.92
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,avanzini,1393.41,1400.52,1394.57,1400.62
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,gauss,64082.47,64123.81,64102.84,64127.27
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,ivlam2,161.79,162.14,161.81,162.30
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,arora_fat,195.18,198.45,198.27,200.29
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/saturn_moons_zero_shuf.bin,ivlam1_hires,113.29,133.88,117.75,134.34
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,g-lam,102.76,102.96,102.92,103.27
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,izzo,150.22,154.27,150.54,154.74
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,gooding,276.08,281.19,277.94,281.27
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,mcelreath,723.43,724.27,723.78,725.44
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,vallado,782.89,783.70,783.10,804.01
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,battin,1089.41,1110.31,1110.30,1111.23
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,avanzini,1294.06,1295.91,1295.89,1297.51
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,gauss,65818.55,65858.33,65833.67,65882.56
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,ivlam2,172.21,172.86,172.64,173.30
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,arora_fat,215.38,219.93,219.73,221.67
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/cislunar_zero.bin,ivlam1_hires,101.51,104.16,102.93,107.93
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,g-lam,102.06,102.89,102.85,102.97
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,izzo,150.50,151.11,150.59,153.02
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,gooding,276.98,281.49,276.98,281.52
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,mcelreath,723.93,725.37,725.18,726.07
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,vallado,781.77,785.35,782.05,803.63
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,battin,1083.33,1103.16,1096.86,1109.89
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,avanzini,1277.40,1294.59,1293.62,1296.11
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,gauss,65841.68,65852.47,65842.73,66022.92
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,ivlam2,172.05,172.63,172.28,172.91
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,arora_fat,216.71,218.92,218.87,222.12
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/cislunar_zero_shuf.bin,ivlam1_hires,100.75,103.10,102.59,105.23
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,g-lam,102.69,103.16,102.98,103.26
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,izzo,163.62,165.93,164.24,168.27
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,gooding,281.37,283.35,282.19,286.68
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,mcelreath,733.79,734.76,734.05,734.83
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,vallado,546.98,549.71,547.32,562.47
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,battin,1107.53,1110.73,1110.47,1115.46
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,avanzini,1340.78,1350.24,1346.29,1351.58
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,gauss,64368.33,64376.14,64371.76,64382.89
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,ivlam2,169.17,170.09,170.01,170.40
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,arora_fat,182.64,186.03,182.66,187.43
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero.bin,ivlam1_hires,107.60,128.93,110.87,130.88
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,g-lam,101.62,103.17,103.12,103.28
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,izzo,163.61,164.20,164.04,168.82
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,gooding,284.13,289.46,284.40,289.49
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,mcelreath,734.14,734.25,734.18,734.42
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,vallado,546.91,562.35,550.00,563.50
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,battin,1110.06,1132.52,1132.25,1132.85
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,avanzini,1348.23,1350.81,1349.02,1352.22
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,gauss,64358.13,64399.13,64372.62,64422.73
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,ivlam2,166.93,170.47,170.17,170.63
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,arora_fat,183.51,187.97,186.71,188.10
+ loading .bin files from baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+gcc 16.2.0,data/scenarios/timing/gto_geo_zero_shuf.bin,ivlam1_hires,107.84,123.48,109.99,130.91
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev.bin,g-lam,219.16,222.32,221.23,222.71
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev.bin,izzo,281.75,293.27,292.56,294.77
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev.bin,gooding,533.99,537.17,536.56,537.29
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev.bin,mcelreath,1729.53,1751.58,1750.15,1752.94
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev.bin,ivlam2,282.61,283.80,283.76,285.01
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev_shuf.bin,g-lam,223.81,225.97,225.00,226.13
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev_shuf.bin,izzo,292.83,297.58,296.34,297.69
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev_shuf.bin,gooding,539.17,541.18,539.33,541.23
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev_shuf.bin,mcelreath,1754.73,1755.88,1755.25,1757.07
+gcc 16.2.0,data/scenarios/timing/jupiter_moons_mrev_shuf.bin,ivlam2,286.13,286.66,286.47,286.98
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev.bin,g-lam,241.64,241.84,241.69,241.98
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev.bin,izzo,331.09,331.66,331.26,332.17
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev.bin,gooding,656.52,657.39,657.12,657.67
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev.bin,mcelreath,2227.39,2228.60,2228.58,2228.99
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev.bin,ivlam2,369.01,369.47,369.32,370.16
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev_shuf.bin,g-lam,251.76,252.37,252.13,252.45
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev_shuf.bin,izzo,342.97,343.25,343.01,343.27
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev_shuf.bin,gooding,663.89,664.91,664.56,665.08
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev_shuf.bin,mcelreath,2253.61,2254.17,2253.94,2254.24
+gcc 16.2.0,data/scenarios/timing/leo_debris_mrev_shuf.bin,ivlam2,372.82,373.65,372.96,374.27
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev.bin,g-lam,246.13,246.50,246.27,246.62
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev.bin,izzo,335.82,336.91,336.82,336.96
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev.bin,gooding,620.85,621.36,621.05,621.39
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev.bin,mcelreath,2103.50,2105.00,2104.73,2105.12
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev.bin,ivlam2,357.34,357.77,357.72,359.11
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev_shuf.bin,g-lam,254.49,255.03,254.81,255.05
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev_shuf.bin,izzo,343.21,343.49,343.40,343.66
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev_shuf.bin,gooding,629.70,630.34,630.24,630.34
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev_shuf.bin,mcelreath,2112.56,2113.68,2113.39,2114.24
+gcc 16.2.0,data/scenarios/timing/geo_reloc_mrev_shuf.bin,ivlam2,361.12,361.36,361.14,361.37
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev.bin,g-lam,225.45,226.25,225.73,226.33
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev.bin,izzo,297.17,297.36,297.26,297.51
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev.bin,gooding,544.70,544.76,544.70,544.89
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev.bin,mcelreath,1779.52,1780.08,1779.97,1780.38
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev.bin,ivlam2,297.55,297.86,297.77,298.18
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev_shuf.bin,g-lam,231.04,231.16,231.16,231.31
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev_shuf.bin,izzo,301.37,301.48,301.39,301.71
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev_shuf.bin,gooding,550.24,550.83,550.71,551.16
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev_shuf.bin,mcelreath,1780.68,1781.10,1780.92,1782.10
+gcc 16.2.0,data/scenarios/timing/earth_neo_mrev_shuf.bin,ivlam2,301.49,301.88,301.78,301.93
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev.bin,g-lam,220.76,221.03,220.98,221.13
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev.bin,izzo,299.31,300.02,299.97,300.20
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev.bin,gooding,563.46,564.08,563.89,564.23
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev.bin,mcelreath,1901.44,1903.10,1902.68,1903.20
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev.bin,ivlam2,305.06,305.26,305.09,305.74
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev_shuf.bin,g-lam,228.03,228.37,228.15,228.99
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev_shuf.bin,izzo,303.53,305.88,305.65,306.04
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev_shuf.bin,gooding,569.15,569.65,569.22,570.70
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev_shuf.bin,mcelreath,1908.71,1909.50,1909.43,1909.70
+gcc 16.2.0,data/scenarios/timing/earth_comet_mrev_shuf.bin,ivlam2,308.93,309.32,309.31,309.93
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev.bin,g-lam,240.93,241.20,241.09,241.22
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev.bin,izzo,322.52,323.29,322.75,323.34
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev.bin,gooding,631.51,632.82,632.49,633.14
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev.bin,mcelreath,2067.29,2068.17,2068.06,2068.80
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev.bin,ivlam2,352.84,353.09,352.92,353.23
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev_shuf.bin,g-lam,248.79,248.92,248.89,249.11
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev_shuf.bin,izzo,330.70,331.16,330.82,331.26
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev_shuf.bin,gooding,638.04,638.43,638.39,638.81
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev_shuf.bin,mcelreath,2081.28,2082.75,2082.20,2087.12
+gcc 16.2.0,data/scenarios/timing/saturn_moons_mrev_shuf.bin,ivlam2,356.38,356.54,356.53,356.64
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev.bin,g-lam,207.64,209.67,208.04,210.58
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev.bin,izzo,278.18,279.63,278.80,282.11
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev.bin,gooding,485.14,490.17,489.93,491.82
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev.bin,mcelreath,1625.63,1639.10,1634.79,1644.87
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev.bin,ivlam2,258.49,258.66,258.52,259.30
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev_shuf.bin,g-lam,209.57,209.69,209.67,209.99
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev_shuf.bin,izzo,281.58,282.31,281.72,282.59
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev_shuf.bin,gooding,480.16,490.53,490.30,490.84
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev_shuf.bin,mcelreath,1615.88,1616.53,1616.09,1617.23
+gcc 16.2.0,data/scenarios/timing/gto_geo_mrev_shuf.bin,ivlam2,257.11,257.28,257.19,257.65
+DONE Fri Nov 27 11:23:13 CET 2026

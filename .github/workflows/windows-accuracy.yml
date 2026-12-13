@@ -1,0 +1,76 @@
+name: Windows accuracy (2.6 M)
+
+# The accuracy half of the Windows campaign on a GitHub Windows machine (x86-64): the 2.6 M
+# constructed problems, the stress sets, the mission scenarios and the 60-digit derivative
+# references, every solver built by GCC 16.2 and by Clang (LLVM 23) through the Windows campaign
+# scripts (windows/kit.ps1 -> windows/bench.sh, steps build, acc and sens). Accuracy needs no quiet
+# machine; timing needs a quiet PC of one's own (windows/README.md).
+# The data git does not hold comes from the release "val-data" of this repository
+# (tools/make_val_data.sh) and is checked file by file against data/val.SHA256SUMS before the run.
+# Started by hand only (Actions tab -> Run workflow).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  accuracy:
+    name: Windows accuracy (build, acc, sens)
+    runs-on: windows-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the 2.6 M problems and check them
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download val-data --pattern val-data.tar --dir "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:SystemRoot\System32\tar.exe" -xf "$env:RUNNER_TEMP\val-data.tar" -C .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $bad = 0; $n = 0
+          foreach ($l in Get-Content data\val.SHA256SUMS) {
+            if ($l -notmatch '^([0-9a-f]{64})  (.+)$') { continue }
+            $n++
+            $f = $Matches[2] -replace '/', '\'
+            if (-not (Test-Path $f) -or (Get-FileHash -Algorithm SHA256 $f).Hash.ToLower() -ne $Matches[1]) { Write-Host "MISMATCH $f"; $bad++ }
+          }
+          if ($bad -or $n -eq 0) { exit 1 }
+          Write-Host "data ok: $n files match data/val.SHA256SUMS"
+      - name: Run the kit (build, acc, sens)
+        shell: cmd
+        env:
+          GLAM_KIT_NONINTERACTIVE: "1"
+          GLAM_KIT_STEPS: build,acc,sens
+          GLAM_KIT_RESULT_DIR: ${{ github.workspace }}
+          LIMIT: "14400"   # seconds per command (the default suits 6+ cores; this machine has one core)
+        run: echo.| windows\RUN_ME.bat
+      - name: Check the results
+        shell: pwsh
+        run: |
+          $o = "C:\glam_bench\out"
+          Get-Content "$o\sysinfo.txt", "$o\summary.txt", "$o\events.log" -ErrorAction SilentlyContinue
+          if (-not (Test-Path "$o\summary.txt")) { Get-Content "$o\finished.txt", "$o\logs\build.err.txt" -Tail 40 -ErrorAction SilentlyContinue; exit 1 }
+          $bad = 0
+          foreach ($c in "gcc", "clang") {
+            foreach ($f in "accuracy_all_$c.csv", "survey_acc_$c.csv") {
+              $p = "$o\$f"
+              if (-not (Test-Path $p)) { Write-Host "MISSING: $f"; $bad++; continue }
+              $sets = @(Get-Content $p | ForEach-Object { ($_ -split ',')[1] } | Where-Object { $_ -like 'data/val/*' } | Sort-Object -Unique)
+              Write-Host ("{0,-24} {1,6} rows, {2} of the 7 constructed sets" -f $f, (Get-Content $p).Count, $sets.Count)
+              if ($sets.Count -ne 7) { $bad++ }
+            }
+          }
+          if (-not (Select-String -Path "$o\sensitivities.txt" -Pattern "sens_tof" -Quiet -ErrorAction SilentlyContinue)) { Write-Host "sensitivities incomplete"; $bad++ }
+          else { Get-Content "$o\sensitivities.txt" }
+          if (Select-String -Path "$o\summary.txt" -Pattern "steps with problems|TIMEOUT" -Quiet) { $bad++ }
+          if ($bad) { exit 1 }
+      - name: Upload the results zip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-accuracy-results
+          path: g-lam-results-*.zip
+          retention-days: 90

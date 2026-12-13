@@ -1,0 +1,15 @@
+== compilers
+g++ (GCC) 16.2.0
+GNU Fortran (GCC) 16.2.0
+clang version 23.1.5 (https://github.com/llvm/llvm-project.git 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)
+== Fortran solvers (gfortran, used by both builds)
+   kind_module.F90 -> kind_module.mod 
+   numbers_module.f90 -> kind_module.mod numbers_module.mod 
+   vector_module.f90 -> kind_module.mod numbers_module.mod vector_module.mod 
+   random_module.f90 -> kind_module.mod numbers_module.mod random_module.mod vector_module.mod 
+   gooding_module.f90 -> gooding_module.mod kind_module.mod numbers_module.mod random_module.mod vector_module.mod 
+   lambert_module.f90 -> gooding_module.mod kind_module.mod lambert_module.mod numbers_module.mod random_module.mod vector_module.mod 
+== C++ (gcc)
+== C++ (clang)
+executables built: 17
+BUILD OK

@@ -1,0 +1,12 @@
+default thorne exit=0
+tight thorne exit=0
+default der exit=0
+default delatorre exit=0
+tight der exit=0
+tight delatorre exit=0
+default negrete exit=0
+tight negrete exit=0
+default pan exit=0
+tight pan exit=0
+default jiang_rest exit=0
+tight jiang_rest exit=0

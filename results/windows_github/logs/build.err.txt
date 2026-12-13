@@ -1,0 +1,2 @@
+C:/glam_bench/w64devkit/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/libstdc++.a(thread.o): duplicate section `.rdata$_ZTSNSt6thread6_StateE[_ZTSNSt6thread6_StateE]' has different size
+C:/glam_bench/w64devkit/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/libstdc++.a(thread.o): duplicate section `.rdata$_ZTSNSt6thread6_StateE[_ZTSNSt6thread6_StateE]' has different size

@@ -1,0 +1,16 @@
+g-lam: a fast, robust Lambert solver with exact first- and second-order sensitivities
+Copyright 2026 Ozan Güven
+
+This product was originally created by Ozan Güven (https://github.com/ozan-g/g-lam).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Under section 4(d) of that
+licence, any redistribution of this work or of a derivative work must keep this NOTICE file
+(or its text) and must not remove the copyright and attribution notices in the source files.
+
+If you use g-lam in published work, please cite it (see CITATION.cff).
+
+Files in src/baselines/, src/survey/ and tools/tablegen/verify/ that are marked with a
+non-Apache SPDX header are ports of third-party solvers used only by the benchmark harness and
+verification tools. They are not part of the g-lam library and remain under their original
+licences (MPL-2.0, BSD-2-Clause, BSD-3-Clause, GPL-3.0, AGPL-3.0; texts in LICENSES/); see
+THIRD_PARTY.md.

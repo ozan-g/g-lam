@@ -1,0 +1,11 @@
+data/scenarios/earth_mars_zero_acc.bin: 3000 refs, max verify err 9.19e-55
+data/scenarios/earth_venus_zero_acc.bin: 3000 refs, max verify err 9.97e-55
+data/scenarios/earth_jupiter_zero_acc.bin: 3000 refs, max verify err 1.25e-54
+data/scenarios/jupiter_moons_zero_acc.bin: 3000 refs, max verify err 1.22e-54
+data/scenarios/leo_debris_zero_acc.bin: 3000 refs, max verify err 2.64e-54
+data/scenarios/geo_iod_zero_acc.bin: 3000 refs, max verify err 4.87e-56
+data/scenarios/geo_reloc_zero_acc.bin: 3000 refs, max verify err 1.50e-54
+data/scenarios/jupiter_moons_mrev_acc.bin: 3000 cases, 1841 with solutions, max verify err 4.44e-54
+data/scenarios/leo_debris_mrev_acc.bin: 3000 cases, 2727 with solutions, max verify err 1.76e-53
+data/scenarios/geo_reloc_mrev_acc.bin: 3000 cases, 2598 with solutions, max verify err 6.16e-54
+DONE

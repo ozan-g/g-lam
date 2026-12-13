@@ -1,0 +1,5 @@
+# Windows batch files need CRLF line endings; shell scripts must keep LF (they also run on Windows
+# inside w64devkit's shell). Benchmark data is binary.
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.bin binary

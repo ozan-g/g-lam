@@ -1,0 +1,331 @@
+set,variant,kind,a,b,c,d,e,f,g
+data/acc_main.bin,g-lam (all on),acc,3.283e-16,4.335e-15,1.130e-14,0,0,1.001,2
+data/acc_main.bin,-S1 TOF formula,acc,3.338e-16,7.781e-15,4.906e-13,0,0,1.001,2
+data/acc_main.bin,-S2 guess tables,acc,3.288e-16,4.173e-15,1.382e-14,0,0,2.172,3
+data/acc_main.bin,-S3 geometry,acc,4.164e-16,9.358e-14,3.600e-13,0,0,1.001,2
+data/acc_main.bin,-S4 fast path,acc,3.283e-16,4.335e-15,1.130e-14,0,0,1.001,2
+data/acc_main.bin,-S1-S2-S3-S4,acc,4.150e-16,9.815e-14,4.938e-13,0,0,2.172,3
+data/acc_main.bin,-R1 bracket,acc,3.283e-16,4.335e-15,1.130e-14,0,0,1.001,2
+data/acc_main.bin,-R2 stop scale,acc,3.281e-16,4.335e-15,1.130e-14,0,0,1.010,2
+data/acc_main.bin,-R3 compact domain,acc,3.283e-16,4.335e-15,1.130e-14,0,0,1.001,2
+data/acc_main.bin,-R4 Tmin bound,acc,3.283e-16,4.335e-15,1.130e-14,0,0,1.001,2
+data/acc_hyperbolic.bin,g-lam (all on),acc,3.610e-16,2.039e-15,2.887e-15,0,0,1.000,1
+data/acc_hyperbolic.bin,-S1 TOF formula,acc,3.616e-16,2.141e-14,1.050e-13,0,0,1.000,1
+data/acc_hyperbolic.bin,-S2 guess tables,acc,3.647e-16,1.995e-15,3.342e-15,0,0,1.994,2
+data/acc_hyperbolic.bin,-S3 geometry,acc,4.548e-16,6.197e-14,4.199e-13,0,0,1.000,1
+data/acc_hyperbolic.bin,-S4 fast path,acc,3.610e-16,2.039e-15,2.887e-15,0,0,1.000,1
+data/acc_hyperbolic.bin,-S1-S2-S3-S4,acc,4.491e-16,9.419e-14,4.199e-13,0,0,1.994,2
+data/acc_hyperbolic.bin,-R1 bracket,acc,3.610e-16,2.039e-15,2.887e-15,0,0,1.000,1
+data/acc_hyperbolic.bin,-R2 stop scale,acc,3.604e-16,2.039e-15,2.887e-15,0,0,1.244,2
+data/acc_hyperbolic.bin,-R3 compact domain,acc,3.610e-16,2.039e-15,2.887e-15,0,0,1.000,1
+data/acc_hyperbolic.bin,-R4 Tmin bound,acc,3.610e-16,2.039e-15,2.887e-15,0,0,1.000,1
+data/acc_nearpara.bin,g-lam (all on),acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_nearpara.bin,-S1 TOF formula,acc,2.389e-15,7.226e-13,8.744e-13,0,0,1.002,2
+data/acc_nearpara.bin,-S2 guess tables,acc,3.532e-16,2.018e-15,1.747e-14,0,0,1.361,2
+data/acc_nearpara.bin,-S3 geometry,acc,4.611e-16,5.893e-14,3.593e-13,0,0,1.002,2
+data/acc_nearpara.bin,-S4 fast path,acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_nearpara.bin,-S1-S2-S3-S4,acc,2.633e-15,7.286e-13,8.767e-13,0,0,1.361,2
+data/acc_nearpara.bin,-R1 bracket,acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_nearpara.bin,-R2 stop scale,acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_nearpara.bin,-R3 compact domain,acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_nearpara.bin,-R4 Tmin bound,acc,3.576e-16,2.301e-15,1.747e-14,0,0,1.002,2
+data/acc_longtof.bin,g-lam (all on),acc,2.601e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_longtof.bin,-S1 TOF formula,acc,2.598e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_longtof.bin,-S2 guess tables,acc,2.601e-16,1.670e-15,1.762e-14,0,0,4.878,9
+data/acc_longtof.bin,-S3 geometry,acc,3.417e-16,5.894e-14,3.595e-13,0,0,1.000,1
+data/acc_longtof.bin,-S4 fast path,acc,2.601e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_longtof.bin,-S1-S2-S3-S4,acc,3.417e-16,5.894e-14,3.595e-13,0,0,4.878,9
+data/acc_longtof.bin,-R1 bracket,acc,2.601e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_longtof.bin,-R2 stop scale,acc,2.601e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_longtof.bin,-R3 compact domain,acc,2.604e-16,1.670e-15,1.762e-14,0,0,4.221,6
+data/acc_longtof.bin,-R4 Tmin bound,acc,2.601e-16,1.670e-15,1.762e-14,0,0,1.000,1
+data/acc_near180.bin,g-lam (all on),acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near180.bin,-S1 TOF formula,acc,1.156e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near180.bin,-S2 guess tables,acc,1.150e-15,4.056e-13,1.161e-12,0,0,2.169,3
+data/acc_near180.bin,-S3 geometry,acc,4.154e-14,2.626e-11,1.285e-10,0,0,1.000,1
+data/acc_near180.bin,-S4 fast path,acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near180.bin,-S1-S2-S3-S4,acc,4.147e-14,2.626e-11,1.285e-10,0,0,2.169,3
+data/acc_near180.bin,-R1 bracket,acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near180.bin,-R2 stop scale,acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.037,2
+data/acc_near180.bin,-R3 compact domain,acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near180.bin,-R4 Tmin bound,acc,1.140e-15,4.056e-13,1.161e-12,0,0,1.000,1
+data/acc_near0.bin,g-lam (all on),acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.006,2
+data/acc_near0.bin,-S1 TOF formula,acc,3.918e-16,3.329e-13,3.401e-12,0,0,1.006,2
+data/acc_near0.bin,-S2 guess tables,acc,3.329e-16,3.162e-14,3.910e-13,0,0,2.160,3
+data/acc_near0.bin,-S3 geometry,acc,1.642e-14,3.303e-11,4.097e-10,0,0,1.006,2
+data/acc_near0.bin,-S4 fast path,acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.006,2
+data/acc_near0.bin,-S1-S2-S3-S4,acc,1.681e-14,3.303e-11,4.097e-10,0,0,2.160,3
+data/acc_near0.bin,-R1 bracket,acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.006,2
+data/acc_near0.bin,-R2 stop scale,acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.005,2
+data/acc_near0.bin,-R3 compact domain,acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.006,2
+data/acc_near0.bin,-R4 Tmin bound,acc,3.346e-16,4.071e-14,3.956e-13,0,0,1.006,2
+data/acc_near360.bin,g-lam (all on),acc,3.641e-16,9.427e-14,3.565e-13,0,0,1.028,2
+data/acc_near360.bin,-S1 TOF formula,acc,3.490e-16,1.568e-13,6.168e-13,0,0,1.028,2
+data/acc_near360.bin,-S2 guess tables,acc,3.639e-16,5.226e-14,3.715e-13,0,0,2.213,3
+data/acc_near360.bin,-S3 geometry,acc,1.037e-14,1.841e-11,5.916e-11,0,0,1.028,2
+data/acc_near360.bin,-S4 fast path,acc,3.641e-16,9.427e-14,3.565e-13,0,0,1.028,2
+data/acc_near360.bin,-S1-S2-S3-S4,acc,1.043e-14,1.841e-11,5.916e-11,0,0,2.213,3
+data/acc_near360.bin,-R1 bracket,acc,3.641e-16,9.427e-14,3.565e-13,0,0,1.028,2
+data/acc_near360.bin,-R2 stop scale,acc,3.643e-16,9.427e-14,3.565e-13,0,0,1.024,2
+data/acc_near360.bin,-R3 compact domain,acc,3.641e-16,9.427e-14,3.565e-13,0,0,1.028,2
+data/acc_near360.bin,-R4 Tmin bound,acc,3.641e-16,9.427e-14,3.565e-13,0,0,1.028,2
+data/acc_nearsame.bin,g-lam (all on),acc,1.922e-14,1.010e-09,1.611e-09,0,0,2.209,6
+data/acc_nearsame.bin,-S1 TOF formula,acc,1.843e-13,4.745e-03,6.401e-02,365,0,12.100,60
+data/acc_nearsame.bin,-S2 guess tables,acc,1.724e-14,1.010e-09,1.611e-09,0,0,2.556,6
+data/acc_nearsame.bin,-S3 geometry,acc,8.453e-13,1.454e-08,1.870e-08,19,0,2.209,6
+data/acc_nearsame.bin,-S4 fast path,acc,1.922e-14,1.010e-09,1.611e-09,0,0,2.209,6
+data/acc_nearsame.bin,-S1-S2-S3-S4,acc,2.580e-12,1.196e-02,4.400e-02,383,0,12.558,60
+data/acc_nearsame.bin,-R1 bracket,acc,1.918e-14,1.010e-09,1.611e-09,0,0,2.213,13
+data/acc_nearsame.bin,-R2 stop scale,acc,1.922e-14,1.010e-09,1.611e-09,0,0,1.762,5
+data/acc_nearsame.bin,-R3 compact domain,acc,1.922e-14,1.010e-09,1.611e-09,0,0,2.209,6
+data/acc_nearsame.bin,-R4 Tmin bound,acc,1.922e-14,1.010e-09,1.611e-09,0,0,2.209,6
+data/acc_mrev1.bin,g-lam (all on),acc,3.793e-16,1.354e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev1.bin,-S1 TOF formula,acc,3.796e-16,2.311e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev1.bin,-S2 guess tables,acc,3.805e-16,3.761e-14,5.977e-14,0,0,13.417,47
+data/acc_mrev1.bin,-S3 geometry,acc,4.694e-16,7.918e-14,3.448e-12,0,0,3.316,5
+data/acc_mrev1.bin,-S4 fast path,acc,3.793e-16,1.354e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev1.bin,-S1-S2-S3-S4,acc,4.736e-16,7.884e-14,3.448e-12,0,0,13.851,47
+data/acc_mrev1.bin,-R1 bracket,acc,3.793e-16,1.354e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev1.bin,-R2 stop scale,acc,3.806e-16,1.354e-14,5.977e-14,0,0,3.032,5
+data/acc_mrev1.bin,-R3 compact domain,acc,3.793e-16,1.354e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev1.bin,-R4 Tmin bound,acc,3.793e-16,1.354e-14,5.977e-14,0,0,3.316,5
+data/acc_mrev5.bin,g-lam (all on),acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-S1 TOF formula,acc,3.828e-16,1.184e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-S2 guess tables,acc,3.876e-16,1.410e-14,3.474e-14,0,0,12.539,43
+data/acc_mrev5.bin,-S3 geometry,acc,4.741e-16,5.394e-13,1.188e-12,0,0,3.004,5
+data/acc_mrev5.bin,-S4 fast path,acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-S1-S2-S3-S4,acc,4.740e-16,5.394e-13,1.189e-12,0,0,13.435,42
+data/acc_mrev5.bin,-R1 bracket,acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-R2 stop scale,acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-R3 compact domain,acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev5.bin,-R4 Tmin bound,acc,3.863e-16,1.062e-14,3.474e-14,0,0,3.004,5
+data/acc_mrev100.bin,g-lam (all on),acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-S1 TOF formula,acc,3.824e-16,1.669e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-S2 guess tables,acc,3.828e-16,1.635e-14,3.278e-13,0,0,12.715,45
+data/acc_mrev100.bin,-S3 geometry,acc,4.720e-16,8.105e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-S4 fast path,acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-S1-S2-S3-S4,acc,4.674e-16,8.105e-14,5.079e-13,0,0,14.218,138
+data/acc_mrev100.bin,-R1 bracket,acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-R2 stop scale,acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-R3 compact domain,acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev100.bin,-R4 Tmin bound,acc,3.820e-16,1.018e-14,3.571e-13,0,0,3.006,8
+data/acc_mrev10000.bin,g-lam (all on),acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev10000.bin,-S1 TOF formula,acc,3.822e-16,2.986e-14,2.986e-14,0,0,3.008,5
+data/acc_mrev10000.bin,-S2 guess tables,acc,3.758e-16,2.872e-14,2.872e-14,0,0,7.532,14
+data/acc_mrev10000.bin,-S3 geometry,acc,4.656e-16,2.075e-13,2.075e-13,0,0,3.008,5
+data/acc_mrev10000.bin,-S4 fast path,acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev10000.bin,-S1-S2-S3-S4,acc,4.604e-16,2.077e-13,2.077e-13,0,0,7.532,14
+data/acc_mrev10000.bin,-R1 bracket,acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev10000.bin,-R2 stop scale,acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev10000.bin,-R3 compact domain,acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev10000.bin,-R4 Tmin bound,acc,3.810e-16,7.987e-15,7.987e-15,0,0,3.008,5
+data/acc_mrev_nearmin1.bin,g-lam (all on),acc,5.326e-12,4.807e-09,4.885e-09,0,0,46.160,121
+data/acc_mrev_nearmin1.bin,-S1 TOF formula,acc,5.005e-12,3.394e-09,5.344e-09,0,0,40.750,122
+data/acc_mrev_nearmin1.bin,-S2 guess tables,acc,5.313e-12,3.977e-09,4.480e-09,0,0,57.503,159
+data/acc_mrev_nearmin1.bin,-S3 geometry,acc,5.091e-12,4.331e-09,7.079e-09,0,0,47.207,122
+data/acc_mrev_nearmin1.bin,-S4 fast path,acc,5.326e-12,4.807e-09,4.885e-09,0,0,46.160,121
+data/acc_mrev_nearmin1.bin,-S1-S2-S3-S4,acc,4.880e-12,2.161e-09,3.639e-09,0,0,54.983,160
+data/acc_mrev_nearmin1.bin,-R1 bracket,acc,5.326e-12,4.807e-09,4.885e-09,0,0,46.161,121
+data/acc_mrev_nearmin1.bin,-R2 stop scale,acc,5.326e-12,4.807e-09,4.885e-09,0,0,45.882,121
+data/acc_mrev_nearmin1.bin,-R3 compact domain,acc,5.326e-12,4.807e-09,4.885e-09,0,0,46.160,121
+data/acc_mrev_nearmin1.bin,-R4 Tmin bound,acc,5.326e-12,4.807e-09,4.885e-09,0,0,46.160,121
+data/acc_mrev_far1.bin,g-lam (all on),acc,3.318e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_far1.bin,-S1 TOF formula,acc,3.314e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_far1.bin,-S2 guess tables,acc,3.314e-16,2.173e-15,5.288e-15,0,0,17.546,56
+data/acc_mrev_far1.bin,-S3 geometry,acc,4.017e-16,4.231e-14,4.426e-14,0,0,4.132,5
+data/acc_mrev_far1.bin,-S4 fast path,acc,3.318e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_far1.bin,-S1-S2-S3-S4,acc,4.013e-16,4.231e-14,4.426e-14,0,0,17.787,52
+data/acc_mrev_far1.bin,-R1 bracket,acc,3.318e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_far1.bin,-R2 stop scale,acc,3.703e-16,4.840e-12,5.023e-12,0,0,3.314,5
+data/acc_mrev_far1.bin,-R3 compact domain,acc,3.318e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_far1.bin,-R4 Tmin bound,acc,3.318e-16,2.173e-15,5.288e-15,0,0,4.132,5
+data/acc_mrev_nearsame1.bin,g-lam (all on),acc,4.766e-14,8.913e-10,9.416e-10,0,0,9.409,71
+data/acc_mrev_nearsame1.bin,-S1 TOF formula,acc,7.021e-14,6.476e-09,6.594e-09,0,0,11.588,124
+data/acc_mrev_nearsame1.bin,-S2 guess tables,acc,4.883e-14,8.913e-10,9.416e-10,0,0,13.438,125
+data/acc_mrev_nearsame1.bin,-S3 geometry,acc,2.362e-12,1.597e-08,1.684e-08,9,0,9.597,75
+data/acc_mrev_nearsame1.bin,-S4 fast path,acc,4.766e-14,8.913e-10,9.416e-10,0,0,9.409,71
+data/acc_mrev_nearsame1.bin,-S1-S2-S3-S4,acc,2.539e-12,1.597e-08,1.684e-08,9,0,15.715,136
+data/acc_mrev_nearsame1.bin,-R1 bracket,acc,4.766e-14,8.913e-10,9.416e-10,0,0,9.427,71
+data/acc_mrev_nearsame1.bin,-R2 stop scale,acc,4.887e-14,8.913e-10,9.416e-10,0,0,8.494,71
+data/acc_mrev_nearsame1.bin,-R3 compact domain,acc,4.766e-14,8.913e-10,9.416e-10,0,0,9.409,71
+data/acc_mrev_nearsame1.bin,-R4 Tmin bound,acc,4.766e-14,8.913e-10,9.416e-10,0,0,9.409,71
+data/time_main.bin,g-lam (all on),time,108.30,108.80,108.58,108.99
+data/time_main.bin,-S1 TOF formula,time,103.90,104.34,104.27,104.67
+data/time_main.bin,-S2 guess tables,time,180.67,181.23,181.07,181.27
+data/time_main.bin,-S3 geometry,time,100.99,101.66,101.45,102.54
+data/time_main.bin,-S4 fast path,time,114.59,115.02,114.96,115.27
+data/time_main.bin,-S1-S2-S3-S4,time,160.25,160.74,160.66,162.09
+data/time_main.bin,-R1 bracket,time,108.00,108.78,108.48,109.09
+data/time_main.bin,-R2 stop scale,time,108.65,109.80,109.59,110.02
+data/time_main.bin,-R3 compact domain,time,108.94,109.37,109.18,109.53
+data/time_main.bin,-R4 Tmin bound,time,108.37,108.61,108.45,108.69
+data/time_hyperbolic.bin,g-lam (all on),time,94.77,95.08,94.90,95.30
+data/time_hyperbolic.bin,-S1 TOF formula,time,93.54,93.93,93.78,94.49
+data/time_hyperbolic.bin,-S2 guess tables,time,132.67,133.00,132.92,133.29
+data/time_hyperbolic.bin,-S3 geometry,time,90.90,91.17,91.04,91.39
+data/time_hyperbolic.bin,-S4 fast path,time,99.71,100.15,99.96,100.76
+data/time_hyperbolic.bin,-S1-S2-S3-S4,time,112.53,112.85,112.69,114.11
+data/time_hyperbolic.bin,-R1 bracket,time,94.48,94.69,94.60,94.89
+data/time_hyperbolic.bin,-R2 stop scale,time,124.79,125.33,125.07,126.29
+data/time_hyperbolic.bin,-R3 compact domain,time,95.41,95.70,95.51,95.82
+data/time_hyperbolic.bin,-R4 Tmin bound,time,94.87,95.24,95.00,95.34
+data/time_nearpara.bin,g-lam (all on),time,100.11,100.90,100.31,101.42
+data/time_nearpara.bin,-S1 TOF formula,time,131.91,132.27,132.12,132.59
+data/time_nearpara.bin,-S2 guess tables,time,119.67,120.11,119.91,120.54
+data/time_nearpara.bin,-S3 geometry,time,95.76,96.19,96.04,96.56
+data/time_nearpara.bin,-S4 fast path,time,105.77,106.81,106.04,107.07
+data/time_nearpara.bin,-S1-S2-S3-S4,time,155.02,155.40,155.30,155.69
+data/time_nearpara.bin,-R1 bracket,time,100.63,100.98,100.78,101.14
+data/time_nearpara.bin,-R2 stop scale,time,99.79,100.76,100.29,101.10
+data/time_nearpara.bin,-R3 compact domain,time,101.63,102.02,101.86,102.14
+data/time_nearpara.bin,-R4 Tmin bound,time,100.45,101.31,100.85,101.43
+data/time_longtof.bin,g-lam (all on),time,92.77,92.98,92.91,93.07
+data/time_longtof.bin,-S1 TOF formula,time,94.79,95.44,95.08,95.90
+data/time_longtof.bin,-S2 guess tables,time,330.88,331.92,331.34,332.72
+data/time_longtof.bin,-S3 geometry,time,89.09,89.48,89.26,89.56
+data/time_longtof.bin,-S4 fast path,time,96.73,97.22,96.99,97.28
+data/time_longtof.bin,-S1-S2-S3-S4,time,333.11,334.39,333.95,334.59
+data/time_longtof.bin,-R1 bracket,time,92.59,92.89,92.80,93.11
+data/time_longtof.bin,-R2 stop scale,time,92.39,92.70,92.62,93.03
+data/time_longtof.bin,-R3 compact domain,time,321.45,323.45,322.16,323.60
+data/time_longtof.bin,-R4 Tmin bound,time,92.91,93.33,93.09,93.54
+data/time_near180.bin,g-lam (all on),time,108.58,109.06,108.93,109.26
+data/time_near180.bin,-S1 TOF formula,time,103.09,103.38,103.24,103.64
+data/time_near180.bin,-S2 guess tables,time,176.86,177.66,177.48,177.87
+data/time_near180.bin,-S3 geometry,time,102.38,103.32,102.92,103.79
+data/time_near180.bin,-S4 fast path,time,114.37,114.58,114.49,115.24
+data/time_near180.bin,-S1-S2-S3-S4,time,154.03,154.98,154.33,155.34
+data/time_near180.bin,-R1 bracket,time,108.78,109.14,109.03,109.26
+data/time_near180.bin,-R2 stop scale,time,112.49,113.54,113.23,113.67
+data/time_near180.bin,-R3 compact domain,time,109.19,109.74,109.34,109.81
+data/time_near180.bin,-R4 Tmin bound,time,108.84,109.87,109.58,110.39
+data/time_near0.bin,g-lam (all on),time,106.28,107.45,106.70,108.09
+data/time_near0.bin,-S1 TOF formula,time,103.96,105.36,104.29,105.42
+data/time_near0.bin,-S2 guess tables,time,177.95,180.06,179.29,180.64
+data/time_near0.bin,-S3 geometry,time,102.15,102.55,102.22,102.95
+data/time_near0.bin,-S4 fast path,time,112.31,112.64,112.40,114.00
+data/time_near0.bin,-S1-S2-S3-S4,time,160.41,161.43,161.00,161.65
+data/time_near0.bin,-R1 bracket,time,106.49,108.30,107.24,109.04
+data/time_near0.bin,-R2 stop scale,time,106.13,106.49,106.37,108.22
+data/time_near0.bin,-R3 compact domain,time,107.19,107.97,107.61,108.68
+data/time_near0.bin,-R4 Tmin bound,time,106.52,108.01,107.48,108.51
+data/time_near360.bin,g-lam (all on),time,97.76,98.41,98.10,98.90
+data/time_near360.bin,-S1 TOF formula,time,98.75,98.98,98.95,99.36
+data/time_near360.bin,-S2 guess tables,time,168.62,169.94,169.39,170.73
+data/time_near360.bin,-S3 geometry,time,95.06,95.52,95.47,95.86
+data/time_near360.bin,-S4 fast path,time,102.10,102.66,102.59,102.85
+data/time_near360.bin,-S1-S2-S3-S4,time,153.87,154.67,154.54,155.16
+data/time_near360.bin,-R1 bracket,time,98.12,98.45,98.42,98.86
+data/time_near360.bin,-R2 stop scale,time,97.21,97.48,97.39,97.49
+data/time_near360.bin,-R3 compact domain,time,98.59,98.92,98.82,99.01
+data/time_near360.bin,-R4 Tmin bound,time,98.16,98.66,98.28,98.98
+data/time_nearsame.bin,g-lam (all on),time,163.02,163.86,163.26,164.25
+data/time_nearsame.bin,-S1 TOF formula,time,796.54,798.09,796.83,806.82
+data/time_nearsame.bin,-S2 guess tables,time,178.43,179.56,178.80,180.11
+data/time_nearsame.bin,-S3 geometry,time,163.50,163.89,163.78,164.05
+data/time_nearsame.bin,-S4 fast path,time,165.55,166.13,165.95,166.89
+data/time_nearsame.bin,-S1-S2-S3-S4,time,818.38,819.67,818.98,820.27
+data/time_nearsame.bin,-R1 bracket,time,161.43,161.62,161.47,162.00
+data/time_nearsame.bin,-R2 stop scale,time,139.37,140.01,139.73,141.85
+data/time_nearsame.bin,-R3 compact domain,time,162.92,163.69,163.29,164.11
+data/time_nearsame.bin,-R4 Tmin bound,time,162.81,163.53,163.26,163.71
+data/time_mrev1.bin,g-lam (all on),time,270.40,270.96,270.88,272.30
+data/time_mrev1.bin,-S1 TOF formula,time,285.34,285.72,285.46,286.01
+data/time_mrev1.bin,-S2 guess tables,time,798.39,800.74,799.44,801.88
+data/time_mrev1.bin,-S3 geometry,time,258.61,259.23,258.77,259.85
+data/time_mrev1.bin,-S4 fast path,time,262.53,263.10,262.71,263.92
+data/time_mrev1.bin,-S1-S2-S3-S4,time,822.40,823.25,822.90,825.28
+data/time_mrev1.bin,-R1 bracket,time,268.92,269.48,269.28,269.75
+data/time_mrev1.bin,-R2 stop scale,time,244.20,244.72,244.69,245.12
+data/time_mrev1.bin,-R3 compact domain,time,270.69,271.62,271.26,271.76
+data/time_mrev1.bin,-R4 Tmin bound,time,271.95,272.59,272.21,273.14
+data/time_mrev5.bin,g-lam (all on),time,238.55,240.04,239.24,240.84
+data/time_mrev5.bin,-S1 TOF formula,time,245.01,246.20,245.35,248.02
+data/time_mrev5.bin,-S2 guess tables,time,739.09,742.30,740.92,748.60
+data/time_mrev5.bin,-S3 geometry,time,226.59,229.14,228.39,229.70
+data/time_mrev5.bin,-S4 fast path,time,240.21,242.58,240.56,249.17
+data/time_mrev5.bin,-S1-S2-S3-S4,time,791.72,794.48,792.10,800.65
+data/time_mrev5.bin,-R1 bracket,time,237.84,240.44,238.88,241.17
+data/time_mrev5.bin,-R2 stop scale,time,238.49,241.10,238.92,246.74
+data/time_mrev5.bin,-R3 compact domain,time,239.30,240.48,239.65,240.62
+data/time_mrev5.bin,-R4 Tmin bound,time,239.53,240.69,240.05,242.97
+data/time_mrev100.bin,g-lam (all on),time,238.39,238.84,238.52,239.69
+data/time_mrev100.bin,-S1 TOF formula,time,244.16,245.10,244.81,245.78
+data/time_mrev100.bin,-S2 guess tables,time,741.56,743.33,742.77,745.38
+data/time_mrev100.bin,-S3 geometry,time,226.84,228.91,227.13,229.61
+data/time_mrev100.bin,-S4 fast path,time,239.60,240.48,239.93,241.03
+data/time_mrev100.bin,-S1-S2-S3-S4,time,852.02,854.67,854.54,859.73
+data/time_mrev100.bin,-R1 bracket,time,237.37,238.14,237.67,238.90
+data/time_mrev100.bin,-R2 stop scale,time,238.18,238.81,238.57,239.46
+data/time_mrev100.bin,-R3 compact domain,time,238.42,239.01,238.85,239.87
+data/time_mrev100.bin,-R4 Tmin bound,time,239.21,240.37,240.12,240.45
+data/time_mrev100000.bin,g-lam (all on),time,238.19,238.71,238.49,239.68
+data/time_mrev100000.bin,-S1 TOF formula,time,244.11,244.91,244.65,245.31
+data/time_mrev100000.bin,-S2 guess tables,time,440.09,441.40,440.70,442.26
+data/time_mrev100000.bin,-S3 geometry,time,226.08,226.94,226.52,227.64
+data/time_mrev100000.bin,-S4 fast path,time,239.03,240.12,239.59,240.68
+data/time_mrev100000.bin,-S1-S2-S3-S4,time,419.25,421.01,419.67,421.60
+data/time_mrev100000.bin,-R1 bracket,time,237.30,238.09,237.70,238.54
+data/time_mrev100000.bin,-R2 stop scale,time,237.94,239.26,238.02,239.92
+data/time_mrev100000.bin,-R3 compact domain,time,238.04,239.00,238.44,239.99
+data/time_mrev100000.bin,-R4 Tmin bound,time,239.51,240.05,239.62,240.33
+solve_all_M10,g-lam (all on),count,25036
+solve_all_M10,-S1 TOF formula,count,25036
+solve_all_M10,-S2 guess tables,count,25036
+solve_all_M10,-S3 geometry,count,25036
+solve_all_M10,-S4 fast path,count,25036
+solve_all_M10,-S1-S2-S3-S4,count,25036
+solve_all_M10,-R1 bracket,count,25036
+solve_all_M10,-R2 stop scale,count,25036
+solve_all_M10,-R3 compact domain,count,25036
+solve_all_M10,-R4 Tmin bound,count,25036
+solve_all_M10,g-lam (all on),time,586.62,589.02,588.92,590.46
+solve_all_M10,-S1 TOF formula,time,607.17,607.74,607.50,608.70
+solve_all_M10,-S2 guess tables,time,1645.98,1647.08,1646.43,1647.72
+solve_all_M10,-S3 geometry,time,559.84,561.62,561.28,563.08
+solve_all_M10,-S4 fast path,time,582.12,585.81,585.58,586.52
+solve_all_M10,-S1-S2-S3-S4,time,1781.81,1786.98,1783.88,1788.24
+solve_all_M10,-R1 bracket,time,582.33,584.92,582.88,585.85
+solve_all_M10,-R2 stop scale,time,555.40,556.99,555.90,560.45
+solve_all_M10,-R3 compact domain,time,588.17,589.64,589.04,590.59
+solve_all_M10,-R4 Tmin bound,time,1227.58,1228.89,1228.22,1228.99
+solve_all_M100,g-lam (all on),count,29706
+solve_all_M100,-S1 TOF formula,count,29706
+solve_all_M100,-S2 guess tables,count,29706
+solve_all_M100,-S3 geometry,count,29706
+solve_all_M100,-S4 fast path,count,29706
+solve_all_M100,-S1-S2-S3-S4,count,29706
+solve_all_M100,-R1 bracket,count,29706
+solve_all_M100,-R2 stop scale,count,29706
+solve_all_M100,-R3 compact domain,count,29706
+solve_all_M100,-R4 Tmin bound,count,29706
+solve_all_M100,g-lam (all on),time,693.63,696.12,695.07,703.85
+solve_all_M100,-S1 TOF formula,time,715.80,725.64,715.87,726.62
+solve_all_M100,-S2 guess tables,time,1858.96,1868.38,1861.91,1870.40
+solve_all_M100,-S3 geometry,time,660.81,664.67,663.77,667.24
+solve_all_M100,-S4 fast path,time,686.31,691.74,689.27,693.12
+solve_all_M100,-S1-S2-S3-S4,time,1979.12,1990.33,1987.58,1994.77
+solve_all_M100,-R1 bracket,time,687.30,689.07,687.56,689.48
+solve_all_M100,-R2 stop scale,time,662.02,664.12,662.64,671.66
+solve_all_M100,-R3 compact domain,time,693.45,694.17,693.77,695.29
+solve_all_M100,-R4 Tmin bound,time,8711.58,8723.76,8723.05,8753.44
+solve_all_M1000,g-lam (all on),count,29706
+solve_all_M1000,-S1 TOF formula,count,29706
+solve_all_M1000,-S2 guess tables,count,29706
+solve_all_M1000,-S3 geometry,count,29706
+solve_all_M1000,-S4 fast path,count,29706
+solve_all_M1000,-S1-S2-S3-S4,count,29706
+solve_all_M1000,-R1 bracket,count,29706
+solve_all_M1000,-R2 stop scale,count,29706
+solve_all_M1000,-R3 compact domain,count,29706
+solve_all_M1000,-R4 Tmin bound,count,29706
+solve_all_M1000,g-lam (all on),time,692.52,743.27,694.76,745.93
+solve_all_M1000,-S1 TOF formula,time,716.67,725.91,724.82,768.73
+solve_all_M1000,-S2 guess tables,time,1874.55,1903.31,1875.49,1949.17
+solve_all_M1000,-S3 geometry,time,665.96,680.88,673.73,698.33
+solve_all_M1000,-S4 fast path,time,691.92,711.84,692.08,728.74
+solve_all_M1000,-S1-S2-S3-S4,time,1988.84,2045.66,1993.31,2163.26
+solve_all_M1000,-R1 bracket,time,689.65,697.65,692.38,717.41
+solve_all_M1000,-R2 stop scale,time,664.05,671.07,670.36,688.02
+solve_all_M1000,-R3 compact domain,time,695.63,740.36,700.15,753.37
+solve_all_M1000,-R4 Tmin bound,time,84363.73,85648.41,84440.63,87020.22

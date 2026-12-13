@@ -1,0 +1,16 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python
+delatorre,main,500,3.01e-13,1.08e-11,1.89e-11,0,0,471
+delatorre,hyperbolic,500,9.25e-12,inf,inf,12,12,396
+delatorre,nearpara,500,1.13e-12,4.62e-12,7.48e-12,0,0,363
+delatorre,longtof,500,1.03e-15,4.33e-14,2.26e-13,0,0,381
+delatorre,near180,500,2.92e-12,3.20e-09,5.28e-08,2,2,371
+delatorre,near0,500,1.07e-12,7.29e-11,1.89e-10,0,0,383
+delatorre,near360,500,5.59e-13,2.28e-11,7.41e-10,0,0,284
+delatorre,nearsame,500,inf,inf,inf,285,285,321
+delatorre,mrev1,500,2.70e-13,1.33e-11,1.24e-08,1,1,597
+delatorre,mrev5,500,2.49e-13,7.26e-12,4.41e-11,0,0,642
+delatorre,mrev20,500,2.53e-13,6.93e-12,1.65e-11,0,0,579
+delatorre,mrev100,500,2.67e-13,6.74e-12,9.17e-10,0,0,564
+delatorre,mrev_nearmin1,500,1.29e-08,1.64e-06,3.27e-06,264,264,492
+delatorre,mrev_far1,500,1.68e-13,inf,inf,246,246,633
+delatorre,mrev_nearsame1,500,1.28e-08,inf,inf,258,258,549

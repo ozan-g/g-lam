@@ -1,0 +1,95 @@
+== ultralong
+solver            median        p99      p99.9        max   fails   (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           2.57e-16   7.06e-16   2.64e-15   1.62e-14       0       0
+izzo            7.25e-10        inf        inf        inf     588       0
+gooding         6.74e-15   3.64e-14   3.70e-14   3.71e-14       0       0
+mcelreath            inf        inf        inf        inf    2498       0
+vallado              inf        inf        inf        inf    3000       0
+battin          6.66e-16        inf        inf        inf     912       0
+avanzini        1.07e-15        inf        inf        inf    1019       0
+gauss                inf        inf        inf        inf    3000       0
+ivlam2          3.33e-16   1.11e-14   9.90e-14   5.17e-13       0       0
+arora_fat            inf        inf        inf        inf    3000       0
+ loading .bin files from <repo>/baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+ivlam1_hires         inf        inf        inf        inf    3000       0
+data/acc_x_ultralong.bin,g-lam (all on),acc,2.572e-16,2.635e-15,1.621e-14,0,0,1.000,1
+data/acc_x_ultralong.bin,-S2 guess tables,acc,3.092e-16,8.955e-12,9.370e-12,0,0,12.351,17
+data/acc_x_ultralong.bin,-S1-S2-S3-S4,acc,3.869e-16,8.955e-12,9.371e-12,0,0,12.351,17
+data/acc_x_ultralong.bin,-R1 bracket,acc,2.572e-16,2.635e-15,1.621e-14,0,0,1.000,1
+data/acc_x_ultralong.bin,-R3 compact domain,acc,2.572e-16,2.635e-15,1.621e-14,0,0,12.882,15
+== ultrafast
+solver            median        p99      p99.9        max   fails   (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           3.52e-16   1.18e-15   7.51e-01   8.86e-01      16       0
+izzo            4.11e-16        inf        inf        inf     118       0
+gooding         2.78e-16   9.66e-16   1.48e-15   1.67e-15       0       0
+mcelreath            inf        inf        inf        inf    2685       0
+vallado              inf        inf        inf        inf    3000       0
+battin          2.15e-01        inf        inf        inf    2723       0
+avanzini        3.76e-11        inf        inf        inf    1381       0
+gauss                inf        inf        inf        inf    3000       0
+ivlam2               inf        inf        inf        inf    3000       0
+arora_fat       6.53e-05  2.13e+131  3.54e+131  4.18e+131    2414       0
+ loading .bin files from <repo>/baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+ivlam1_hires         inf        inf        inf        inf    2270       0
+data/acc_x_ultrafast.bin,g-lam (all on),acc,3.522e-16,7.513e-01,8.860e-01,16,0,2.071,19
+data/acc_x_ultrafast.bin,-S2 guess tables,acc,3.573e-16,7.424e-01,8.546e-01,14,0,2.105,22
+data/acc_x_ultrafast.bin,-S1-S2-S3-S4,acc,4.366e-16,8.039e-01,8.110e-01,25,0,2.178,20
+data/acc_x_ultrafast.bin,-R1 bracket,acc,3.577e-16,inf,inf,72,0,1.918,2
+data/acc_x_ultrafast.bin,-R3 compact domain,acc,3.522e-16,7.513e-01,8.860e-01,16,0,2.071,19
+== ratio
+solver            median        p99      p99.9        max   fails   (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           1.96e-15   6.81e-13   1.76e-12   2.10e-12       0       0
+izzo            9.33e-14   2.95e-10   3.30e-09   2.78e-08       2       0
+gooding         1.62e-15   4.10e-13   1.21e-12   1.63e-12       0       0
+mcelreath       4.64e-15   1.28e-12   2.63e-11   1.06e-10       0       0
+vallado         1.73e-14        inf        inf        inf     554       0
+battin          2.19e-12   2.00e+00   2.00e+00   2.00e+00     475       0
+avanzini        3.65e-12        inf        inf        inf     367       0
+gauss                inf        inf        inf        inf    2986       0
+ivlam2          1.86e-15   1.04e-12   1.61e-11   4.10e-11       0       0
+arora_fat       1.96e-15   1.23e-12   4.42e-11   1.49e-10       0       0
+ loading .bin files from <repo>/baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+ivlam1_hires    1.89e-15   1.04e-12   1.61e-11   4.10e-11       0       0
+data/acc_x_ratio.bin,g-lam (all on),acc,1.964e-15,1.762e-12,2.098e-12,0,0,1.000,1
+data/acc_x_ratio.bin,-S2 guess tables,acc,1.988e-15,1.762e-12,2.098e-12,0,0,2.166,3
+data/acc_x_ratio.bin,-S1-S2-S3-S4,acc,9.876e-14,3.296e-09,2.780e-08,2,0,2.166,3
+data/acc_x_ratio.bin,-R1 bracket,acc,1.964e-15,1.762e-12,2.098e-12,0,0,1.000,1
+data/acc_x_ratio.bin,-R3 compact domain,acc,1.964e-15,1.762e-12,2.098e-12,0,0,1.000,1
+== sigma_tiny
+ loading .bin files from <repo>/baselines/ivlam1/coeffs/ivLam_ceoffs_hiRes_0revOnly/binLambert_20180316-001310runM1em7/
+== mrev_hugeM
+solver            median        p99      p99.9        max   fails  exist?  (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           3.84e-16   2.16e-15   3.36e-14   6.63e-13       0       0
+izzo            3.93e-16   7.22e-15   6.96e-14   1.81e-10       0       0
+gooding         4.16e-01   2.79e+00        inf        inf    1448       6
+mcelreath       1.76e-09        inf        inf        inf     304     108
+ivlam2          1.00e-15   2.20e-14   5.07e-13   1.43e-10       0       0
+data/acc_x_mrev_hugeM.bin,g-lam (all on),acc,3.840e-16,3.358e-14,6.631e-13,0,0,3.003,5
+data/acc_x_mrev_hugeM.bin,-S2 guess tables,acc,3.810e-16,7.169e-14,6.631e-13,0,0,8.376,25
+data/acc_x_mrev_hugeM.bin,-S1-S2-S3-S4,acc,4.516e-16,6.940e-14,1.166e-10,0,0,8.779,25
+data/acc_x_mrev_hugeM.bin,-R1 bracket,acc,3.840e-16,3.358e-14,6.631e-13,0,0,3.003,5
+data/acc_x_mrev_hugeM.bin,-R2 stop scale,acc,3.840e-16,3.358e-14,6.631e-13,0,0,3.003,5
+== mrev_edge
+solver            median        p99      p99.9        max   fails  exist?  (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           3.60e-16   7.71e-10   1.53e-09   1.61e-09       0       0
+izzo            3.53e-16   6.77e-15   6.95e-14   1.81e-10       0       0
+gooding         4.99e-14   2.42e-13   6.36e-13   7.05e-13       0       0
+mcelreath            inf        inf        inf        inf    1094    1094
+ivlam2          4.59e-16   1.31e-14   7.87e-11        inf       1       1
+data/acc_x_mrev_edge.bin,g-lam (all on),acc,3.598e-16,1.534e-09,1.605e-09,0,0,32.852,62
+data/acc_x_mrev_edge.bin,-S2 guess tables,acc,3.811e-16,4.053e-07,4.529e-07,18,0,55.193,106
+data/acc_x_mrev_edge.bin,-S1-S2-S3-S4,acc,5.135e-16,1.751e-09,1.787e-09,0,0,55.475,106
+data/acc_x_mrev_edge.bin,-R1 bracket,acc,9.430e-08,1.830e+00,1.933e+00,1072,0,46.137,63
+data/acc_x_mrev_edge.bin,-R2 stop scale,acc,2.428e-12,1.592e-05,1.749e-05,151,0,3.371,9
+== mrev_tight
+solver            median        p99      p99.9        max   fails  exist?  (compiler: clang 21.0.0 (clang-2100.1.1.101))
+g-lam           4.76e-09        inf        inf        inf     290     282
+izzo            5.61e-09        inf        inf        inf     298     248
+gooding         2.08e-08        inf        inf        inf     640     462
+mcelreath       5.40e-08        inf        inf        inf     984     294
+ivlam2               inf        inf        inf        inf    1053    1053
+data/acc_x_mrev_tight.bin,g-lam (all on),acc,4.761e-09,inf,inf,290,282,16.661,70
+data/acc_x_mrev_tight.bin,-S2 guess tables,acc,5.272e-09,inf,inf,324,270,30.779,79
+data/acc_x_mrev_tight.bin,-S1-S2-S3-S4,acc,4.521e-09,inf,inf,295,262,31.505,131
+data/acc_x_mrev_tight.bin,-R1 bracket,acc,5.298e-09,inf,inf,362,282,17.507,69
+data/acc_x_mrev_tight.bin,-R2 stop scale,acc,4.761e-09,inf,inf,290,282,16.656,70

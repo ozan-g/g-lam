@@ -1,0 +1,9 @@
+kit: dev   quick: False   started: 2026-11-29T11:38:36
+CPU: AMD EPYC 7763 64-Core Processor   cores: 1   threads: 2   max clock: 2445 MHz   L2: 512 KB   L3: 32768 KB
+RAM: 8 GB (1 GB @ 0 MT/s, 7 GB @ 0 MT/s)
+board: Microsoft Corporation Virtual Machine
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100 build 26100
+power plan: Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+virtualization-based security status (0 off, 2 running): 2
+antivirus:    Defender real-time protection: False
+timing steps are not pinned (fewer than 4 logical processors)

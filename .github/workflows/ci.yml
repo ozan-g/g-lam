@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpp:
+    name: C/C++ ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-gcc,   os: ubuntu-latest,  cc: gcc,   cxx: g++ }
+          - { name: linux-clang, os: ubuntu-latest,  cc: clang, cxx: clang++ }
+          - { name: macos,       os: macos-latest,   cc: clang, cxx: clang++ }
+          - { name: windows-msvc, os: windows-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then export CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/prefix"
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Install and build a downstream project with find_package
+        shell: bash
+        run: |
+          cmake --install build --config Release
+          cmake -S tests/consumer -B consumer -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/prefix"
+          cmake --build consumer --config Release
+          if [ "$RUNNER_OS" = "Windows" ]; then cp prefix/bin/*.dll consumer/Release/; fi
+          ctest --test-dir consumer -C Release --output-on-failure
+      - name: Use the source tree as a CMake subproject (add_subdirectory / FetchContent)
+        shell: bash
+        run: |
+          cmake -S tests/consumer -B consumer-sub -DCMAKE_BUILD_TYPE=Release -DGLAM_SOURCE_DIR="$PWD"
+          cmake --build consumer-sub --config Release
+          if [ "$RUNNER_OS" = "Windows" ]; then cp consumer-sub/glam-build/Release/*.dll consumer-sub/Release/; fi
+          ctest --test-dir consumer-sub -C Release --output-on-failure
+
+  sanitizers:
+    name: Sanitizers (${{ matrix.san }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        san: [address-undefined, thread]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          if [ "${{ matrix.san }}" = thread ]; then F="-fsanitize=thread"; else F="-fsanitize=address,undefined -fno-sanitize-recover=all"; fi
+          CC=clang CXX=clang++ cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS="$F -fno-omit-frame-pointer" -DCMAKE_C_FLAGS="$F" \
+            -DCMAKE_EXE_LINKER_FLAGS="$F" -DCMAKE_SHARED_LINKER_FLAGS="$F"
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04,   python: "3.9" }   # 3.9 builds are not published for Ubuntu 26.04
+          - { os: ubuntu-latest,  python: "3.13" }
+          - { os: macos-latest,   python: "3.12" }
+          - { os: windows-latest, python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install from source (pip install .)
+        run: python -m pip install ".[test]"
+      - name: Unit tests
+        run: python -m pytest -q tests/python
+      - name: Examples
+        shell: bash
+        run: |
+          cd examples/python
+          for f in *.py; do echo "== $f"; MPLBACKEND=Agg python "$f" --quick || exit 1; done
+      - name: Independent validation (constructed problems, 50-digit references)
+        run: python -m geelam.validate --n 300
+
+  matlab-octave:
+    name: MATLAB interface (GNU Octave)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Octave
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave octave-dev
+      - name: Build MEX and run tests
+        working-directory: matlab
+        run: octave-cli --eval "glam_build; exit(glam_test())"

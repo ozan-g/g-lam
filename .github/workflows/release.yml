@@ -1,0 +1,62 @@
+name: Release
+
+# Builds wheels for Linux, macOS and Windows plus the source distribution, tests each wheel, and
+# attaches everything to a GitHub release. Triggered by pushing a version tag (v1.0.0, ...).
+# Publishing to PyPI is deliberately not automatic: see docs/releasing.md.
+
+on:
+  push:
+    tags: ["v[0-9]*"]   # version tags only (not, e.g., the data release "val-data")
+  workflow_dispatch:
+
+jobs:
+  wheels:
+    name: Wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-latest]   # macos-13 runners are retired
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pypa/cibuildwheel@v2.23.3
+        env:
+          # the binding is ctypes-based (py3-none wheel): one build per platform serves every Python 3
+          CIBW_BUILD: "cp312-*"
+          CIBW_SKIP: "*-musllinux_* *-win32 *_i686"
+          # manylinux2014 is too old for current NumPy wheels (the test step would build NumPy from source)
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          # oldest supported macOS: 10.15 (x86-64), 11.0 (arm64)
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.os == 'macos-15-intel' && '10.15' || '11.0' }}
+          CIBW_TEST_REQUIRES: "pytest mpmath"
+          CIBW_TEST_COMMAND: "pytest -q {project}/tests/python && python -m geelam.validate --n 200"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run build --sdist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  release:
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'   # a version tag (see 'on'); a manual run only builds
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

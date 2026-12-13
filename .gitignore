@@ -1,0 +1,31 @@
+# toolchains, environments and third-party code (fetched by scripts, own licences)
+/env/
+/toolchain/
+/baselines/
+# build outputs
+/build/
+/dist/
+*.o
+*.mod
+*.mex
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+*.mexw64
+__pycache__/
+# scratch and large regenerable data
+/scratch/
+/bench/
+/paper/
+data/time_*
+data/test_*
+.DS_Store
+data/val/
+data/val_construct.log
+/build_gcc/
+# full scenario timing sets are regenerable (src/bench/gencases_scenarios.cpp, validation/gen_scenarios_real.py);
+# the accuracy samples and their references are kept
+data/scenarios/*_zero.bin
+data/scenarios/*_mrev.bin
+data/scenarios/*_shuf.bin
+data/scenarios/timing/

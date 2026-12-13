@@ -1,0 +1,16 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python
+der,main,500,5.20e-16,2.16e-13,inf,1,1,915
+der,hyperbolic,500,3.23e-16,9.89e-14,1.72e-12,0,0,3180
+der,nearpara,500,7.26e-13,inf,inf,67,67,588
+der,longtof,500,3.66e-16,1.63e-13,2.96e-12,0,0,221
+der,near180,500,9.31e-12,1.52e-08,2.12e-07,6,6,558
+der,near0,500,3.76e-16,6.51e-14,inf,1,1,598
+der,near360,500,4.05e-16,1.04e-13,inf,1,1,770
+der,nearsame,500,2.17e-14,inf,inf,20,20,982
+der,mrev1,500,1.20e-15,inf,inf,28,28,184
+der,mrev5,500,9.31e-16,1.24e+00,2.20e+00,29,29,219
+der,mrev20,500,7.56e-16,7.88e-01,2.08e+00,13,13,197
+der,mrev100,500,6.79e-16,4.32e-11,1.35e+00,4,4,202
+der,mrev_nearmin1,500,inf,inf,inf,500,500,379
+der,mrev_far1,500,5.17e-16,3.76e-13,8.61e-12,0,0,259
+der,mrev_nearsame1,500,3.74e-15,inf,inf,87,87,312

@@ -1,0 +1,7 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python
+jiang,main,500,8.53e-09,7.35e-05,3.23e-03,248,248,201
+jiang,hyperbolic,500,2.87e-05,8.40e-01,2.08e+00,469,469,138
+jiang,nearpara,500,1.09e-06,2.74e-05,3.37e-05,481,481,77
+jiang,longtof,500,1.65e-14,1.45e-09,1.03e-08,1,1,89
+jiang,near180,500,6.36e-09,3.24e-05,2.83e-03,236,236,87
+jiang,near0,500,6.45e-08,1.12e-03,2.88e-02,303,303,85

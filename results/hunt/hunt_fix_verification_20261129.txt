@@ -1,0 +1,170 @@
+# Verification of the tof_derivs DT fix (29 November 2026)
+
+Fix: include/glam/glam.hpp tof_derivs, 3Tx - 2 + 2 lambda^3 x/y  ->  3Tx - 2(eta + sig2 lambda x)/y
+(eta = y - lambda x, cancellation-free, now returned by tof_Ey). Old = commit 6dbf3bb headers.
+
+## 1. The nine problems flagged by hunt.py, re-graded with the fixed library
+(reference: 50-digit universal variables, geelam.validate.uv_roots; kappa from the hunt run)
+
+sigma=0.03                   M=1 sigma=3.00e-02 old=ok               err=1.640e-11 kappa=1.625e-13 err/kappa=100.91 ok
+0/ratio~1/nearpar/M0         M=0 sigma=9.22e-06 old=ConvergenceError err=3.595e-07 kappa=1.911e-06 err/kappa=0.19 ok
+0/ratio~1/nearpar/M0         M=0 sigma=6.63e-06 old=ConvergenceError err=2.098e-07 kappa=3.754e-06 err/kappa=0.06 ok
+0/ratio~1/nearpar/M0         M=0 sigma=1.75e-05 old=ConvergenceError err=1.018e-08 kappa=6.001e-07 err/kappa=0.02 ok
+0/ratio~1/nearpar/M0         M=0 sigma=3.69e-06 old=ConvergenceError err=7.263e-07 kappa=1.010e-05 err/kappa=0.07 ok
+0/ratio~1/nearpar/M0         M=0 sigma=2.76e-06 old=ConvergenceError err=2.784e-07 kappa=1.925e-05 err/kappa=0.01 ok
+0/ratio~1/nearpar/M0         M=0 sigma=1.88e-05 old=ConvergenceError err=3.839e-08 kappa=4.561e-07 err/kappa=0.08 ok
+0/ratio~1/nearpar/M0         M=0 sigma=4.75e-06 old=ConvergenceError err=9.692e-07 kappa=6.237e-06 err/kappa=0.16 ok
+0/ratio~1/nearpar/M0         M=0 sigma=2.65e-06 old=ConvergenceError err=2.967e-06 kappa=2.332e-05 err/kappa=0.13 ok
+
+The multi-rev sigma=0.03 row is the digit-loss case (err/kappa 101, err 1.6e-11): unchanged by
+the fix and not a failure (err < 1e-8); its cause is not yet analysed.
+
+## 2. Graded near-parabola scan of the failure region (validation/hunt_scan_nearpar.py, graded;
+30,000 draws, sigma = 10^U(-7.5,-1.5), |x-1| = 10^U(-11.5,-2.5), both lambda signs)
+Before the fix (ungraded scan, nearpar_tinychord_scan_20261129.txt): 3,694 of 29,979 unsolved.
+After:
+
+graded 29982 fail 0 digitloss 0
+log10 sigma -8..-7 lam+: n=1240 fail=0 digitloss=0 worst err/kappa=0.56
+log10 sigma -8..-7 lam-: n=1233 fail=0 digitloss=0 worst err/kappa=14.48
+log10 sigma -7..-6 lam+: n=2463 fail=0 digitloss=0 worst err/kappa=0.63
+log10 sigma -7..-6 lam-: n=2456 fail=0 digitloss=0 worst err/kappa=12.77
+log10 sigma -6..-5 lam+: n=2519 fail=0 digitloss=0 worst err/kappa=0.57
+log10 sigma -6..-5 lam-: n=2538 fail=0 digitloss=0 worst err/kappa=13.01
+log10 sigma -5..-4 lam+: n=2508 fail=0 digitloss=0 worst err/kappa=0.71
+log10 sigma -5..-4 lam-: n=2522 fail=0 digitloss=0 worst err/kappa=12.15
+log10 sigma -4..-3 lam+: n=2541 fail=0 digitloss=0 worst err/kappa=0.63
+log10 sigma -4..-3 lam-: n=2490 fail=0 digitloss=0 worst err/kappa=14.26
+log10 sigma -3..-2 lam+: n=2531 fail=0 digitloss=0 worst err/kappa=0.61
+log10 sigma -3..-2 lam-: n=2449 fail=0 digitloss=0 worst err/kappa=11.04
+log10 sigma -2..-1 lam+: n=1259 fail=0 digitloss=0 worst err/kappa=0.58
+log10 sigma -2..-1 lam-: n=1233 fail=0 digitloss=0 worst err/kappa=10.24
+
+Same graded scan, 3,000 draws, old and new library side by side (identical problems):
+  old: 356 of 2,998 unsolved (all lambda > 0: sigma 1e-8..1e-7 79/118, 1e-7..1e-6 158/241,
+       1e-6..1e-5 105/249, 1e-5..1e-4 14/232; none for sigma > 1e-4)
+  new:   0 of 2,998; lambda > 0 worst err/kappa 0.63
+  lambda < 0: identical worst err/kappa per bin in both (6.5-14.5; errors all below 1e-8)
+
+## 3. Every committed accuracy set and the 2.6 M constructed problems, old vs new, per problem
+(g-lam only, Apple clang -O3 -mcpu=native; err vs the committed 60-digit references)
+
+2,736,808 graded problems; 35,949 errors changed at all (rounding-level). Distribution of err/kappa:
+  old: err/kappa > 1: 1,543,894   > 3: 50,628   > 10: 124   mean 1.20147
+  new: err/kappa > 1: 1,543,890   > 3: 50,671   > 10: 124   mean 1.20147
+Largest err/kappa per set unchanged or smaller; failures beyond max(1e-8, 10 kappa): 0 before, 0 after,
+on every set. Per-set summary lines (new):
+
+data/acc_main.bin n=5000 median=3.110e-16 max=1.092e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_hyperbolic.bin n=5000 median=3.326e-16 max=2.887e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_nearpara.bin n=5000 median=3.509e-16 max=1.747e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_longtof.bin n=5000 median=2.409e-16 max=1.758e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_near180.bin n=5000 median=1.127e-15 max=1.161e-12 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_near0.bin n=5000 median=3.138e-16 max=3.971e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_near360.bin n=5000 median=3.253e-16 max=3.359e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_nearsame.bin n=5000 median=1.933e-14 max=1.611e-09 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_ultralong.bin n=3000 median=2.393e-16 max=1.621e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_ultrafast.bin n=3000 median=3.225e-16 max=1.142e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_ratio.bin n=3000 median=3.090e-16 max=4.620e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_sigma_tiny.bin n=3000 median=2.136e-11 max=2.495e-05 fails=791 fails>10k=0 exist_mismatch=0
+data/acc_mrev1.bin n=1959 median=3.686e-16 max=5.977e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev5.bin n=1927 median=3.768e-16 max=3.474e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev20.bin n=1924 median=3.715e-16 max=2.819e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev100.bin n=1927 median=3.702e-16 max=4.805e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev1000.bin n=964 median=3.799e-16 max=3.776e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev10000.bin n=976 median=3.709e-16 max=7.987e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev100000.bin n=959 median=3.793e-16 max=1.640e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev_far1.bin n=1500 median=3.205e-16 max=5.288e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev_far10.bin n=1500 median=3.222e-16 max=2.108e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev_nearmin1.bin n=1500 median=5.414e-12 max=5.685e-09 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev_nearmin10.bin n=1500 median=5.331e-12 max=8.347e-08 fails=8 fails>10k=0 exist_mismatch=0
+data/acc_mrev_nearsame1.bin n=1500 median=5.000e-14 max=1.173e-09 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_mrev_nearsame10.bin n=1500 median=8.894e-14 max=2.104e-09 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_mrev_hugeM.bin n=1448 median=3.710e-16 max=6.631e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_mrev_edge.bin n=1500 median=3.071e-16 max=6.359e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/acc_x_mrev_tight.bin n=1053 median=5.707e-09 max=inf fails=323 fails>10k=114 exist_mismatch=276
+data/scenarios/cislunar_zero_acc.bin n=3000 median=3.621e-16 max=7.433e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_comet_zero_acc.bin n=3000 median=3.118e-16 max=2.516e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_jupiter_zero_acc.bin n=3000 median=3.406e-16 max=4.765e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_mars_zero_acc.bin n=3000 median=3.154e-16 max=7.588e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_neo_zero_acc.bin n=3000 median=2.847e-16 max=2.749e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_venus_zero_acc.bin n=3000 median=3.027e-16 max=5.347e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/geo_iod_zero_acc.bin n=3000 median=4.450e-16 max=1.004e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/geo_reloc_zero_acc.bin n=3000 median=2.516e-16 max=9.317e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/gto_geo_zero_acc.bin n=3000 median=3.136e-16 max=5.123e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/jupiter_moons_zero_acc.bin n=3000 median=3.306e-16 max=1.268e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/leo_debris_zero_acc.bin n=3000 median=2.928e-16 max=5.768e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/oumuamua_zero_acc.bin n=3000 median=3.284e-16 max=4.453e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/saturn_moons_zero_acc.bin n=3000 median=2.862e-16 max=3.934e-15 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/cislunar_mrev_acc.bin n=0 median=nan max=nan fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_comet_mrev_acc.bin n=2083 median=4.136e-16 max=3.684e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/earth_neo_mrev_acc.bin n=1993 median=4.177e-16 max=1.271e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/geo_reloc_mrev_acc.bin n=2598 median=4.097e-16 max=1.567e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/gto_geo_mrev_acc.bin n=1071 median=4.682e-16 max=2.243e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/jupiter_moons_mrev_acc.bin n=1841 median=3.938e-16 max=1.615e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/leo_debris_mrev_acc.bin n=2727 median=4.069e-16 max=2.613e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/oumuamua_mrev_acc.bin n=475 median=3.900e-16 max=6.629e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/scenarios/saturn_moons_mrev_acc.bin n=2603 median=3.792e-16 max=3.998e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/val/hyperbolic.bin n=200000 median=3.354e-16 max=2.957e-14 fails=0 fails>10k=0 exist_mismatch=0
+data/val/mrev.bin n=1000000 median=3.937e-16 max=7.300e-10 fails=0 fails>10k=0 exist_mismatch=0
+data/val/near_singular_mrev.bin n=36151 median=3.030e-10 max=4.246e-05 fails=11888 fails>10k=0 exist_mismatch=0
+data/val/near_singular_zero.bin n=163849 median=1.073e-11 max=4.811e-05 fails=41167 fails>10k=0 exist_mismatch=0
+data/val/tof_mrev.bin n=99574 median=3.984e-16 max=5.875e-12 fails=0 fails>10k=0 exist_mismatch=0
+data/val/tof_zero.bin n=100426 median=2.530e-16 max=7.252e-13 fails=0 fails>10k=0 exist_mismatch=0
+data/val/zero.bin n=1000000 median=3.267e-16 max=4.983e-14 fails=0 fails>10k=0 exist_mismatch=0
+
+Max error that changed most: data/val/mrev.bin 7.8e-11 -> 7.3e-10, on a problem with kappa = 5.4e-10
+(err/kappa 1.3; the old value was a lucky rounding). acc_mrev_nearmin10: errors > 1e-8 6 -> 8, all within 10 kappa.
+
+## 4. Regression set data/acc_hunt_nearpar (validation/make_hunt_regression.py, 308 problems)
+
+Rows 0-7 are the hunt's eight failures; the rest are random draws from the region. kappa median 6.5e-5,
+max 0.12 (chords down to ~1e-15 |r|: the inputs fix the answer only to that accuracy). The 80-digit
+universal-variable references agree with the 60-digit Lancaster references to 2.3e-11 (1.4e-8 kappa).
+
+  old: unsolved or beyond max(1e-8, 10 kappa): 152 of 308   (errors > 1e-8, incl. unsolved: 270)
+  new: unsolved or beyond max(1e-8, 10 kappa):   0 of 308   (errors > 1e-8: 270, all within 10 kappa)
+
+60 of its rows (all eight hunt failures + 52 sampled) were added to tests/data/reference.csv
+(tolerance max(1e-12, 50 kappa), as for every set). With the old headers the C++ reference suite
+fails 24 checks (status not_converged); with the fix: 6,445 checks, 0 failures.
+
+## 5. Speed (one Apple M2 core, data/time_*.bin, 1 M problems per zero-rev set; alternating old/new
+## binaries, min over 6-10 runs of 5 reps; ns per solve; same harness for both)
+
+Apple clang -O3 -mcpu=native:
+  set         old     new
+  main       115.0   112.5
+  hyperbolic 105.1    99.4
+  longtof    103.1    97.0
+  near0      111.4   113.5   (median 113.1 vs 113.5)
+  near180    113.4   112.2
+  near360    100.0   100.6   (median 101.6 vs 100.9)
+  nearpara   110.6   105.9
+  nearsame   172.5   171.1
+  mrev1      286.3   283.7
+  mrev5      249.8   247.9
+  mrev20     247.8   245.6
+  mrev100    246.6   244.6
+  mrev1000   246.0   244.0
+
+GCC 16.2 -O3 -mcpu=native (compiled by GCC, linked by clang as in build_same.sh):
+  main       106.4   106.2   (repeat runs: equal within 0.4)
+  hyperbolic  86.5    86.6
+  near0      107.7   107.1
+  nearpara    93.8    95.9   (+2.2%, reproducible)
+  longtof     93.7    95.4   (+1.8%, reproducible)
+  nearsame   171.7   170.9
+  mrev1      254.7   252.0
+  mrev20     216.0   213.8
+
+The two GCC slowdowns are a code-generation effect of the new DT expression (register allocation in
+tof_derivs; unchanged by function/loop alignment 32/64, and by four algebraically equivalent
+spellings of the same expression); the arithmetic is the same size as before. Under clang the same
+change is 2-6% faster on zero-rev sets, because eta is now shared with tof_Ey.
+
+## 6. Unit tests
+ctest 15/15, pytest 27/27 (fixed library), C++ reference suite 6,445 checks 0 failures.
+Not rerun after the fix: the ablation and the published same-harness timing campaign
+(validation/run_timing_same.sh). validation/hunt.py was rerun afterwards: 0 failures
+(hunt_summary_fixed_20261129.txt).

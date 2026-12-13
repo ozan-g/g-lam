@@ -1,0 +1,21 @@
+sens_zero: 20000 solutions with reference J and H, 343 s
+sens_mrev: 20000 solutions with reference J and H, 563 s
+sens_near_singular: 5000 solutions with reference J and H, 413 s
+sens_hyperbolic: 5000 solutions with reference J and H, 105 s
+sens_tof: 5000 solutions with reference J and H, 109 s
+sens_zero: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.5e-16 p99.9 1.2e-14 max 9.6e-14 | H: median 1.7e-15 p99.9 4.1e-13 max 1.3e-12 | failed 0
+  ivLam2  J: median 8.8e-16 p99.9 1.8e-10 max 2.4e-07 | H: median 1.8e-15 p99.9 3.7e-10 max 6.3e-07 | failed 0
+sens_mrev: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 7.1e-16 p99.9 6.9e-11 max 1.9e-07 | H: median 1.9e-15 p99.9 2.1e-10 max 5.8e-07 | failed 0
+  ivLam2  J: median 8.3e-16 p99.9 9.3e-11 max 1.0e+00 | H: median 1.4e-15 p99.9 2.8e-10 max 1.0e+00 | failed 2
+sens_near_singular: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 1.1e-11 p99.9 4.2e-05 max 6.0e-05 | H: median 1.0e-10 p99.9 2.3e-01 max 4.2e-01 | failed 0
+  ivLam2  J: median 3.0e-10 p99.9 5.6e+00 max 1.3e+01 | H: median 5.6e-10 p99.9 5.5e+01 max 2.1e+02 | failed 3264
+sens_hyperbolic: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 5.6e-16 p99.9 1.2e-14 max 2.4e-14 | H: median 8.7e-16 p99.9 2.6e-13 max 1.5e-12 | failed 0
+  ivLam2  J: median 5.6e-13 p99.9 4.7e-07 max 4.3e-05 | H: median 4.2e-12 p99.9 8.5e-07 max 6.4e-05 | failed 191
+sens_tof: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.9e-16 p99.9 3.8e-11 max 4.0e-10 | H: median 2.0e-15 p99.9 1.1e-10 max 1.2e-09 | failed 0
+  ivLam2  J: median 1.2e-15 p99.9 1.4e-10 max 2.2e-09 | H: median 2.1e-15 p99.9 3.8e-10 max 6.6e-09 | failed 0
+DONE Fri Nov 27 08:44:35 CET 2026

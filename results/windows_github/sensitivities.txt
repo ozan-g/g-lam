@@ -1,0 +1,32 @@
+== sensitivities (gcc)
+data/val/sens_zero.bin: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.5e-16 p99.9 1.2e-14 max 5.7e-14 | H: median 1.7e-15 p99.9 3.9e-13 max 1.5e-12 | failed 0
+  ivLam2  J: median 8.8e-16 p99.9 1.8e-10 max 2.4e-07 | H: median 1.8e-15 p99.9 3.9e-10 max 6.5e-02 | failed 0
+data/val/sens_mrev.bin: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 7.1e-16 p99.9 6.5e-11 max 1.9e-07 | H: median 1.9e-15 p99.9 1.9e-10 max 5.8e-07 | failed 0
+  ivLam2  J: median 8.3e-16 p99.9 9.3e-11 max 1.0e+00 | H: median 1.4e-15 p99.9 3.1e-10 max 1.0e+00 | failed 2
+data/val/sens_near_singular.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 1.1e-11 p99.9 4.2e-05 max 6.0e-05 | H: median 1.0e-10 p99.9 2.3e-01 max 4.2e-01 | failed 0
+  ivLam2  J: median 3.0e-10 p99.9 5.6e+00 max 1.3e+01 | H: median 5.9e-10 p99.9 1.3e+02 max 2.1e+02 | failed 3264
+data/val/sens_hyperbolic.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 5.6e-16 p99.9 1.2e-14 max 2.4e-14 | H: median 8.7e-16 p99.9 2.6e-13 max 1.5e-12 | failed 0
+  ivLam2  J: median 5.6e-13 p99.9 4.7e-07 max 4.3e-05 | H: median 4.3e-12 p99.9 9.5e-07 max 1.0e+00 | failed 191
+data/val/sens_tof.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.9e-16 p99.9 3.8e-11 max 4.0e-10 | H: median 2.0e-15 p99.9 1.1e-10 max 1.2e-09 | failed 0
+  ivLam2  J: median 1.2e-15 p99.9 1.4e-10 max 2.2e-09 | H: median 2.1e-15 p99.9 3.9e-10 max 8.4e-01 | failed 0
+== sensitivities (clang)
+data/val/sens_zero.bin: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.5e-16 p99.9 1.2e-14 max 9.6e-14 | H: median 1.7e-15 p99.9 4.1e-13 max 1.3e-12 | failed 0
+  ivLam2  J: median 8.8e-16 p99.9 1.8e-10 max 2.4e-07 | H: median 1.8e-15 p99.9 3.9e-10 max 6.5e-02 | failed 0
+data/val/sens_mrev.bin: 20000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 7.1e-16 p99.9 6.5e-11 max 1.9e-07 | H: median 1.9e-15 p99.9 1.9e-10 max 5.8e-07 | failed 0
+  ivLam2  J: median 8.3e-16 p99.9 9.3e-11 max 1.0e+00 | H: median 1.4e-15 p99.9 3.1e-10 max 1.0e+00 | failed 2
+data/val/sens_near_singular.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 1.1e-11 p99.9 4.2e-05 max 6.0e-05 | H: median 1.0e-10 p99.9 2.3e-01 max 4.2e-01 | failed 0
+  ivLam2  J: median 3.0e-10 p99.9 5.6e+00 max 1.3e+01 | H: median 5.9e-10 p99.9 1.3e+02 max 2.1e+02 | failed 3264
+data/val/sens_hyperbolic.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 5.6e-16 p99.9 1.2e-14 max 2.4e-14 | H: median 8.7e-16 p99.9 2.6e-13 max 1.5e-12 | failed 0
+  ivLam2  J: median 5.6e-13 p99.9 4.7e-07 max 4.3e-05 | H: median 4.3e-12 p99.9 9.5e-07 max 1.0e+00 | failed 191
+data/val/sens_tof.bin: 5000 solutions (error = max |entry error| / max |entry|, per solution)
+  g-lam   J: median 6.9e-16 p99.9 3.8e-11 max 4.0e-10 | H: median 2.0e-15 p99.9 1.1e-10 max 1.2e-09 | failed 0
+  ivLam2  J: median 1.2e-15 p99.9 1.4e-10 max 2.2e-09 | H: median 2.1e-15 p99.9 3.9e-10 max 8.4e-01 | failed 0

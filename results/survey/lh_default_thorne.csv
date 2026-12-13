@@ -1,0 +1,9 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python
+thorne,main,500,4.10e-08,1.30e-04,6.29e-04,309,309,311
+thorne,hyperbolic,500,2.04e-04,6.91e+04,8.72e+04,482,482,268
+thorne,nearpara,500,9.38e-12,1.48e-09,2.41e-05,1,1,238
+thorne,longtof,500,3.92e-12,7.43e-09,4.57e-08,4,4,262
+thorne,near180,500,4.29e-08,1.50e-05,8.46e-04,300,300,266
+thorne,near0,500,1.41e-07,7.95e-04,2.59e-03,353,353,300
+thorne,near360,500,8.55e-08,1.38e-03,7.11e-01,328,328,152
+thorne,nearsame,500,1.93e-06,6.80e+00,4.95e+01,406,405,116

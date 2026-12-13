@@ -1,0 +1,9 @@
+1500 problems; reference: 1053 with solutions. |tof/T_min - 1|: median 3.3e-16, max 1.5e-14
+g-lam existence decisions differing from the reference: 282
+  their |tof/T_min - 1|: max 4.44e-16, median 1.13e-16; > 1e-14: 0, > 1e-13: 0, > 1e-12: 0
+  g-lam says exists but reference not: 249; reference exists, g-lam not: 33
+  problems with |gap| > 1e-15:   477, g-lam decision wrong: 0
+  problems with |gap| > 1e-14:    68, g-lam decision wrong: 0
+  problems with |gap| > 1e-13:     0, g-lam decision wrong: 0
+  problems with |gap| > 1e-12:     0, g-lam decision wrong: 0
+  problems with |gap| > 1e-11:     0, g-lam decision wrong: 0

@@ -1,0 +1,3 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python,hangs
+jiang,near360,500,1.16e-08,9.09e-05,inf,251,251,4098,1
+jiang,nearsame,500,9.21e-04,inf,inf,454,454,84,0

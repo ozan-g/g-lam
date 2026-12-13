@@ -1,0 +1,9 @@
+solver,set,n,median,p99,max,fails_1e-8,fails_10kappa,us_per_solve_python
+pan,main,500,8.63e-07,inf,inf,462,462,22388
+pan,hyperbolic,500,7.93e-05,inf,inf,474,474,17136
+pan,nearpara,500,1.25e-06,2.13e-04,2.15e-02,478,478,15223
+pan,longtof,500,7.73e-11,1.73e-03,7.03e-03,140,140,15442
+pan,near180,500,4.00e-07,9.54e-05,4.75e-04,462,462,15529
+pan,near0,500,1.74e-07,2.91e-01,6.55e-01,406,406,16848
+pan,near360,500,1.95e-06,inf,inf,409,409,16961
+pan,nearsame,500,inf,inf,inf,469,469,7203
