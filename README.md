@@ -38,12 +38,9 @@ compiler and the same flags, and then with ten more in a wider survey of open so
   search aimed at the solver's own thresholds found one defect in a corner those sets missed
   (nearly coincident endpoints at a near-parabolic time: no answer returned); it is fixed
   ([docs/failure_analysis.md](docs/failure_analysis.md) §4). In the
-  survey, one new solver also had no failures, on the 74,584 stress-set problems and on the
-  full 2.6 M: EXCALI (Abdelkhalik lab, 2026, version 0.1, no licence yet). Against it, g-lam
-  takes 0.47–0.61 of the time on zero-revolution problems (0.87 with nearly coincident
-  endpoints) and 0.60–0.77 on multi-revolution problems. Its worst errors are smaller (5.0e-14
-  against 5.7e-9 on the 1 M typical zero-revolution problems, 7.3e-10 against 1.8e-9 on the 1 M
-  multi-revolution ones), and it provides derivatives, which EXCALI does not.
+  survey, one more solver also had no failures, on the 74,584 stress-set problems and on the
+  full 2.6 M: EXCALI (Abdelkhalik lab, 2026). The measurements for both are in
+  [docs/solver_survey.md](docs/solver_survey.md).
 
 On that evidence it is a strong *default* for two-body Lambert problems, but **not "best in
 every case"**. On a few narrow cases another solver is slightly better: under clang, ivLam1
@@ -123,8 +120,6 @@ file that produced it. More charts, all regenerated from the result files by
 `tools/make_figures.py`: [docs/figures.md](docs/figures.md).
 
 ![Speed against robustness](docs/figures/speed_vs_failures.png)
-
-![g-lam and EXCALI, the two solvers with no failures](docs/figures/vs_excali.png)
 
 | | g-lam | best other solver (which) |
 |---|---|---|

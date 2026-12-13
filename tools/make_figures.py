@@ -336,9 +336,9 @@ def fig_scale(tot, tim):
     tiles = [
         ("2.6 M", "problems built from known orbits,\neach with a 50-digit reference"),
         ("3.7 M", "solutions checked, from zero\nto 100 million revolutions"),
-        ("0", "failures beyond the conditioning floor\n(EXCALI, 2026, also 0; 1.6–2.1× slower)"),
+        ("0", "failures beyond the conditioning floor\non all 2.6 M problems"),
         (f"{tim['main']['g-lam']:.0f} ns", "per solve on typical problems\n(Apple M2, one core)"),
-        ("1.3–1.7×", "faster than EXCALI on multi-\nrevolution problems (both 0 failures)"),
+        ("246–287 ns", "per multi-revolution call, both\nsolutions, M = 1 to 100,000"),
         ("55,000", "derivative checks, first and\nsecond order: 0 failures"),
         ("22", "real-body mission scenario sets:\n0 failures"),
         ("35 M/s", "batch throughput\non 8 threads"),

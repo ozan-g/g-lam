@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-27T17:34:53.579017</dc:date>
+    <dc:date>2026-12-13T20:50:33.302488</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -111,7 +111,7 @@ z
   </g>
   <g id="text_6">
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 156.437094)">failures beyond the conditioning floor</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 172.269281)">(EXCALI, 2026, also 0; 1.6–2.1× slower)</text>
+   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 172.184906)">on all 2.6 M problems</text>
   </g>
   <g id="text_7">
    <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="120.114" transform="rotate(-0 668.592 120.114)">111 ns</text>
@@ -121,11 +121,11 @@ z
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 172.269281)">(Apple M2, one core)</text>
   </g>
   <g id="text_9">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="275.778" transform="rotate(-0 33.552 275.778)">1.3–1.7×</text>
+   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="275.778" transform="rotate(-0 33.552 275.778)">246–287 ns</text>
   </g>
   <g id="text_10">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 313.11125)">faster than EXCALI on multi-</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 327.933281)">revolution problems (both 0 failures)</text>
+   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 312.121406)">per multi-revolution call, both</text>
+   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 328.104375)">solutions, M = 1 to 100,000</text>
   </g>
   <g id="text_11">
    <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="245.232" y="275.778" transform="rotate(-0 245.232 275.778)">55,000</text>
