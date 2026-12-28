@@ -5,8 +5,7 @@ from results/.
 
 Inputs, all in results/v2/ (g-lam 2.0): accuracy_all_m2.csv, timing_same_m2.csv, kappa_ratio.txt,
 sensitivities.txt, timing_extra_m2.txt, and for EXCALI, Fastlambert and ConfluentContour survey_acc.csv and survey_time.csv (same
-harness, flags and machine). The g-lam 1.0 marks come from results/timing_same_m2.csv and results/accuracy_all_m2.csv (the
-1.0 campaign: same machine, sets and harness). Needs matplotlib.
+harness, flags and machine). Needs matplotlib.
 """
 import csv
 import math
@@ -22,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "results", "v2")
 OUT = os.path.join(ROOT, "docs", "figures")
 
-NAMES = {"g-lam": "g-lam", "izzo": "Izzo", "gooding": "Gooding", "ivlam2": "ivLam2", "ivlam1": "ivLam1",
+NAMES = {"g-lam": "g-lam2", "izzo": "Izzo", "gooding": "Gooding", "ivlam2": "ivLam2", "ivlam1": "ivLam1",
          "mcelreath": "McElreath", "arora_fat": "Arora", "avanzini": "Avanzini", "vallado": "Vallado",
          "battin": "Battin", "gauss": "Gauss", "excali": "EXCALI", "fastlambert": "Fastlambert", "ccs": "ConfluentContour"}
 ALIAS = {"ivlam1_hires": "ivlam1"}
@@ -30,8 +29,6 @@ ALIAS = {"ivlam1_hires": "ivlam1"}
 # Colours: g-lam is highlighted (blue); EXCALI, the one other solver with no failures, has the second
 # categorical hue (orange); every other solver is the same recessive grey.
 GLAM = "#2a78d6"
-GLAM1 = "#86b6ef"  # g-lam 1.0: a paler step of the same blue
-GLAM1_INK = "#4d7fbd"
 EXC = "#eb6834"
 OTHER = "#8f8d86"
 OTHER_LIGHT = "#c9c7bf"
@@ -83,22 +80,6 @@ def load_timing(comp="clang"):
         if len(r) >= 5 and r[2] in SURVEY_ADD and comp in r[0] and short(r[1]) in t:
             t[short(r[1])][r[2]] = float(r[4])
     return t
-
-
-def load_v1(comp="clang"):
-    """g-lam 1.0: ({timing set: median ns}, {constructed family: largest error})."""
-    t, e = {}, {}
-    for r in csv.reader(open(os.path.join(ROOT, "results", "timing_same_m2.csv"))):
-        if len(r) >= 7 and comp in r[0] and r[2] == "g-lam":
-            t[short(r[1])] = float(r[4])
-    for r in csv.reader(open(os.path.join(ROOT, "results", "accuracy_all_m2.csv"))):
-        if len(r) >= 10 and r[2] == "g-lam" and "data/val/" in r[1]:
-            e[short(r[1])] = float(r[6])
-    # The file predates the last fix of 1.0, which changed this one maximum
-    # (results/hunt/hunt_fix_verification_20261129.txt, section 3). Plot what was released.
-    assert abs(e["mrev"] / 7.843e-11 - 1) < 1e-3
-    e["mrev"] = 7.3e-10
-    return t, e
 
 
 def colour(s, light=False):
@@ -167,7 +148,7 @@ def fig_robustness(tot):
     save(fig, "robustness")
 
 
-def fig_speed_vs_failures(tot, tim, v1):
+def fig_speed_vs_failures(tot, tim):
     main = tim["main"]
     fig, ax = plt.subplots(figsize=(9, 5.6))
     floor_y = 0.02   # where "0 failures" is drawn on the log axis
@@ -186,15 +167,14 @@ def fig_speed_vs_failures(tot, tim, v1):
         if s == "battin":
             dy = 1.12
         if s in ("g-lam", "excali") and y == floor_y:  # both on the 0-failure line: g-lam above, EXCALI below
-            dx, ha, dy = (0.93, "left", 1.6) if s == "g-lam" else (1.35, "left", 0.63)
+            dx, ha, dy = (0.93, "left", 1.6) if s == "g-lam" else (1.0, "center", 0.63)
         if s == "fastlambert":
-            dx, dy = 1.4, 1.5
+            dy = 1.35
         if s == "izzo":
             dx, dy = 0.9, 0.9
             ha = "right"
-        ax.text(x * dx, y * dy, ("g-lam 2.0" if s == "g-lam" else NAMES[s]) + (f"  {x:.0f} ns" if g else ""), va="center", ha=ha,
+        ax.text(x * dx, y * dy, NAMES[s] + (f"  {x:.0f} ns" if g else ""), va="center", ha=ha,
                 fontsize=10 if g else 9.5, color=ink(s), fontweight="bold" if g else "normal")
-    ax.scatter(v1["main"], floor_y, s=110, color=GLAM1, edgecolor=SURFACE, linewidth=2, zorder=3)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_ylim(floor_y / 2, 100)
     ax.axhspan(floor_y / 2, floor_y * 2.2, color="#eef4fc", zorder=0)
@@ -207,14 +187,13 @@ def fig_speed_vs_failures(tot, tim, v1):
     ax.set_xlim(80, 90000)
     ax.set_xlabel("ns per solve, typical zero-revolution problems (Apple M2, one core, clang -O3); further right is slower")
     ax.set_ylabel("share of 2.6 M constructed problems failed")
-    ax.set_title("Speed against robustness: lower left is better", pad=40)
+    ax.set_title("Speed against robustness: lower left is better", pad=26)
     subtitle(ax, "Same harness, same compiler and flags, same inputs for every solver. "
-                 "EXCALI, Fastlambert, ConfluentContour: survey harness.\n"
-                 f"Pale blue: g-lam 1.0 ({v1['main']:.0f} ns, no failures).", y=1.01)
+                 "EXCALI, Fastlambert, ConfluentContour: survey harness.")
     save(fig, "speed_vs_failures")
 
 
-def fig_speed_by_set(tim, acc, v1):
+def fig_speed_by_set(tim, acc):
     fail = {}
     for (path, name), d in acc.items():
         if "data/acc_" in path:
@@ -239,28 +218,27 @@ def fig_speed_by_set(tim, acc, v1):
             ax.plot([g, clean[bc]], [y, y], color=OTHER_LIGHT, lw=2, zorder=1)
             ax.scatter(clean[bc], y, s=55, color=colour(bc), zorder=2, edgecolor=SURFACE, linewidth=1.5)
             r = clean[bc] / g
-            ax.text(max(g, clean[bc], v1[name]) + 8, y, f"{NAMES[bc]} {clean[bc]:.0f}" +
-                    (f"   (g-lam {r:.2f}× faster)" if r > 1 else f"   ({1 / r:.2f}× faster than g-lam)"),
+            ax.text(max(g, clean[bc]) + 8, y, f"{NAMES[bc]} {clean[bc]:.0f}" +
+                    (f"   (g-lam2 {r:.2f}× faster)" if r > 1 else f"   ({1 / r:.2f}× faster than g-lam2)"),
                     va="center", fontsize=9, color=ink(bc))
         if ba != bc and fr.get(ba, 0) > 0:
             ax.scatter(any_other[ba], y, s=55, facecolor=SURFACE, edgecolor=OTHER, linewidth=1.5, zorder=2)
-            ax.text(any_other[ba], y + 0.42, f"{NAMES[ba]} {any_other[ba]:.0f}, fails {fr[ba]:.0f}%",
+            ax.text(any_other[ba], y + 0.34, f"{NAMES[ba]} {any_other[ba]:.0f}, fails {fr[ba]:.0f}%",
                     ha="left", va="center", fontsize=8, color=MUTED)
-        ax.plot([v1[name]] * 2, [y - 0.2, y + 0.2], color=GLAM1, lw=3.2, solid_capstyle="round", zorder=2.5)
         ax.scatter(g, y, s=80, color=GLAM, zorder=3, edgecolor=SURFACE, linewidth=1.5)
     ax.set_yticks(range(len(rows))[::-1], [label[r] for r in rows])
     ax.axhline(len(rows) - 8.5, color=GRID, lw=1)
     ax.set_xlim(0, 590)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("median ns per call (Apple M2, one core, clang 21 -O3)")
-    ax.set_title("g-lam against the fastest solver that fails nothing on each set", pad=40)
-    subtitle(ax, "Blue dot: g-lam 2.0. Pale blue bar: g-lam 1.0. Filled: the fastest other solver with no failures on that set (orange: EXCALI).\n"
+    ax.set_title("g-lam2 against the fastest solver that fails nothing on each set", pad=40)
+    subtitle(ax, "Blue: g-lam2. Filled: the fastest other solver with no failures on that set (orange: EXCALI).\n"
                  "Hollow: a faster solver that fails or declines problems there.",
              y=1.015)
     save(fig, "speed_by_set")
 
 
-def fig_multirev(tim, v1):
+def fig_multirev(tim):
     Ms = [1, 5, 20, 100, 1000, 100000]
     sol = ["g-lam", "excali", "izzo", "ivlam2", "gooding", "mcelreath"]
     fig, ax = plt.subplots(figsize=(9, 5.2))
@@ -269,11 +247,9 @@ def fig_multirev(tim, v1):
         g = s in ("g-lam", "excali")
         ax.plot(Ms, ys, color=colour(s), lw=2.6 if g else 1.6, marker="o", ms=6 if g else 4.5,
                 markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=3 if g else 2)
-        nudge = {"ivlam2": 1.42, "izzo": 0.88, "excali": 1.06}.get(s, 1.0)
-        ax.text(Ms[-1] * 1.35, ys[-1] * nudge, f"{'g-lam 2.0' if s == 'g-lam' else NAMES[s]}  {ys[-1]:,.0f} ns", va="center", fontsize=10 if g else 9.5,
+        nudge = {"ivlam2": 1.34, "izzo": 0.82, "excali": 1.02}.get(s, 1.0)
+        ax.text(Ms[-1] * 1.35, ys[-1] * nudge, f"{NAMES[s]}  {ys[-1]:,.0f} ns", va="center", fontsize=10 if g else 9.5,
                 color=ink(s), fontweight="bold" if g else "normal")
-    ys = [v1[f"mrev{m}"] for m in Ms]
-    ax.plot(Ms, ys, color=GLAM1, lw=2.6, marker="o", ms=6, markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=2.5)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xticks(Ms, ["1", "5", "20", "100", "1,000", "100,000"])
     yt = [200, 500, 1000, 2000, 10000, 50000]
@@ -281,10 +257,9 @@ def fig_multirev(tim, v1):
     ax.set_xlim(0.7, 1e5 * 1.25)
     ax.set_xlabel("number of complete revolutions M")
     ax.set_ylabel("ns per call (both solutions of one M)")
-    ax.set_title("Multi-revolution cost stays flat out to 100,000 revolutions", pad=40)
-    subtitle(ax, "Apple M2, one core, clang 21 -O3. g-lam and EXCALI fail none of the 1 M multi-rev problems; "
-                 "Gooding fails 34%.\n"
-                 f"Pale blue: g-lam 1.0 ({ys[-1]:.0f} ns at M = 100,000).", y=1.01)
+    ax.set_title("Multi-revolution cost stays flat out to 100,000 revolutions", pad=26)
+    subtitle(ax, "Apple M2, one core, clang 21 -O3. g-lam2 and EXCALI fail none of the 1 M multi-rev problems; "
+                 "Gooding fails 34%.")
     save(fig, "multirev")
 
 
@@ -304,7 +279,7 @@ def fig_derivatives():
     for i, (g, v) in enumerate(zip(gl[1:], iv)):
         a.barh(i - 0.19, g, height=0.36, color=GLAM)
         a.barh(i + 0.19, v, height=0.36, color=OTHER)
-        a.text(g + 20, i - 0.19, f"g-lam {g:,.0f}", va="center", fontsize=9.5, color=GLAM, fontweight="bold")
+        a.text(g + 20, i - 0.19, f"g-lam2 {g:,.0f}", va="center", fontsize=9.5, color=GLAM, fontweight="bold")
         a.text(v + 20, i + 0.19, f"ivLam2 {v:,.0f}", va="center", fontsize=9.5, color=INK2)
     a.set_yticks([0, 1], lab); a.invert_yaxis(); a.set_xlim(0, 1900); a.grid(axis="y", visible=False)
     a.set_xlabel("ns per call, typical problems")
@@ -313,7 +288,7 @@ def fig_derivatives():
     for i, ((n, cnt), g, v) in enumerate(zip(sets, gf, ivf)):
         b.barh(i - 0.19, max(g, 0), height=0.36, color=GLAM)
         b.barh(i + 0.19, v, height=0.36, color=OTHER)
-        b.text(max(g, 0) + 40, i - 0.19, f"g-lam {g}", va="center", fontsize=9.5, color=GLAM, fontweight="bold")
+        b.text(max(g, 0) + 40, i - 0.19, f"g-lam2 {g}", va="center", fontsize=9.5, color=GLAM, fontweight="bold")
         b.text(v + 40, i + 0.19, f"ivLam2 {v:,}", va="center", fontsize=9.5, color=INK2)
     b.set_yticks(list(y), [f"{n}\n({c:,} solutions)" for n, c in sets]); b.invert_yaxis()
     b.set_xlim(0, max(ivf) * 1.25); b.grid(axis="y", visible=False)
@@ -353,8 +328,8 @@ def fig_error_vs_floor():
         if r[0] == "all":
             t.set_fontweight("bold")
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("g-lam error ÷ the problem's own conditioning floor κ (what a 1-ulp change of the input causes)")
-    ax.set_title("g-lam's error tracks the limit set by double-precision inputs", pad=40)
+    ax.set_xlabel("g-lam2 error ÷ the problem's own conditioning floor κ (what a 1-ulp change of the input causes)")
+    ax.set_title("g-lam2's error tracks the limit set by double-precision inputs", pad=40)
     subtitle(ax, "Dot: median. Bar: 99.9th percentile. Diamond: maximum. Every error above 10× κ is below 2e-13, so none is a "
                  "failure.\nMedians of the two near-singular families are below 0.01 (off the axis).", y=1.01)
     save(fig, "error_vs_floor")
@@ -385,7 +360,7 @@ def fig_scale(tot, tim):
         fig.text(x0 + 0.018, y0 + 0.25, big, fontsize=30, fontweight="bold", color=GLAM if big in ("0",) else INK,
                  va="center")
         fig.text(x0 + 0.018, y0 + 0.09, small, fontsize=10, color=INK2, va="center", linespacing=1.35)
-    fig.text(0.02, 1.0, "g-lam 2.0 at a glance", fontsize=15, fontweight="bold", color=INK, va="bottom")
+    fig.text(0.02, 1.0, "g-lam2 at a glance", fontsize=15, fontweight="bold", color=INK, va="bottom")
     save(fig, "at_a_glance")
 
 
@@ -418,7 +393,7 @@ def fig_vs_excali(tim):
     a.axhline(len(rows) - 8.5, color=GRID, lw=1)
     a.set_xlim(0, 480); a.grid(axis="y", visible=False)
     a.set_xlabel("median ns per call (Apple M2, one core, clang 21 -O3)")
-    a.set_title("Speed: EXCALI's time ÷ g-lam's", pad=10)
+    a.set_title("Speed: EXCALI's time ÷ g-lam2's", pad=10)
     n = len(fams)
     for i, (k, lab) in enumerate(fams):
         y = n - 1 - i
@@ -436,57 +411,24 @@ def fig_vs_excali(tim):
     b.set_title("Accuracy on the 2.6 M constructed problems", pad=10)
     fig.text(0.55, -0.02, "Near-singular sets are ill-conditioned by construction; both solvers stay inside 10 × κ there.",
              fontsize=9, color=MUTED, va="top")
-    fig.suptitle("g-lam (blue) and EXCALI (orange), the two solvers with no failure on all 2.6 M constructed problems", x=0.07, ha="left",
+    fig.suptitle("g-lam2 (blue) and EXCALI (orange), the two solvers with no failure on all 2.6 M constructed problems", x=0.07, ha="left",
                  fontsize=13, fontweight="bold", y=1.0)
     fig.text(0.07, 0.945, "EXCALI: Abdelkhalik lab, 2026, v0.1 (docs/solver_survey.md). It fails some problems in 2 of the "
-             "29 stress sets, g-lam none (docs/results_v2.md).", fontsize=10, color=INK2)
+             "29 stress sets, g-lam2 none (docs/results_v2.md).", fontsize=10, color=INK2)
     save(fig, "vs_excali")
-
-
-def fig_accuracy_v1_v2(e1):
-    """Largest error of 1.0 and 2.0 on each constructed family."""
-    fams = [("zero", "zero-rev"), ("hyperbolic", "hyperbolic"), ("tof_zero", "extreme TOF, zero-rev"),
-            ("near_singular_zero", "near-singular, zero-rev"), ("mrev", "multi-rev"), ("tof_mrev", "extreme TOF, multi-rev"),
-            ("near_singular_mrev", "near-singular, multi-rev")]
-    e2 = {}
-    for r in csv.reader(open(os.path.join(RES, "accuracy_all_m2.csv"))):
-        if len(r) >= 10 and r[2] == "g-lam" and "data/val/" in r[1]:
-            e2[short(r[1])] = float(r[6])
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    n = len(fams)
-    for i, (k, _) in enumerate(fams):
-        y, a, b = n - 1 - i, e1[k], e2[k]
-        ax.plot([a, b], [y, y], color=OTHER_LIGHT, lw=2, zorder=1)
-        ax.scatter(a, y, s=80, color=GLAM1, zorder=2, edgecolor=SURFACE, linewidth=1.5)
-        ax.scatter(b, y, s=80, color=GLAM, zorder=3, edgecolor=SURFACE, linewidth=1.5)
-        right, left = (1.7, "left"), (1 / 1.7, "right")
-        for v, (d, ha), c, w in ((a, right if a > b else left, GLAM1_INK, "normal"), (b, left if a > b else right, GLAM, "bold")):
-            ax.text(v * d, y, f"{v:.1e}".replace("e-0", "e-"), va="center", ha=ha, fontsize=9.5, color=c, fontweight=w,
-                    bbox=dict(facecolor=SURFACE, edgecolor="none", pad=0.8), zorder=2)
-    ax.axvline(1e-8, color="#d03b3b", lw=1.1, ls=(0, (4, 3)), zorder=0)
-    ax.text(1.3e-8, n - 0.45, "1e-8", fontsize=8.5, color="#a62f2f", va="center")
-    ax.set_xscale("log"); ax.set_xlim(5e-17, 3e-3); ax.set_ylim(-0.6, n - 0.2); ax.minorticks_off()
-    ax.set_yticks(range(n)[::-1], [lab for _, lab in fams]); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("largest relative velocity error (log scale; further left is better)")
-    ax.set_title("Largest error on 2.6 million constructed problems: 1.0 and 2.0", pad=40)
-    subtitle(ax, "Pale blue: g-lam 1.0. Blue: g-lam 2.0. The errors of 1.0 above 1e-8 were within what rounding of the inputs can "
-                 "cause;\n2.0 solves the given inputs more exactly.", y=1.01)
-    save(fig, "accuracy_v1_v2")
 
 
 if __name__ == "__main__":
     acc = load_accuracy()
     tim = load_timing("clang")
-    v1, e1 = load_v1("clang")
     tot = totals_constructed(acc)
     for s, (f, n) in sorted(tot.items(), key=lambda kv: kv[1][0]):
         print(f"  {NAMES[s]:10s} {f:>9,} of {n:>9,}")
     fig_scale(tot, tim)
     fig_robustness(tot)
-    fig_speed_vs_failures(tot, tim, v1)
-    fig_speed_by_set(tim, acc, v1)
-    fig_multirev(tim, v1)
-    fig_accuracy_v1_v2(e1)
+    fig_speed_vs_failures(tot, tim)
+    fig_speed_by_set(tim, acc)
+    fig_multirev(tim)
     fig_derivatives()
     fig_error_vs_floor()
     fig_vs_excali(tim)

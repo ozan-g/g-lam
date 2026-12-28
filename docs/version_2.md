@@ -28,8 +28,6 @@ errors above 1e-8 in 1.0 were all within 10κ, that is, no larger than what roun
 cause (κ: [validation.md](validation.md) §1). 2.0 returns the exact answer for the given doubles more
 closely; it does not make uncertain inputs certain.
 
-![Largest error of g-lam 1.0 and 2.0 on each constructed family](figures/accuracy_v1_v2.png)
-
 ## 2. What was changed
 
 **One straight-line kernel for single calls and batches** (`kernel.hpp`, `simd.hpp`). The solve is
