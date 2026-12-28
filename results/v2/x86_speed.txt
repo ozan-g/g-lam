@@ -1,0 +1,50 @@
+Speed of g-lam on x86-64, December 2026: virtual machines of GitHub Actions (shared hardware, so indicative only).
+ns per problem, best of 15 passes over 50,000 random problems; every column is timed in the same process, the program is run twice.
+-O3 -mavx2 -mfma; 2.0 columns with -ffp-contract=off. Benchmark: validation/v2/versions/.
+Columns: g GCC, c Clang;
+  1  g-lam 1.0
+  p  2.0 before the branch-free select
+  0  the same with the square root free of errno handling
+  b  2.0 as released: both changes
+[ubuntu-24.04] g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+[ubuntu-24.04] Ubuntu clang version 18.1.3 (1ubuntu1)
+[ubuntu-24.04] model name: AMD EPYC 7763 64-Core Processor
+[ubuntu-24.04] 1: g-lam 1.0, p: 2.0 before, 0: errno-free sqrt, b: + bitwise select; g GCC, c Clang; ns
+[ubuntu-24.04] main-like  single g1=205.2 gp=173.8 g0=172.7 gb=158.9 c1=212.2 cp=166.5 c0=167.8 cb=141.3  batch g1=214.2 gp=49.4 g0=49.4 gb=49.4 c1=213.6 cp=45.0 c0=44.9 cb=44.9  2.0 bits all equal: yes
+[ubuntu-24.04] fast       single g1=178.9 gp=168.8 g0=169.7 gb=153.7 c1=200.9 cp=160.1 c0=160.8 cb=134.9  batch g1=187.3 gp=49.3 g0=49.3 gb=49.2 c1=202.3 cp=45.0 c0=45.0 cb=45.1  2.0 bits all equal: yes
+[ubuntu-24.04] long       single g1=208.1 gp=166.4 g0=165.7 gb=149.5 c1=211.3 cp=160.2 c0=163.6 cb=128.6  batch g1=217.2 gp=49.1 g0=48.6 gb=48.8 c1=212.6 cp=43.2 c0=42.8 cb=43.1  2.0 bits all equal: yes
+[ubuntu-24.04] M=1        single g1=435.0 gp=283.1 g0=280.9 gb=289.3 c1=432.7 cp=282.3 c0=283.7 cb=269.2  batch g1=451.7 gp=84.5 g0=83.9 gb=83.7 c1=445.1 cp=74.0 c0=73.7 cb=73.9  2.0 bits all equal: yes
+[ubuntu-24.04] M=20       single g1=385.9 gp=268.8 g0=266.0 gb=274.2 c1=385.9 cp=268.3 c0=268.6 cb=253.7  batch g1=405.3 gp=75.4 g0=74.6 gb=74.2 c1=397.6 cp=64.3 c0=64.8 cb=64.3  2.0 bits all equal: yes
+[ubuntu-24.04] main-like  single g1=204.9 gp=174.1 g0=172.5 gb=158.7 c1=211.9 cp=165.8 c0=167.7 cb=141.4  batch g1=213.6 gp=49.3 g0=49.6 gb=49.4 c1=213.4 cp=45.0 c0=45.0 cb=45.0  2.0 bits all equal: yes
+[ubuntu-24.04] fast       single g1=178.7 gp=169.1 g0=169.5 gb=153.7 c1=200.5 cp=159.6 c0=160.4 cb=135.0  batch g1=187.4 gp=50.2 g0=49.5 gb=49.2 c1=202.0 cp=45.1 c0=45.0 cb=45.1  2.0 bits all equal: yes
+[ubuntu-24.04] long       single g1=207.3 gp=166.5 g0=165.5 gb=149.7 c1=210.0 cp=159.7 c0=163.2 cb=128.7  batch g1=216.1 gp=48.7 g0=48.8 gb=48.7 c1=211.5 cp=43.0 c0=42.8 cb=43.0  2.0 bits all equal: yes
+[ubuntu-24.04] M=1        single g1=432.5 gp=283.0 g0=280.3 gb=289.1 c1=430.7 cp=282.7 c0=283.3 cb=268.6  batch g1=436.7 gp=84.8 g0=84.3 gb=84.1 c1=442.6 cp=74.0 c0=73.5 cb=73.9  2.0 bits all equal: yes
+[ubuntu-24.04] M=20       single g1=384.0 gp=268.7 g0=265.6 gb=274.2 c1=384.6 cp=268.2 c0=268.3 cb=254.1  batch g1=389.4 gp=75.7 g0=74.8 gb=74.8 c1=396.4 cp=64.3 c0=64.7 cb=64.2  2.0 bits all equal: yes
+[ubuntu-latest] g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[ubuntu-latest] Ubuntu clang version 21.1.8 (6ubuntu1)
+[ubuntu-latest] model name: INTEL(R) XEON(R) PLATINUM 8573C
+[ubuntu-latest] 1: g-lam 1.0, p: 2.0 before, 0: errno-free sqrt, b: + bitwise select; g GCC, c Clang; ns
+[ubuntu-latest] main-like  single g1=187.7 gp=152.4 g0=151.1 gb=145.3 c1=197.0 cp=160.8 c0=159.5 cb=142.8  batch g1=196.6 gp=55.6 g0=55.1 gb=55.0 c1=198.1 cp=51.5 c0=51.6 cb=51.6  2.0 bits all equal: yes
+[ubuntu-latest] fast       single g1=155.2 gp=151.5 g0=149.3 gb=137.4 c1=185.3 cp=155.0 c0=153.7 cb=137.2  batch g1=164.2 gp=55.1 g0=55.0 gb=55.0 c1=186.4 cp=51.4 c0=51.3 cb=51.5  2.0 bits all equal: yes
+[ubuntu-latest] long       single g1=191.3 gp=145.8 g0=145.6 gb=134.4 c1=196.0 cp=155.5 c0=155.6 cb=132.3  batch g1=201.3 gp=53.3 g0=53.3 gb=53.1 c1=197.2 cp=49.8 c0=49.7 cb=49.9  2.0 bits all equal: yes
+[ubuntu-latest] M=1        single g1=391.2 gp=272.4 g0=271.7 gb=276.8 c1=423.1 cp=284.0 c0=282.9 cb=270.9  batch g1=400.0 gp=97.1 g0=96.7 gb=96.6 c1=425.1 cp=91.8 c0=91.6 cb=91.7  2.0 bits all equal: yes
+[ubuntu-latest] M=20       single g1=338.9 gp=257.3 g0=256.9 gb=260.7 c1=370.0 cp=268.8 c0=267.4 cb=255.1  batch g1=347.2 gp=85.9 g0=85.6 gb=85.0 c1=372.0 cp=81.5 c0=81.4 cb=81.2  2.0 bits all equal: yes
+[ubuntu-latest] main-like  single g1=187.8 gp=152.4 g0=151.2 gb=145.1 c1=196.9 cp=160.9 c0=159.7 cb=142.8  batch g1=196.4 gp=55.3 g0=55.1 gb=54.9 c1=198.4 cp=51.5 c0=51.4 cb=51.5  2.0 bits all equal: yes
+[ubuntu-latest] fast       single g1=155.1 gp=151.6 g0=149.1 gb=137.4 c1=185.2 cp=155.2 c0=153.7 cb=137.5  batch g1=164.5 gp=55.1 g0=54.9 gb=54.8 c1=186.5 cp=51.3 c0=51.6 cb=51.6  2.0 bits all equal: yes
+[ubuntu-latest] long       single g1=191.4 gp=145.8 g0=145.8 gb=134.4 c1=196.2 cp=155.5 c0=155.6 cb=132.3  batch g1=201.6 gp=53.6 g0=53.2 gb=53.2 c1=197.3 cp=49.8 c0=49.9 cb=50.0  2.0 bits all equal: yes
+[ubuntu-latest] M=1        single g1=391.3 gp=271.6 g0=271.5 gb=276.4 c1=423.0 cp=283.7 c0=283.0 cb=270.6  batch g1=399.8 gp=96.4 g0=96.3 gb=96.0 c1=424.7 cp=91.5 c0=91.6 cb=91.4  2.0 bits all equal: yes
+[ubuntu-latest] M=20       single g1=338.8 gp=257.2 g0=256.9 gb=260.7 c1=370.4 cp=268.3 c0=267.4 cb=255.0  batch g1=347.7 gp=86.3 g0=85.6 gb=85.1 c1=372.1 cp=81.7 c0=81.5 cb=81.3  2.0 bits all equal: yes
+[ubuntu-22.04] g++ (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0
+[ubuntu-22.04] Ubuntu clang version 14.0.0-1ubuntu1.1
+[ubuntu-22.04] model name: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+[ubuntu-22.04] 1: g-lam 1.0, p: 2.0 before, 0: errno-free sqrt, b: + bitwise select; g GCC, c Clang; ns
+[ubuntu-22.04] main-like  single g1=194.9 gp=130.8 g0=131.6 gb=135.7 c1=193.5 cp=144.2 c0=144.9 cb=132.3  batch g1=196.4 gp=56.1 g0=56.0 gb=56.0 c1=195.1 cp=48.9 c0=48.9 cb=48.8  2.0 bits all equal: yes
+[ubuntu-22.04] fast       single g1=171.4 gp=126.1 g0=126.8 gb=129.0 c1=185.8 cp=139.3 c0=140.6 cb=128.4  batch g1=172.8 gp=56.4 g0=56.1 gb=56.3 c1=187.6 cp=49.3 c0=49.3 cb=49.2  2.0 bits all equal: yes
+[ubuntu-22.04] long       single g1=198.1 gp=126.1 g0=126.8 gb=124.3 c1=192.8 cp=139.4 c0=139.2 cb=122.5  batch g1=199.9 gp=56.0 g0=55.6 gb=55.8 c1=194.3 cp=47.4 c0=47.4 cb=47.4  2.0 bits all equal: yes
+[ubuntu-22.04] M=1        single g1=395.5 gp=235.1 g0=241.7 gb=257.7 c1=407.3 cp=261.6 c0=256.0 cb=252.2  batch g1=398.3 gp=90.5 g0=90.1 gb=90.1 c1=408.9 cp=83.5 c0=83.4 cb=83.4  2.0 bits all equal: yes
+[ubuntu-22.04] M=20       single g1=348.0 gp=222.2 g0=227.6 gb=243.6 c1=363.1 cp=247.6 c0=241.6 cb=238.5  batch g1=350.5 gp=81.4 g0=81.2 gb=81.1 c1=363.9 cp=73.4 c0=73.5 cb=73.3  2.0 bits all equal: yes
+[ubuntu-22.04] main-like  single g1=194.7 gp=130.9 g0=132.1 gb=136.0 c1=193.8 cp=144.7 c0=145.8 cb=132.9  batch g1=196.4 gp=56.3 g0=56.0 gb=56.3 c1=195.4 cp=49.1 c0=49.0 cb=49.0  2.0 bits all equal: yes
+[ubuntu-22.04] fast       single g1=171.4 gp=126.1 g0=127.2 gb=129.0 c1=186.0 cp=139.3 c0=140.8 cb=128.5  batch g1=172.8 gp=56.4 g0=56.2 gb=56.4 c1=187.6 cp=49.4 c0=49.4 cb=49.3  2.0 bits all equal: yes
+[ubuntu-22.04] long       single g1=197.2 gp=126.1 g0=126.9 gb=124.5 c1=193.0 cp=139.5 c0=139.2 cb=122.5  batch g1=199.4 gp=56.0 g0=55.6 gb=55.9 c1=194.2 cp=47.5 c0=47.6 cb=47.4  2.0 bits all equal: yes
+[ubuntu-22.04] M=1        single g1=395.5 gp=235.4 g0=241.9 gb=257.9 c1=406.1 cp=263.6 c0=256.6 cb=252.2  batch g1=399.2 gp=90.5 g0=91.2 gb=90.5 c1=407.3 cp=83.5 c0=83.5 cb=83.4  2.0 bits all equal: yes
+[ubuntu-22.04] M=20       single g1=349.5 gp=222.2 g0=228.0 gb=243.7 c1=361.3 cp=249.7 c0=241.9 cb=238.5  batch g1=352.0 gp=81.4 g0=81.3 gb=81.2 c1=362.5 cp=73.5 c0=73.6 cb=73.5  2.0 bits all equal: yes

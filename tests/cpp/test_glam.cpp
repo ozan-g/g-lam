@@ -1,5 +1,5 @@
 // g-lam unit tests (no external dependencies). Usage: test_glam <suite> [data_dir]
-// Suites: known, status, reference, roundtrip, branches, scaling, units, plane, sensitivities, threads, all.
+// Suites: known, status, reference, roundtrip, branches, scaling, units, plane, sensitivities, threads, near_minimum, short_flights, error_estimate, batch, sens_extreme, backup, same_bits, linkage, all.
 #include <glam/lambert.hpp>
 
 #include <algorithm>
@@ -92,6 +92,28 @@ void status() {
     CHECK(glam::solve(r1, {-2, 0, 0}, 1.0, 1.0).status == S::degenerate_geometry, "exactly 180 deg");
     CHECK(glam::solve(r1, {3, 0, 0}, 1.0, 1.0).status == S::degenerate_geometry, "exactly 0 deg");
     CHECK(glam::solve(r1, r1, 1.0, 1.0).status == S::degenerate_geometry, "r1 == r2");
+    // collinear in random directions: the computed r1 x r2 is rounding residue, not exactly zero
+    {
+        std::mt19937_64 g(180);
+        std::normal_distribution<double> N;
+        const glam::Vec3 nz{0.3, -0.5, 0.8};
+        for (double k : {-1.0, -2.0, 2.0, -3.3, 1.7, -1e3, 1e-3}) {
+            int solved = 0, solved_plane = 0, solved_sens = 0, solved_all = 0;
+            for (int i = 0; i < 2000; ++i) {
+                const glam::Vec3 a{7000 * N(g), 7000 * N(g), 7000 * N(g)}, b{k * a[0], k * a[1], k * a[2]};
+                glam::Options o;
+                solved += glam::solve(a, b, 8000.0, 398600.4418).status != S::degenerate_geometry;
+                solved_sens += glam::sensitivities(a, b, 8000.0, 398600.4418, {}, 1).status != S::degenerate_geometry;
+                solved_all += glam::solve_all(a, b, 8000.0, 398600.4418, 2).status != S::degenerate_geometry;
+                o.plane_normal = nz;
+                solved_plane += glam::solve(a, b, 8000.0, 398600.4418, o).status == S::ok;
+            }
+            CHECK(solved == 0 && solved_sens == 0 && solved_all == 0, "collinear r2 = %g r1: %d %d %d not rejected", k, solved, solved_sens, solved_all);
+            CHECK(solved_plane == (k < 0 ? 2000 : 0), "collinear r2 = %g r1 with a plane normal: %d solved", k, solved_plane);
+        }
+        // just outside rounding (1e-14 rad from 180 deg) is still solved
+        CHECK(glam::solve({1, 0, 0}, {-1, 1e-14, 0}, 3.0, 1.0).status == S::ok, "1e-14 rad from 180 deg");
+    }
     // T = 1 in these units is far below the minimum time for 5 revolutions (> 5 pi)
     CHECK(glam::solve(r1, r2, 1.0, 1.0, {5}).status == S::no_solution, "no 5-rev solution");
     CHECK(glam::max_revolutions(r1, r2, 1.0, 1.0) == 0, "max_revolutions short tof");
@@ -160,6 +182,38 @@ void reference(const std::string& dir) {
         CHECK(e <= r.tol, "%s M=%d branch=%d err %.3e > tol %.1e", r.set.c_str(), r.M, r.branch, e, r.tol);
     }
     std::printf("  %zu reference rows, worst error / tolerance = %.3f\n", rows.size(), worst);
+}
+
+// ------------------------------------------------------------------------------------- error estimate
+void error_estimate(const std::string& dir) {
+    double worst = 0;
+    int n = 0;
+    for (const Row& r : read_reference(dir)) {
+        if (!r.exists) continue;
+        glam::Options o;
+        o.revolutions = r.M;
+        o.branch = r.branch < 0 ? glam::Branch::short_period : glam::Branch::long_period;
+        const Vec3 r1{r.r1[0], r.r1[1], r.r1[2]}, r2{r.r2[0], r.r2[1], r.r2[2]};
+        const glam::Result s = glam::solve(r1, r2, r.tof, 1.0, o);
+        const double est = glam::error_estimate(r1, r2, r.tof, 1.0, o);
+        const double e = std::max(reldiff(s.v1, {r.v1[0], r.v1[1], r.v1[2]}), reldiff(s.v2, {r.v2[0], r.v2[1], r.v2[2]}));
+        CHECK(e <= est, "%s M=%d branch=%d err %.3e > estimate %.3e", r.set.c_str(), r.M, r.branch, e, est);
+        CHECK(est >= 8 * 2.2e-16, "%s estimate %.3e below rounding", r.set.c_str(), est);
+        worst = std::max(worst, e / est);
+        ++n;
+    }
+    CHECK(n > 2000, "%d rows", n);
+    std::printf("  %d solutions, worst error / estimate = %.3f\n", n, worst);
+    const Vec3 a{1, 0.2, -0.1}, b{-0.4, 1.3, 0.25};
+    const double e0 = glam::error_estimate(a, b, 2.7, 1.0);
+    CHECK(e0 > 0 && e0 < 1e-13, "well-conditioned problem: %.3e", e0);
+    const double e1 = glam::error_estimate({1e-3, 2e-4, -1e-4}, {-4e-4, 1.3e-3, 2.5e-4}, 2.7 * std::sqrt(1e-9 / 4e14), 4e14);
+    CHECK(std::fabs(e1 / e0 - 1) < 1e-9, "independent of units: %.17g %.17g", e0, e1);
+    // 1e-10 rad from 180 deg the plane, and with it the velocity direction, is sensitive to the inputs
+    CHECK(glam::error_estimate({0.6, 0.48, 0.64}, {-0.6 - 8e-11, -0.48 + 1e-10, -0.64}, 3.0, 1.0) > 1e3 * e0, "near 180 deg");
+    CHECK(std::isnan(glam::error_estimate({1, 0, 0}, {-1, 0, 0}, 3.0, 1.0)), "180 deg");
+    CHECK(std::isnan(glam::error_estimate(a, b, -1.0, 1.0)), "bad input");
+    CHECK(std::isnan(glam::error_estimate(a, b, 1.0, 1.0, {5})), "no solution");
 }
 
 // ------------------------------------------------------------------------------------- roundtrip
@@ -592,13 +646,262 @@ void threads() {
     CHECK(std::memcmp(w1.data(), v1.data(), 24 * n) == 0 && std::memcmp(w2.data(), v2.data(), 24 * n) == 0, "batch bits");
 }
 
+// ------------------------------------------------------------------------------------- near minimum
+// Next to the minimum time of flight the two M-revolution solutions merge: existence must be decided for
+// the exact inputs, and the velocities must keep full precision (plain double arithmetic gives ~1e-8).
+void near_minimum(const std::string& dir) {
+    std::ifstream f(dir + "/near_minimum.csv");
+    CHECK(f.good(), "cannot open near_minimum.csv in %s", dir.c_str());
+    std::string line;
+    int n = 0, none = 0;
+    double worst = 0;
+    while (std::getline(f, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<double> v;
+        std::stringstream ss(line);
+        for (std::string cell; std::getline(ss, cell, ',');) v.push_back(std::strtod(cell.c_str(), nullptr));
+        CHECK(v.size() == 21, "row with %zu columns", v.size());
+        if (v.size() != 21) continue;
+        ++n;
+        const Vec3 r1{v[0], v[1], v[2]}, r2{v[3], v[4], v[5]};
+        const int M = (int)v[7];
+        const bool exists = v[8] != 0;
+        none += !exists;
+        CHECK((glam::max_revolutions(r1, r2, v[6], 1.0) >= M) == exists, "max_revolutions, M = %d", M);
+        for (int b = 0; b < 2; ++b) {
+            const auto s = glam::solve(r1, r2, v[6], 1.0, {M, b ? glam::Branch::long_period : glam::Branch::short_period});
+            CHECK(s.status == (exists ? glam::Status::ok : glam::Status::no_solution), "%s", glam::to_string(s.status));
+            if (!s.ok() || !exists) continue;
+            const double* q = &v[9 + 6 * (std::size_t)b];
+            worst = std::max({worst, reldiff(s.v1, {q[0], q[1], q[2]}), reldiff(s.v2, {q[3], q[4], q[5]})});
+        }
+    }
+    CHECK(n >= 50 && none >= 5, "%d rows, %d without solution", n, none);
+    CHECK(worst < 1e-11, "worst error %.2e", worst);
+
+    // Nearly coincident endpoints as well: the inputs decide the answer less precisely there, so the
+    // bound is the error estimate of each problem.
+    std::ifstream f2(dir + "/near_minimum_coincident.csv");
+    CHECK(f2.good(), "cannot open near_minimum_coincident.csv in %s", dir.c_str());
+    n = 0;
+    while (std::getline(f2, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<double> v;
+        std::stringstream ss(line);
+        for (std::string cell; std::getline(ss, cell, ',');) v.push_back(std::strtod(cell.c_str(), nullptr));
+        CHECK(v.size() == 21, "row with %zu columns", v.size());
+        if (v.size() != 21) continue;
+        ++n;
+        const Vec3 r1{v[0], v[1], v[2]}, r2{v[3], v[4], v[5]};
+        for (int b = 0; b < 2; ++b) {
+            const glam::Options o{(int)v[7], b ? glam::Branch::long_period : glam::Branch::short_period};
+            const auto s = glam::solve(r1, r2, v[6], 1.0, o);
+            CHECK(s.ok(), "row %d: %s", n, glam::to_string(s.status));
+            if (!s.ok()) continue;
+            const double* q = &v[9 + 6 * (std::size_t)b];
+            const double e = std::max(reldiff(s.v1, {q[0], q[1], q[2]}), reldiff(s.v2, {q[3], q[4], q[5]}));
+            const double est = glam::error_estimate(r1, r2, v[6], 1.0, o);
+            CHECK(e <= est, "row %d, branch %d: error %.2e, estimate %.2e", n, b, e, est);
+        }
+    }
+    CHECK(n >= 30, "%d rows", n);
+}
+
+// Flights so short that gravity does not matter: a straight line, or for the long way in to the centre and
+// out again. Down to the smallest time accepted.
+void short_flights() {
+    const Vec3 r1{1.1329997691200582, -0.26390240474572463, 1.7811854551030004}, r2{2.2337125972253875, -2.7475190712929605, -2.101223432459227};
+    const double R1 = norm(r1), R2 = norm(r2);
+    for (int e = -12; e >= -95; --e)
+        for (int d = 0; d < 2; ++d) {
+            const double t = std::pow(10.0, e);
+            glam::Options o;
+            o.direction = d ? glam::Direction::retrograde : glam::Direction::prograde;
+            const auto s = glam::solve(r1, r2, t, 1.0, o);
+            CHECK(s.ok(), "1e%d: %s", e, glam::to_string(s.status));
+            Vec3 w;
+            for (std::size_t i = 0; i < 3; ++i) w[i] = (d ? r2[i] - r1[i] : -r1[i] / R1 * (R1 + R2)) / t;
+            CHECK(reldiff(s.v1, w) < 2e-14, "tof 1e%d, direction %d: %.2e", e, d, reldiff(s.v1, w));
+        }
+}
+
+// ------------------------------------------------------------------------------------- batch
+// Every status and every bit of a batch equals the single calls, whatever the inputs: ordinary problems
+// mixed with invalid, degenerate, extreme and unsolvable ones, all options, any batch size and threads.
+void batch() {
+    std::mt19937_64 g(20261227);
+    std::uniform_real_distribution<double> U(0, 1);
+    const double nan = std::nan(""), inf = INFINITY;
+    long bad[5] = {0, 0, 0, 0, 0};
+    for (int round = 0; round < 60; ++round) {
+        const std::size_t n = round < 20 ? (std::size_t)round : 3000;
+        std::vector<double> r1(3 * n), r2(3 * n), tof(n), v1(3 * n, 7.0), v2(3 * n, 7.0);
+        for (std::size_t i = 0; i < n; ++i) {
+            const double scale = U(g) < 0.1 ? std::pow(10.0, 300 * (2 * U(g) - 1)) : 1.0;
+            for (std::size_t k = 0; k < 3; ++k) { r1[3 * i + k] = scale * (2 * U(g) - 1); r2[3 * i + k] = scale * (2 * U(g) - 1); }
+            tof[i] = std::pow(10.0, 4 * U(g) - 2);
+            const double kind = U(g);
+            if (kind < 0.02) r1[3 * i + (std::size_t)(3 * U(g))] = nan;
+            else if (kind < 0.04) r2[3 * i] = inf;
+            else if (kind < 0.06) tof[i] = U(g) < 0.5 ? -tof[i] : (U(g) < 0.5 ? 0.0 : nan);
+            else if (kind < 0.08) tof[i] = U(g) < 0.5 ? inf : 1e-310;
+            else if (kind < 0.12) for (std::size_t k = 0; k < 3; ++k) r2[3 * i + k] = (U(g) < 0.5 ? -2.0 : 2.0) * r1[3 * i + k];
+            else if (kind < 0.14) for (std::size_t k = 0; k < 3; ++k) r1[3 * i + k] = 0;
+            else if (kind < 0.20) for (std::size_t k = 0; k < 3; ++k) r2[3 * i + k] = r1[3 * i + k] * (1 + 1e-6 * U(g));
+            else if (kind < 0.24) tof[i] = std::pow(10.0, 200 * (2 * U(g) - 1));
+        }
+        glam::Options o;
+        o.revolutions = round % 4 == 3 ? 5 : round % 4;
+        o.branch = round & 4 ? glam::Branch::short_period : glam::Branch::long_period;
+        o.direction = round & 8 ? glam::Direction::retrograde : glam::Direction::prograde;
+        if (round % 5 == 4) o.plane_normal = {0.3, -0.4, 0.7};
+        if (round == 57) o.plane_normal = {nan, 0, 0};
+        if (round == 58) o.revolutions = -1;
+        const double mu = round == 55 ? nan : round == 56 ? -1.0 : round % 7 == 6 ? 3.986e14 : 1.0;
+        std::vector<glam::Status> st(n);
+        const std::size_t solved = glam::solve_batch(n, r1.data(), r2.data(), tof.data(), mu, o, v1.data(), v2.data(), st.data(), 1 + round % 3);
+        std::size_t ok = 0, differ = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            double a[3] = {7, 7, 7}, b[3] = {7, 7, 7};  // untouched unless solved
+            const glam::Status s = glam::solve(&r1[3 * i], &r2[3 * i], tof[i], mu, o, a, b);
+            ok += s == glam::Status::ok;
+            ++bad[(int)s];
+            differ += s != st[i] || std::memcmp(a, &v1[3 * i], 24) || std::memcmp(b, &v2[3 * i], 24);
+            if (s == glam::Status::ok) for (int k = 0; k < 3; ++k) if (!std::isfinite(a[k]) || !std::isfinite(b[k])) ++differ;
+        }
+        CHECK(differ == 0, "round %d: %zu of %zu problems differ", round, differ, n);
+        CHECK(ok == solved, "round %d: returned %zu, solved %zu", round, solved, ok);
+    }
+    CHECK(bad[0] > 1000 && bad[1] > 1000 && bad[2] > 1000 && bad[3] > 500, "statuses %ld %ld %ld %ld", bad[0], bad[1], bad[2], bad[3]);
+    CHECK(bad[4] == 0, "%ld not converged", bad[4]);
+}
+
+// ------------------------------------------------------------------------------------- sens_extreme
+// Derivatives near 0 and 180 degrees with radii of very different size, and short chords, against 160-digit
+// differences (validation/sens_extreme.py). Block by block: (v1, v2) by (r1, r2, tof).
+void sens_extreme(const std::string& dir) {
+    std::ifstream f(dir + "/sens_extreme.csv");
+    std::string line;
+    int n = 0;
+    while (std::getline(f, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::stringstream ss(line);
+        std::string family, c;
+        std::getline(ss, family, ',');
+        double a[58];
+        int k = 0;
+        while (k < 58 && std::getline(ss, c, ',')) a[k++] = std::strtod(c.c_str(), nullptr);
+        CHECK(k == 58, "bad line in sens_extreme.csv");
+        if (k != 58) return;
+        const double *y = a + 3, *v = a + 10, *J = a + 16;
+        const Vec3 r1{y[0], y[1], y[2]}, r2{y[3], y[4], y[5]};
+        glam::Options o;
+        o.revolutions = (int)a[1];
+        o.branch = a[2] < 0 ? glam::Branch::short_period : glam::Branch::long_period;
+        for (int order = 1; order <= 2; ++order) {
+            const auto s = glam::sensitivities(r1, r2, y[6], 1.0, o, order);
+            CHECK(s.ok(), "%s %g status %d", family.c_str(), a[0], (int)s.status);
+            const double ev = std::max(reldiff(s.v1, {v[0], v[1], v[2]}), reldiff(s.v2, {v[3], v[4], v[5]}));
+            const double est = glam::error_estimate(r1.data(), r2.data(), y[6], s.v1.data(), s.v2.data(), &s.jacobian[0][0]);
+            CHECK(ev <= est, "%s %g velocity error %.2e above estimate %.2e", family.c_str(), a[0], ev, est);
+            for (int b = 0; b < 6; ++b) {
+                double d = 0, z = 0;
+                for (int j = b / 3 * 3; j < b / 3 * 3 + 3; ++j)
+                    for (int i = b % 3 * 3; i < std::min(7, b % 3 * 3 + 3); ++i) {
+                        const double q = J[7 * j + i], e = s.jacobian[(std::size_t)j][(std::size_t)i] - q;
+                        d += e * e; z += q * q;
+                    }
+                CHECK(std::sqrt(d) <= 2e-13 * std::sqrt(z), "%s %g M=%d block %d error %.2e", family.c_str(), a[0], o.revolutions, b, std::sqrt(d / z));
+            }
+        }
+        ++n;
+    }
+    CHECK(n >= 45, "only %d cases in sens_extreme.csv", n);
+}
+
+// ------------------------------------------------------------------------------------- backup
+// The safeguarded solver, called directly, for nearly coincident endpoints: velocities against those of the root
+// polished with a double-double residual. Every error must be below its estimate.
+void backup() {
+    std::mt19937_64 g(17);
+    std::uniform_real_distribution<double> U(0.0, 1.0);
+    std::normal_distribution<double> G;
+    int n = 0, above = 0;
+    double worst = 0;
+    for (int i = 0; i < 60000; ++i) {
+        const double chord = std::pow(10.0, -4.5 + 4.5 * U(g));
+        Vec3 a{G(g), G(g), G(g)}, b{G(g), G(g), G(g)};
+        const double na = norm(a), nb = norm(b);
+        for (std::size_t j = 0; j < 3; ++j) { a[j] /= na; b[j] = a[j] + chord * b[j] / nb; }
+        const int M = i % 3 == 0 ? 0 : U(g) < 0.5 ? 1 : (int)std::pow(10.0, 3 * U(g));
+        const double T = M ? M * glam::kPi * (1 + std::pow(10.0, -4 + 5 * U(g))) : std::pow(10.0, -1.5 + 3 * U(g));
+        glam::Geom q;
+        if (!glam::make_geom(a.data(), b.data(), 1.0, 1.0, false, q)) continue;
+        const double tof = T / q.T;
+        if (!glam::make_geom(a.data(), b.data(), tof, 1.0, false, q)) continue;
+        double x[2];
+        if (M == 0 ? glam::solve0_x(q, x[0]) < 0 : glam::solveM_x(q, M, x[0], x[1]) != 2) continue;
+        glam::LamCtx k{q.lambda, q.l2, q.l3, q.sig2};
+        k.Mpi = M * glam::kPi;
+        const glam::dd::Problem p(a.data(), b.data(), tof, 1.0, q.lambda, M);
+        for (int s = 0; s < (M ? 2 : 1); ++s) {
+            if (std::fabs(x[s]) >= 1) continue;  // the double-double formula is for ellipses
+            double xr = x[s];
+            for (int it = 0; it < 4; ++it) xr -= (p.tof(xr) - p.T).h / glam::tof_derivs(q, k, xr).DT;
+            Vec3 v1, v2, w1, w2;
+            glam::velocities(q, x[s], v1.data(), v2.data());
+            glam::velocities(q, xr, w1.data(), w2.data());
+            const double e = std::max(reldiff(v1, w1), reldiff(v2, w2));
+            const double r = e / glam::error_estimate(a, b, tof, 1.0, {M, s ? glam::Branch::long_period : glam::Branch::short_period});
+            above += !(r <= 1);
+            worst = std::max(worst, r);
+            ++n;
+        }
+    }
+    CHECK(n > 50000 && above == 0, "%d of %d above the estimate, worst %.2f of it", above, n, worst);
+}
+
+// ------------------------------------------------------------------------------------- same_bits
+// solve_all gives the bits of solve in any units, at any ratio of the radii and with a reference normal of any size.
+void same_bits() {
+    std::mt19937_64 g(23);
+    std::uniform_real_distribution<double> U(0.0, 1.0);
+    std::normal_distribution<double> G;
+    int n = 0, differ = 0;
+    for (int i = 0; i < 40000; ++i) {
+        const double ra = i % 4 == 1 ? std::pow(2.0, 220 * U(g) - 110) : 1.0;
+        const double rb = ra * std::pow(10.0, i % 4 == 0 ? 15 + 16 * U(g) : 2 * U(g) - 1);
+        const double mu = i % 4 == 2 ? std::pow(2.0, 600 * U(g) - 300) : 1.0, qn = i % 4 == 3 ? std::pow(2.0, 260 * U(g) - 130) : 0.0;
+        const Vec3 a{ra * G(g), ra * G(g), ra * G(g)}, b{rb * G(g), rb * G(g), rb * G(g)}, w{qn * G(g), qn * G(g), qn * G(g)};
+        const double s = std::max(norm(a), norm(b)), tof = std::pow(10.0, -2 + 4 * U(g)) * s * std::sqrt(s / mu);
+        const auto all = glam::solve_all(a, b, tof, mu, 3, glam::Direction::prograde, w);
+        for (const auto& r : all.solutions) {
+            glam::Options o;
+            o.revolutions = r.revolutions;
+            o.branch = r.branch == glam::Branch::short_period ? r.branch : glam::Branch::long_period;
+            o.plane_normal = w;
+            const auto one = glam::solve(a, b, tof, mu, o);
+            differ += !(one.ok() && one.v1 == r.v1 && one.v2 == r.v2);
+            ++n;
+        }
+    }
+    CHECK(n > 60000 && differ == 0, "solve_all and solve: %d of %d differ", differ, n);
+    // the largest M of an int (an overflow here shows under the undefined-behaviour sanitizer)
+    for (const Vec3& b : {Vec3{0, 1, 0.01}, Vec3{1, 1e-4, 1e-6}})
+        for (auto br : {glam::Branch::short_period, glam::Branch::long_period}) {
+            const auto r = glam::solve({1, 0, 0}, b, 1e12, 1.0, {2147483647, br});
+            CHECK(r.ok() && std::fabs(sma({1, 0, 0}, r.v1, 1.0) / std::cbrt(std::pow(1e12 / (2 * glam::kPi * 2147483647.0), 2)) - 1) < 1.0,
+                  "M = INT_MAX status %d", (int)r.status);
+        }
+}
+
 // ------------------------------------------------------------------------------------- linkage
 }  // namespace
 const void* glam_test_table_address_tu2();
 glam::Result glam_test_solve_tu2();
 namespace {
 void linkage() {
-    CHECK(glam_test_table_address_tu2() == (const void*)&glam_table::coef[0][0], "tables duplicated across translation units");
+    CHECK(glam_test_table_address_tu2() == (const void*)&glam_table::cell[0][0], "tables duplicated across translation units");
     const glam::Result a = glam_test_solve_tu2(), b = glam::solve({1, 0, 0}, {0, 1, 0}, 1.0, 1.0);
     CHECK(a.ok() && a.v1 == b.v1 && a.v2 == b.v2, "same result from both translation units");
 }
@@ -609,11 +912,15 @@ int main(int argc, char** argv) {
     const std::string dir = argc > 2 ? argv[2] : "tests/data";
     struct { const char* name; void (*fn)(); } plain[] = {
         {"known", known}, {"status", status}, {"roundtrip", roundtrip}, {"branches", branches},
-        {"scaling", scaling}, {"units", units}, {"plane", plane}, {"sensitivities", sensitivities}, {"threads", threads}, {"linkage", linkage}};
+        {"scaling", scaling}, {"units", units}, {"plane", plane}, {"sensitivities", sensitivities}, {"threads", threads}, {"batch", batch}, {"backup", backup}, {"same_bits", same_bits}, {"linkage", linkage}};
     bool ran = false;
     for (auto& s : plain)
         if (suite == "all" || suite == s.name) { std::printf("[%s]\n", s.name); s.fn(); ran = true; }
     if (suite == "all" || suite == "reference") { std::printf("[reference]\n"); reference(dir); ran = true; }
+    if (suite == "all" || suite == "near_minimum") { std::printf("[near_minimum]\n"); near_minimum(dir); ran = true; }
+    if (suite == "all" || suite == "short_flights") { std::printf("[short_flights]\n"); short_flights(); ran = true; }
+    if (suite == "all" || suite == "error_estimate") { std::printf("[error_estimate]\n"); error_estimate(dir); ran = true; }
+    if (suite == "all" || suite == "sens_extreme") { std::printf("[sens_extreme]\n"); sens_extreme(dir); ran = true; }
     if (!ran) { std::printf("unknown suite %s\n", suite.c_str()); return 2; }
     std::printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;

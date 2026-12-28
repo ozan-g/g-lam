@@ -21,8 +21,13 @@ about +z and solved with retrograde=True):
   thresholds  both sides of every hand-picked threshold in the solver (offsets 1e-13 .. 1e-1)
   combos      hard features together: near 0/180/360 deg, radius ratios 1e+-6, M up to 1e7,
               tof near the multi-revolution minimum, extreme tof
+  thresholds2 the same for the 2.0 core: table edges, series switches, double-double zone, 1-lane fallbacks
+  exist       tof within 1e-15 .. 1e-6 of the multi-revolution minimum, both sides: is existence right?
   retro       the five constructed families of geelam.validate without the prograde mirroring
   adversarial chains that move a problem towards larger err/kappa (local random search)
+
+Since 2.0 every problem is also solved in a batch of 5 (must give the same bits as the single call: class
+"bits") and its error is compared with error_estimate (class "estimate" if larger).
 
 Usage: python validation/hunt.py --out DIR [--n-thresh 400 --n-combo 20000 --n-retro 4000
        --adv-minutes 20 --workers 8 --seed 20261129]
@@ -50,8 +55,19 @@ PI = math.pi
 CASE_TIMEOUT = 60  # seconds for one problem (reference + conditioning), else counted as timeout
 
 
+PAUSE_FILE = os.environ.get("HUNT_PAUSE_FILE")  # while this file exists, no new problem is started
+paused = 0.0  # seconds this process has spent waiting for it
+
+
 class Timeout(Exception):
     pass
+
+
+def wait_if_paused():
+    global paused
+    while PAUSE_FILE and os.path.exists(PAUSE_FILE):
+        time.sleep(1.0)
+        paused += 1.0
 
 
 def _alarm(signum, frame):
@@ -161,6 +177,34 @@ def theta_for_sigma2(R1, R2, sig2, long_way):
 
 # ------------------------------------------------------------------------------ one problem
 
+def run_glam(r1, r2, tof, M, retro, refs):
+    """Solves with g-lam: (err, status, bits differ single/batch, largest err / error_estimate)."""
+    err, ratio, bits = 0.0, 0.0, False
+    B1, B2, BT = np.tile(r1, (5, 1)), np.tile(r2, (5, 1)), np.full(5, tof)
+    for k, br in enumerate(["long"] if M == 0 else ["short", "long"]):
+        try:
+            v1, v2 = geelam.solve(r1, r2, tof, M=M, branch=br, retrograde=retro)
+        except Exception as ex:  # noqa: BLE001
+            return math.inf, type(ex).__name__, bits, ratio
+        b1, b2, _ = geelam.solve(B1, B2, BT, M=M, branch=br, retrograde=retro)
+        bits |= not (np.all(b1 == np.asarray(v1)) and np.all(b2 == np.asarray(v2)))
+        ref = refs[k]
+        e = max(math.dist(v1, ref[:3]) / math.hypot(*ref[:3]), math.dist(v2, ref[3:]) / math.hypot(*ref[3:]))
+        err = max(err, e)
+        try:
+            s = geelam.sensitivities(r1, r2, tof, M=M, branch=br, retrograde=retro)
+            est = float(geelam.error_estimate(r1, r2, tof, s[0], s[1], s[2]))
+        except geelam.GlamError:
+            # the derivatives overflow outside 1e-76 < T < 1e24 (docs/limitations.md); inside, an error here is a defect
+            s = (math.hypot(*r1) + math.hypot(*r2) + math.dist(r1, r2)) / 2
+            est = 0.0 if 1e-76 < tof * math.sqrt(2 / s ** 3) < 1e24 else math.nan
+        if est == 0:
+            ratio = math.inf
+        elif est == est:
+            ratio = max(ratio, e / est)
+    return err, "ok", bits, ratio
+
+
 def make(spec, seed, idx):
     """spec: dict describing where to place the problem. Returns a result dict or None (skipped)."""
     rng = np.random.default_rng([seed, idx])
@@ -205,6 +249,8 @@ def make(spec, seed, idx):
     mode, val = g("T")
     if mode == "T1":
         T = mp.mpf(2) / 3 * (1 - lam ** 3) * mp.mpf(val)
+    elif mode == "abs":
+        T = mp.mpf(val)
     elif mode == "x":
         T = lancaster_T(mp.mpf(val), lam, 0)
     elif mode == "u":  # u = -E eta^2 with E = x^2 - 1, eta = y - lambda x
@@ -220,7 +266,8 @@ def make(spec, seed, idx):
         def fc(x):
             E = x * x - 1; y = mp.sqrt(1 + lam * lam * E)
             return x * y - lam * E
-        x = solve_x(fc, mp.mpf(val), mp.mpf(-1) + mp.mpf(10) ** -30, mp.mpf(1) - mp.mpf(10) ** -30, rng)
+        x = solve_x(fc, mp.mpf(val), mp.mpf(-1) + mp.mpf(10) ** -30, mp.mpf(1) - mp.mpf(10) ** -30, rng) if val <= 1 \
+            else solve_x(fc, mp.mpf(val), mp.mpf(1) + mp.mpf(10) ** -30, mp.mpf(50), rng)
         if x is None:
             return None
         T = lancaster_T(x, lam, 0)
@@ -233,6 +280,22 @@ def make(spec, seed, idx):
         return None
     mp.mp.dps = V.DPS
     zs, _, uv = V.uv_roots(r1, r2, tof, 1.0, M, long_way=long_way)
+    if g("exist"):
+        try:
+            geelam.solve(r1, r2, tof, M=M, retrograde=retro)
+            got = 2
+        except geelam.NoSolutionError:
+            got = 0
+        except geelam.GlamError as ex:
+            got = type(ex).__name__
+        if got != len(zs):
+            return dict(part=spec["part"], label=spec["label"], M=M, retro=retro, long_way=long_way, lam=float(lam),
+                        sigma=float(mp.sqrt(1 - lam * lam)), err=math.inf, kappa=0.0, bits=False, est=0.0,
+                        status=f"existence: g-lam {got}, reference {len(zs)}", r1=r1, r2=r2, tof=tof)
+        if not zs:
+            return dict(part=spec["part"], label=spec["label"], M=M, retro=retro, long_way=long_way, lam=float(lam),
+                        sigma=float(mp.sqrt(1 - lam * lam)), err=0.0, kappa=EPS, bits=False, est=0.0, status="ok",
+                        r1=r1, r2=r2, tof=tof)
     if (M == 0 and len(zs) != 1) or (M > 0 and len(zs) != 2):
         return None
     refs = []
@@ -240,35 +303,37 @@ def make(spec, seed, idx):
         v1, v2 = uv.velocities(z)
         refs.append([float(v) for v in v1 + v2])
     kappa = V.conditioning(r1, r2, tof, long_way, M, zs, refs)
-    # g-lam
-    err, status = 0.0, "ok"
-    branches = [0] if M == 0 else ["short", "long"]
-    for k, br in enumerate(branches):
-        try:
-            v1, v2 = geelam.solve(r1, r2, tof, M=M, branch=br if M else "long", retrograde=retro)
-        except Exception as ex:  # noqa: BLE001
-            status = type(ex).__name__
-            err = math.inf
-            break
-        ref = refs[k]
-        e = max(math.dist(v1, ref[:3]) / math.hypot(*ref[:3]), math.dist(v2, ref[3:]) / math.hypot(*ref[3:]))
-        err = max(err, e)
+    err, status, bits, est = run_glam(r1, r2, tof, M, retro, refs)
     return dict(part=spec["part"], label=spec["label"], M=M, retro=retro, long_way=long_way,
                 lam=float(lam), sigma=float(mp.sqrt(1 - lam * lam)), err=err, kappa=kappa, status=status,
-                r1=r1, r2=r2, tof=tof)
+                bits=bits, est=est, r1=r1, r2=r2, tof=tof)
 
 
 def run_one(args):
     spec, seed, idx = args
+    wait_if_paused()
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(CASE_TIMEOUT)
+    dps = V.DPS
     try:
-        return make(spec, seed, idx)
+        res = make(spec, seed, idx)
+        if res is not None and (classify(res) not in ("ok", "refused") or res["est"] > 0.5):
+            # 50 digits are not always enough for the reference (roots within 1e-25 of a pole of its
+            # time function, extremely short flights): grade every suspected failure, and every error above
+            # half its estimate, again with more
+            V.DPS = 600 if spec["T"][0] == "abs" and spec["T"][1] < 1e-30 else 150
+            signal.alarm(4 * CASE_TIMEOUT)
+            again = make(spec, seed, idx)
+            if again is not None:
+                again["regraded"] = classify(again) == "ok"
+                res = again
+        return res
     except Timeout:
         return dict(part=spec["part"], label=spec["label"], timeout=True)
     except (RuntimeError, ZeroDivisionError, ValueError, OverflowError):
         return None
     finally:
+        V.DPS = dps
         signal.alarm(0)
 
 
@@ -351,6 +416,61 @@ def threshold_specs(n, rng):
     return specs
 
 
+def threshold2_specs(n, rng):
+    """Switch points of the 2.0 core (kernel.hpp, guess.hpp, nearmin.hpp)."""
+    specs = []
+    def geo():
+        return dict(ratio=10 ** rng.uniform(-1.5, 1.5), theta=free_theta(rng))
+    def add(label, **k):
+        specs.append(dict(part="thresholds2", label=label, **k))
+    for i in range(8 * n):              # rows of the guess table: T a power of two, incl. both ends
+        e = int(rng.integers(-13, 43))
+        add("T=2^e", T=("abs", 2.0 ** e * (1 + signed_offsets(rng, 2)[1])), **geo())
+    for v in (2.0 ** -12, 2.0 ** 41, 2.0 ** -100, 2.0 ** 100, 2.0 ** -200, 2.0 ** 200):   # ends of the table and of the kernel
+        for d in signed_offsets(rng, n):
+            add(f"T={v:.3g}", T=("abs", v * (1 + d)), **geo())
+    for i in range(4 * n):              # any representable T
+        add("T any", T=("abs", 10 ** rng.uniform(-90, 90)), **geo())
+    for i in range(8 * n):              # columns: sigma^2 = k / 32, both directions
+        k = int(rng.integers(1, 32)); d = signed_offsets(rng, 2)[1]
+        add("sigma^2=k/32", sig2=min(k / 32 * (1 + d), 1 - 1e-15), long_way=rng.random() < 0.5, M=0,
+            T=("abs", 2.0 ** rng.uniform(-12, 12)))
+    for i in range(8 * n):              # lambda -> -1 with T in 2..4: cells above tolerance (kink at x = 0)
+        add("kink x=0", sig2=10 ** rng.uniform(-12, -1), long_way=True, M=0, T=("abs", 2.0 ** rng.uniform(0.8, 2.3)))
+    for i in range(4 * n):              # nearly coincident, short way, any T
+        add("sigma->0", sig2=10 ** rng.uniform(-14, -2), long_way=False, M=0, T=("abs", 2.0 ** rng.uniform(-30, 45)))
+    for v in (0.02, 1e-4, 1e-5):        # |1 - x^2|: near-parabolic formulas
+        for d in signed_offsets(rng, n):
+            sgn = 1 if rng.random() < 0.5 else -1
+            add(f"|1-x^2|={v:g}", T=("x", math.sqrt(1 + sgn * v * (1 + d))), **geo())
+            add(f"|1-x^2|={v:g} s~0", sig2=10 ** rng.uniform(-10, -3), long_way=rng.random() < 0.5,
+                T=("x", math.sqrt(1 + sgn * v * (1 + d))))
+    for v in (0.3, -0.3):               # |z| = sin^2(psi/2): series switch
+        for d in signed_offsets(rng, n):
+            add(f"z={v:g}", T=("cpsi", 1 - 2 * v * (1 + d)), **geo())
+    for d in signed_offsets(rng, n):    # cos psi = 0
+        add("cospsi=0", T=("cpsi", d), **geo())
+    for d in signed_offsets(rng, n):    # x = 0
+        add("x=0", T=("x", d), **geo())
+    for v in (1e-6, 9e-4, 2.5e-3):      # double-double zone; series start v = sqrt(1 - Tmin/T) = 0.03
+        for d in signed_offsets(rng, 2 * n):
+            add(f"T/Tmin-1={v:g}", M=int(10 ** rng.uniform(0, 5)), T=("tmin", v * (1 + d)), **geo())
+            add(f"T/Tmin-1={v:g} s~0", M=int(10 ** rng.uniform(0, 5)), T=("tmin", v * (1 + d)),
+                sig2=10 ** rng.uniform(-10, -2), long_way=rng.random() < 0.5)
+    return specs
+
+
+def exist_specs(n, rng):
+    specs = []
+    for i in range(12 * n):
+        d = (1 if rng.random() < 0.5 else -1) * 10 ** rng.uniform(-15.5, -6)
+        g = dict(ratio=10 ** rng.uniform(-2, 2), theta=free_theta(rng)) if i % 2 else \
+            dict(sig2=10 ** rng.uniform(-10, -1), long_way=rng.random() < 0.5)
+        specs.append(dict(part="exist", label=f"exist {'above' if d > 0 else 'below'} {'s~0' if i % 2 == 0 else 'free'}",
+                          M=int(10 ** rng.uniform(0, 6)), T=("tmin", d), exist=True, **g))
+    return specs
+
+
 def combo_specs(n, rng):
     specs = []
     for i in range(n):
@@ -390,6 +510,7 @@ def run_retro(args):
     """geelam.validate's constructed families without the prograde mirroring: solved with
     retrograde=True whenever the orbit is clockwise about +z."""
     family, seed, i = args
+    wait_if_paused()
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(CASE_TIMEOUT)
     try:
@@ -406,17 +527,9 @@ def run_retro(args):
         refs = [[float(x) for x in s[0] + s[1]] for s in sols]
         kappa = V.conditioning(r1d, r2d, tofd, long_way, p["M"], zs, refs)
         M = p["M"]
-        err, status = 0.0, "ok"
-        for k, br in enumerate([0] if M == 0 else ["short", "long"]):
-            try:
-                v1, v2 = geelam.solve(r1d, r2d, tofd, M=M, branch=br if M else "long", retrograde=retro)
-            except Exception as ex:  # noqa: BLE001
-                status, err = type(ex).__name__, math.inf
-                break
-            ref = refs[k]
-            err = max(err, math.dist(v1, ref[:3]) / math.hypot(*ref[:3]), math.dist(v2, ref[3:]) / math.hypot(*ref[3:]))
+        err, status, bits, est = run_glam(r1d, r2d, tofd, M, retro, refs)
         return dict(part="retro", label=f"{family}/{'retro' if retro else 'pro'}", M=M, retro=retro, long_way=bool(long_way),
-                    lam=float("nan"), sigma=float("nan"), err=err, kappa=kappa, status=status, r1=r1d, r2=r2d, tof=tofd)
+                    lam=float("nan"), sigma=float("nan"), err=err, kappa=kappa, status=status, bits=bits, est=est, r1=r1d, r2=r2d, tof=tofd)
     except Timeout:
         return dict(part="retro", label=family, timeout=True)
     except (RuntimeError, ZeroDivisionError, ValueError, OverflowError):
@@ -469,7 +582,8 @@ def chain(args):
     best_s = -1.0
     out = []
     n = 0
-    while time.time() < deadline:
+    before = paused
+    while time.time() < deadline + paused - before:
         q = p.copy()
         if best is not None:
             m = rng.random(6) < 0.5
@@ -504,8 +618,17 @@ def classify(r):
         return "timeout"
     k = r["kappa"]
     lim = max(1e-8, 10 * (k if k == k else math.inf))
+    if r["status"] == "DegenerateGeometryError":
+        # r1 x r2 below rounding: the plane is undefined and g-lam documents that it refuses
+        a, b = np.array(r["r1"]), np.array(r["r2"])
+        if np.linalg.norm(np.cross(a, b)) < 2e-15 * np.linalg.norm(a) * np.linalg.norm(b):
+            return "refused"
     if r["status"] != "ok" or not (r["err"] <= lim):
         return "FAIL"
+    if r["bits"]:
+        return "bits"
+    if r["est"] > 1:
+        return "estimate"
     if r["err"] / max(k if k == k else math.inf, EPS) > 100 and r["err"] > 1e-14:
         return "digitloss"
     return "ok"
@@ -535,7 +658,7 @@ def pool_map(fn, items, workers, log):
         for i, r in enumerate(pool.imap_unordered(fn, items, chunksize=4)):
             if r is not None:
                 out.append(r)
-            if (i + 1) % 2000 == 0:
+            if (i + 1) % 200 == 0:
                 log(f"  {i + 1}/{len(items)} ({time.time() - t0:.0f} s)")
     return out
 
@@ -550,7 +673,7 @@ def main(argv=None):
     ap.add_argument("--adv-chains", type=int, default=32)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=20261129)
-    ap.add_argument("--parts", default="thresholds,combos,retro,adversarial")
+    ap.add_argument("--parts", default="thresholds,thresholds2,exist,combos,retro,adversarial")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     logf = open(os.path.join(a.out, "hunt.log"), "a")
@@ -568,6 +691,11 @@ def main(argv=None):
         specs = threshold_specs(a.n_thresh, rng)
         log(f"thresholds: {len(specs)} problems")
         rows += pool_map(run_one, [(s, a.seed + 1, i) for i, s in enumerate(specs)], a.workers, log)
+    for name, fn, k in (("thresholds2", threshold2_specs, 11), ("exist", exist_specs, 12)):
+        if name in parts:
+            specs = fn(a.n_thresh, np.random.default_rng(a.seed + k))
+            log(f"{name}: {len(specs)} problems")
+            rows += pool_map(run_one, [(s, a.seed + k, i) for i, s in enumerate(specs)], a.workers, log)
     if "combos" in parts:
         specs = combo_specs(a.n_combo, rng)
         log(f"combos: {len(specs)} problems")
@@ -600,13 +728,20 @@ def main(argv=None):
                         f"{r['tof']:.17g}", " ".join(f"{v:.17g}" for v in r["r1"]), " ".join(f"{v:.17g}" for v in r["r2"])])
     lines = [f"# g-lam defect hunt, seed {a.seed}", "",
              "fail = unsolved or err > max(1e-8, 10 kappa); digitloss = err/kappa > 100 and err > 1e-14"]
-    for part in ("thresholds", "combos", "retro", "adversarial"):
+    for part in ("thresholds", "thresholds2", "exist", "combos", "retro", "adversarial"):
         pr = [r for r in rows if r["part"] == part]
         if pr:
             report(pr, part, lines)
     tot = [classify(r) for r in rows]
     lines.append(f"\nTOTAL problems {len(rows)}: fail {tot.count('FAIL')}, digitloss {tot.count('digitloss')}, "
-                 f"timeout {tot.count('timeout')}, retrograde {sum(bool(r.get('retro')) for r in rows)}")
+                 f"timeout {tot.count('timeout')}, single/batch bits differ {tot.count('bits')}, error above estimate "
+                 f"{tot.count('estimate')}, refused as collinear to rounding {tot.count('refused')}, "
+                 f"passed only against the 150-digit reference {sum(bool(r.get('regraded')) for r in rows)}, largest error/estimate {max(r.get('est', 0.0) for r in rows):.2f}, retrograde {sum(bool(r.get('retro')) for r in rows)}")
+    bad = [r for r in rows if classify(r) in ("FAIL", "bits", "estimate")]
+    lines.append(f"\nFailures, bit differences and estimate misses ({len(bad)}, first 40):")
+    for r in bad[:40]:
+        lines.append(f"  {r['label']} M={r['M']} retro={int(r['retro'])} err={r['err']:.3e} kappa={r['kappa']:.3e} "
+                     f"est={r['est']:.2f} {classify(r)} {r['status']} sigma={r['sigma']:.3g}\n    r1={r['r1']} r2={r['r2']} tof={r['tof']!r}")
     worst = sorted([r for r in rows if not r.get("timeout") and r["kappa"] == r["kappa"] and not math.isinf(r["kappa"])],
                    key=lambda r: -r["err"] / max(r["kappa"], EPS))[:15]
     lines.append("\nWorst 15 by err/kappa (inputs with 17 digits):")

@@ -4,7 +4,7 @@
 // and the C library all read it from here.
 #pragma once
 
-#define GLAM_VERSION_MAJOR 1
+#define GLAM_VERSION_MAJOR 2
 #define GLAM_VERSION_MINOR 0
 #define GLAM_VERSION_PATCH 0
-#define GLAM_VERSION_STRING "1.0.0"
+#define GLAM_VERSION_STRING "2.0.0"

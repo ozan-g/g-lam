@@ -1,5 +1,8 @@
 # Realistic mission scenarios
 
+> **Measured with g-lam 1.0 or earlier.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 **Question a reviewer will ask:** "Do the results hold on realistic mission-design workloads,
 not just random test sets?"
 

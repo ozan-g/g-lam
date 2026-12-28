@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Survey sweep: accuracy on every stored set, then timing. Output: results/survey/{acc,time}.csv
-G="${0:A:h:h}"; cd "$G"; B=build/survey/bench_survey; D=data; R=results/survey
+G="${0:A:h:h}"; cd "$G"; B=build/survey/bench_survey; D=data; R=${R:-results/survey}
 export CSV=1
 : > $R/acc.csv; : > $R/time.csv
 for s in main hyperbolic nearpara longtof near180 near0 near360 nearsame x_ratio x_sigma_tiny x_ultrafast x_ultralong; do

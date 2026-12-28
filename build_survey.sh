@@ -15,10 +15,16 @@ cd "$O"
 echo "fortran objects built"
 cd "$G/build"
 E="$G/env/lam"; GCCLIB="$E/lib/gcc/arm64-apple-darwin20.0.0/16.2.0"
-clang++ -std=c++20 -O3 -mcpu=native -I"$G/src/survey" -c "$G/src/survey/bench_survey.cpp" -o survey/bench_survey.o
+# Fastlambert (added December 2026), if fetched into baselines/fastlambert
+FL=(); FLO=()
+if [[ -d "$G/baselines/fastlambert/include" ]]; then
+  clang++ -std=c++20 -O3 -mcpu=native -I"$G/baselines/fastlambert/include" -c "$G/src/survey/fastlambert_kernel.cpp" -o survey/fastlambert_kernel.o
+  FL=(-DWITH_FASTLAMBERT); FLO=(survey/fastlambert_kernel.o)
+fi
+clang++ -std=c++20 -O3 -mcpu=native $FL -I"$G/src/survey" -c "$G/src/survey/bench_survey.cpp" -o survey/bench_survey.o
 clang++ -std=c++20 -O3 -mcpu=native -c "$G/src/survey/survey_kernels.cpp" -o survey/survey_kernels.o
 # the g-lam / Izzo / Gooding kernels, recompiled every time so that the current g-lam headers are measured
 clang++ -std=c++20 -O3 -mcpu=native -c "$G/src/bench/kernels.cpp" -o survey/kernels_clang.o
-clang++ survey/bench_survey.o survey/survey_kernels.o survey/kernels_clang.o ivlam2.o fat_*.o fwrap.o survey/{ccs,ccs_api,exact,excali,excali_c,fwrap_survey}.o \
+clang++ survey/bench_survey.o $FLO survey/survey_kernels.o survey/kernels_clang.o ivlam2.o fat_*.o fwrap.o survey/{ccs,ccs_api,exact,excali,excali_c,fwrap_survey}.o \
   -L"$E/lib" -L"$GCCLIB" -lgfortran -lgcc -Wl,-rpath,"$E/lib" -o survey/bench_survey
 echo "built build/survey/bench_survey"

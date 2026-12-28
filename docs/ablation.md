@@ -1,5 +1,8 @@
 # Ablation: which component buys what
 
+> **Measured with g-lam before 1.0.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 **Question a reviewer will ask:** "Why is it faster and more robust? Which of your changes is
 responsible for which part of the gain?"
 
@@ -46,6 +49,8 @@ They apply to every variant alike, and they are why the g-lam column here differ
 - **What could move.** The differences of a few ns could shift by a similar amount in a rerun:
   S3 (−3 to −12 ns), S4 (+1 to +6 ns), and S1 on typical sets (−1 to −6 ns). So "S4 gives about
   5%" is the least certain statement here.
+- **In 2.0** the switches still exist, but they act on the safeguarded solver only, which takes few problems there, and its
+  stopping test has changed ([solver_design.md](solver_design.md) §4). A rerun on 2.0 would not reproduce these numbers.
 - **Not re-measured.** The variants themselves. The −S1 variant (Izzo's T) also uses the
   rewritten derivative term.
 

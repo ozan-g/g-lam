@@ -1,5 +1,8 @@
 # Validation
 
+> **Measured with g-lam 1.0.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 **Question a reviewer will ask:** "How do you know the answers are right, everywhere?"
 
 **Answer:** three independent lines of evidence, at three scales.
@@ -93,6 +96,20 @@ All solvers run in the same harness, build and inputs (`build/same_clang`; ivLam
 `build/same1_clang`). A "—" means the solver has no multi-revolution mode, or (ivLam1) none was
 run on that set.
 
+**Version 2.0 on the same sets** (`results/v2/accuracy.txt`; maximum error, errors above 1e-8):
+
+| set | solutions | 1.0 | 2.0 |
+|---|---|---|---|
+| zero | 1,000,000 | 5.0e-14, 0 | 8.4e-14, 0 |
+| hyperbolic | 200,000 | 3.0e-14, 0 | 1.4e-15, 0 |
+| tof_zero | 100,426 | 7.3e-13, 0 | 5.6e-15, 0 |
+| near_singular_zero | 163,849 | 4.8e-5, 41,167 | 1.7e-13, 0 |
+| mrev | 2,000,000 | 7.3e-10, 0 | 7.3e-13, 0 |
+| tof_mrev | 199,148 | 5.9e-12, 0 | 4.4e-13, 0 |
+| near_singular_mrev | 72,302 | 4.2e-5, 15,560 | 1.8e-11, 0 |
+
+(15,560 counts solutions; the 11,888 in the table above counts problems.)
+
 ## 3. Reading the results
 
 - **"Fails > 1e-8" is not the same as "wrong".** Near-singular problems with κ > 1e-9 cannot be
@@ -135,6 +152,9 @@ one defect. That defect is now fixed (`docs/failure_analysis.md` §4,
 threshold, combination and retrograde problems are the same as in the first run; the adversarial
 phase is time-limited. One problem keeps an err/κ of 101 (multi-rev, σ = 0.03, error 1.6e-11),
 as before (`docs/limitations.md` §3).
+
+For 2.0 the search was extended and run again on new problems, last on the final code: 336,784 problems, 0 failures
+([version_2.md](version_2.md) §8, `results/hunt/hunt_summary_v2_final_20261228.txt`).
 
 ## 5. Reproduce
 

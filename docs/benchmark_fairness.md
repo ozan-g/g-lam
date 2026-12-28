@@ -1,5 +1,8 @@
 # Benchmark fairness: which code, which settings, which compiler
 
+> **Measured with g-lam 1.0.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 This document answers the questions a reviewer will ask about the comparison itself:
 - Are the competitors the real algorithms?
 - Are they configured fairly?
@@ -116,7 +119,9 @@ Two complete builds use the same harness and the same solver sources (`build_sam
 
 `results/timing_same_m2.csv`, produced by `validation/run_timing_same.sh` and rendered by
 `tools/report_tables.py timing`. Each cell is the median ns per call over the repetitions. The
-fastest solver per set is in bold. g-lam and Gooding fail no problem on any of these sets.
+fastest solver per set is in bold. g-lam has no error beyond max(1e-8, 10κ) on any of these sets.
+Gooding has none on the zero-rev sets and up to M = 20, but fails 89–100% of the problems at
+M ≥ 100 (`results/accuracy_all_m2.csv`).
 
 **Measured before the 29 November 2026 fix** (`docs/failure_analysis.md` §4); not rerun since.
 A direct old/new comparison on the same sets: under clang the fixed g-lam is 2–6% faster on
@@ -141,7 +146,11 @@ level or about 1% faster, except nearpara (+2.2%) and longtof (+1.8%)
 | mrev20 | **248** | 362 | 647 | 382 | — | 2058 | — | — | — | — | — |
 | mrev100 | **247** | 362 | 705 | 381 | — | 2073 | — | — | — | — | — |
 | mrev1000 | **246** | 361 | 1502 | 381 | — | 2045 | — | — | — | — | — |
-| mrev100000 | **246** | 361 | 86568 | 407 | — | 2039 | — | — | — | — | — |
+| mrev100000 | **246** | 361 | 86568 † | 407 | — | 2039 | — | — | — | — | — |
+
+† Gooding's VLAMB takes the total angle and finds M by subtracting 2π once per revolution. At
+large M that loop is nearly all of the time: with M passed in directly, the same solver takes about
+650 ns at every M from 100 to 100,000. The entries from mrev100 up include the loop.
 
 ### GCC 16 (g++ and gfortran), every solver
 
@@ -160,7 +169,7 @@ level or about 1% faster, except nearpara (+2.2%) and longtof (+1.8%)
 | mrev20 | **238** | 330 | 642 | 382 | — | 2260 | — | — | — | — | — |
 | mrev100 | **237** | 330 | 709 | 382 | — | 2271 | — | — | — | — | — |
 | mrev1000 | **236** | 329 | 1497 | 380 | — | 2242 | — | — | — | — | — |
-| mrev100000 | **236** | 329 | 86474 | 406 | — | 2232 | — | — | — | — | — |
+| mrev100000 | **236** | 329 | 86474 † | 406 | — | 2232 | — | — | — | — | — |
 
 g-lam is 4% faster under GCC (median over the 54 sets; range 1–12%).
 
@@ -186,8 +195,8 @@ What this means for the speed comparison:
   returns. They decline 65–69% of those problems; Izzo fails 36% of long-TOF problems.
 - **Among solvers that solve every problem, g-lam is the fastest on every set under GCC.**
   Under clang, ivLam1 is 2–10% faster on three sets: near-parabolic (96 vs 107 ns), near-0°
-  (107 vs 111) and near-180° (109 vs 111). ivLam1 needs a 68 MB coefficient table and has no
-  multi-revolution mode. In the real-body scenarios (`docs/scenarios.md` §2) it is also 4%
+  (107 vs 111) and near-180° (109 vs 111). ivLam1 needs a 68 MB coefficient table for this; its
+  multi-revolution tables (930 MB) were not benchmarked. In the real-body scenarios (`docs/scenarios.md` §2) it is also 4%
   faster on GEO IOD, and it ties on Earth–Jupiter.
 - **multi-revolution:** g-lam is fastest on every set under both compilers, 1.3–1.7× ahead of
   ivLam2 and Izzo.

@@ -4,7 +4,7 @@
 //
 // Formulation: Izzo (2015) / Lancaster-Blanchard non-dimensional variables
 // (lambda, T, x).  Differences from Izzo's solver:
-//   1. Initial guess from a compact (~35 KB, L1-resident) piecewise polynomial
+//   1. Initial guess from a compact (~69 KB) piecewise polynomial
 //      table in coordinates chosen so that no acos/log/pow is needed: guess
 //      error is ~1e-4 or better over the realistic domain, so a single
 //      quartic-order Householder step usually reaches machine precision.
@@ -17,10 +17,14 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
-#include "guess_table.hpp"
+#include <cstring>
+#include <cstdint>
+#include "guess.hpp"
 #include "tof.hpp"
 #include "xm_table.hpp"
 #include "branch_table.hpp"
+#include "nearmin.hpp"
+#include "kernel.hpp"
 
 // Ablation switches (docs/ablation.md). All are off in normal builds; each one replaces one
 // component of g-lam by the conventional alternative, for measuring what that component buys:
@@ -44,7 +48,7 @@ namespace glam {
 namespace detail {
 
 inline double poly2(const double* co, double s, double t) {
-    static_assert(glam_table::D == 5, "Estrin evaluation written for degree 5");
+    static_assert(glam_xm::D == 5, "Estrin evaluation written for degree 5");
     const double t2 = t * t, t4 = t2 * t2;
     double r[6];
     for (int i = 0; i < 6; ++i) {
@@ -59,48 +63,10 @@ inline double clamp1(double v) { return std::fmin(1.0, std::fmax(-1.0, v)); }
 
 }  // namespace detail
 
-// lambda in (-1,1); sigma = sqrt(1 - lambda^2); T non-dimensional TOF; T1 parabolic TOF.
-inline double guess(double lambda, double sigma, double T, double T1) {
-    using namespace glam_table;
-    const bool sh = T <= T1;
-    const double q = T1 / T;           // > 1 in the short (hyperbolic) region
-    const double cs = T / T1;          // short-region coordinate
-#ifdef GLAM_ABL_DOMAIN
-    const double cr = std::cbrt(std::fmax(q, 0.01));  // ablation: table "ends" at T = 100 T1
-#else
-    const double cr = std::cbrt(q);    // rest-region coordinate (valid when q < 1)
-#endif
-    int js = 0, jr = 0;
-    for (int e = 0; e < short_ne; ++e) js += cs >= short_ce[e];
-    for (int e = 0; e < rest_ne; ++e) jr += cr >= rest_ce[e];
-    const int jc = sh ? js : jr;
-    const double c = sh ? cs : cr;
-    const double cmid = sh ? short_c_mid[jc] : rest_c_mid[jc];
-    const double cih = sh ? short_c_ih[jc] : rest_c_ih[jc];
-
-    const bool in = std::fabs(lambda) <= 0.8;
-    const double tl = lambda / (1.0 + sigma);   // = tan(asin(lambda)/2), singularity-free coordinate
-    const int ii = std::min(NP - 1, std::max(0, (int)((tl + 0.5) * 8.0)));
-    int io = 0;
-    for (int e = 0; e < outer_ne; ++e) io += sigma >= outer_ce[e];
-    const int ip = in ? ii : io;
-    const double p = in ? tl : sigma;
-    const double pmid = in ? inner_t_mid[ip] : outer_s_mid[ip];
-    const double pih = in ? inner_t_ih[ip] : outer_s_ih[ip];
-    const int band = in ? 0 : (lambda > 0 ? 1 : 2);
-    const int idx = ((band * 2 + (sh ? 0 : 1)) * NP + ip) * NC + jc;
-
-    const double s = detail::clamp1((p - pmid) * pih);
-    const double t = detail::clamp1((c - cmid) * cih);
-    const double v = detail::poly2(coef[idx], s, t);
-    const double hc = v * cr;
-    return sh ? 1.0 + v * (q - 1.0) : hc * hc - 1.0;
-}
-
 // ------------------------------------------------------------- solver -------
 // Geometry and non-dimensional quantities shared by all solution branches.
 struct Geom {
-    double R1, R2, c, s, dx, dy, dz, h[3], hn, hn2, sgn, sig2, lambda, sigma, T, l2, l3, T1, mu;
+    double R1, R2, c, s, dx, dy, dz, h[3], hn, hn2, sgn, sig2, lambda, sigma, T, l2, l3, T1, mu, tof;
     const double *r1, *r2;
 };
 
@@ -110,10 +76,27 @@ struct Geom {
 #define GLAM_NOINLINE __attribute__((noinline))
 #endif
 
+// r1 and r2 count as collinear when |r1 x r2| <= kCollinear R1 R2. Two vectors on one line, each
+// rounded to double, give a computed cross product of at most ~1.7 eps R1 R2 (rounding of the inputs
+// plus rounding of the products; nonzero even for r2 = -r1 when the compiler fuses multiply-adds),
+// so below this level it carries no information about the transfer plane.
+constexpr double kCollinear = 2.0 * 2.220446049250313e-16;
+// With a reference normal, antipodal endpoints take their plane from it up to this |r1 x r2| / (R1 R2).
+constexpr double kAntipodalRef = 4.0 * 2.220446049250313e-16;
+
+#ifndef GLAM_HW_FMA
+// r1 x r2 to ~1 ulp per component without hardware FMA (out of line: rarely needed, see make_geom_t)
+GLAM_NOINLINE inline void cross_exact(const double r1[3], const double r2[3], double h[3]) {
+    h[0] = detail::diff_prod(r1[1], r2[2], r1[2], r2[1]);
+    h[1] = detail::diff_prod(r1[2], r2[0], r1[0], r2[2]);
+    h[2] = detail::diff_prod(r1[0], r2[1], r1[1], r2[0]);
+}
+#endif
+
 // make_geom's reference-normal branch, kept out of line so that the common path stays small
 // enough to inline. Sets g.sgn (before the cw flip) and, for antipodal endpoints, the plane.
 GLAM_NOINLINE inline bool geom_ref(const double r1[3], const double* nref, double dot, double rr, Geom& g) {
-    if (dot < 0 && g.hn <= 4.0 * 2.220446049250313e-16 * rr) {
+    if (dot < 0 && g.hn <= kAntipodalRef * rr) {
         // Antipodal: plane normal = component of nref perpendicular to r1, scaled to |h| ~ R1 R2.
         const double k = (nref[0] * r1[0] + nref[1] * r1[1] + nref[2] * r1[2]) / (g.R1 * g.R1);
         const double n[3] = {nref[0] - k * r1[0], nref[1] - k * r1[1], nref[2] - k * r1[2]};
@@ -125,29 +108,40 @@ GLAM_NOINLINE inline bool geom_ref(const double r1[3], const double* nref, doubl
         g.sgn = 1.0;
         return true;
     }
-    if (!(g.hn > 0)) return false;
+    if (!(g.hn > kCollinear * rr)) return false;  // same ray: direction and plane undefined
     g.sgn = (g.h[0] * nref[0] + g.h[1] * nref[1] + g.h[2] * nref[2] < 0) ? -1.0 : 1.0;
     return true;
 }
 
-// Returns false on degenerate input (r1 parallel to r2, or tof <= 0).
+// Returns false on degenerate input (r1 and r2 collinear to within rounding, see kCollinear, or tof <= 0).
 //
 // nref (optional, nonzero, not parallel to r1) is a reference normal. It replaces +z as the axis
 // that defines the direction: prograde is counter-clockwise about nref (h . nref > 0). When r1 and
 // r2 are antipodal to within rounding (|r1 x r2| <= 4 eps R1 R2, so the computed r1 x r2 carries no
 // information about the plane), the transfer plane is taken from nref instead: its component
-// perpendicular to r1. Without nref, behaviour is unchanged (+z reference; exactly collinear
-// endpoints are degenerate).
+// perpendicular to r1. Without nref the reference is +z, and collinear endpoints are degenerate.
 template <bool kRef>
 inline bool make_geom_t(const double r1[3], const double r2[3], double tof, double mu, bool cw, Geom& g,
                         const double* nref) {
-    g.r1 = r1; g.r2 = r2; g.mu = mu;
+    g.r1 = r1; g.r2 = r2; g.mu = mu; g.tof = tof;
     g.R1 = std::sqrt(r1[0] * r1[0] + r1[1] * r1[1] + r1[2] * r1[2]);
     g.R2 = std::sqrt(r2[0] * r2[0] + r2[1] * r2[1] + r2[2] * r2[2]);
     g.dx = r2[0] - r1[0]; g.dy = r2[1] - r1[1]; g.dz = r2[2] - r1[2];
     g.c = std::sqrt(g.dx * g.dx + g.dy * g.dy + g.dz * g.dz);
     g.s = 0.5 * (g.R1 + g.R2 + g.c);
+    // r1 x r2 with each component a b - c d evaluated to ~1 ulp (detail::diff_prod). The plain form
+    // loses digits when the products nearly cancel (transfer angle near 0 or pi), and every later
+    // step inherits that error through lambda, the plane normal and the velocities.
+#ifdef GLAM_HW_FMA
+    g.h[0] = detail::diff_prod(r1[1], r2[2], r1[2], r2[1]);
+    g.h[1] = detail::diff_prod(r1[2], r2[0], r1[0], r2[2]);
+    g.h[2] = detail::diff_prod(r1[0], r2[1], r1[1], r2[0]);
+#else
+    // Without hardware FMA the exact form costs ~10%, so it is used only where the plain one loses
+    // digits: |r1 x r2| < R1 R2 / 10 (elsewhere it loses at most about one digit).
     g.h[0] = r1[1] * r2[2] - r1[2] * r2[1]; g.h[1] = r1[2] * r2[0] - r1[0] * r2[2]; g.h[2] = r1[0] * r2[1] - r1[1] * r2[0];
+    if (g.h[0] * g.h[0] + g.h[1] * g.h[1] + g.h[2] * g.h[2] < 0.01 * (g.R1 * g.R2) * (g.R1 * g.R2)) cross_exact(r1, r2, g.h);
+#endif
     g.hn2 = g.h[0] * g.h[0] + g.h[1] * g.h[1] + g.h[2] * g.h[2];
     g.hn = std::sqrt(g.hn2);
     if (!(tof > 0)) return false;
@@ -157,7 +151,7 @@ inline bool make_geom_t(const double r1[3], const double r2[3], double tof, doub
         if (!geom_ref(r1, nref, dot, rr, g)) return false;
     } else {
         (void)nref;
-        if (!(g.hn > 0)) return false;
+        if (!(g.hn > kCollinear * rr)) return false;
         g.sgn = (g.h[2] < 0) ? -1.0 : 1.0;  // transfer angle > pi seen from +z => long way
     }
     if (cw) g.sgn = -g.sgn;
@@ -188,7 +182,7 @@ inline bool make_geom_t(const double r1[3], const double r2[3], double tof, doub
 inline bool geom_ref_plane(const Geom& g, const double r1[3], const double r2[3]) {
     const double dot = r1[0] * r2[0] + r1[1] * r2[1] + r1[2] * r2[2];
     const double rr = g.R1 * g.R2;
-    return dot < 0 && std::sqrt(g.hn2) <= 4.0 * 2.220446049250313e-16 * rr;
+    return dot < 0 && std::sqrt(g.hn2) <= kAntipodalRef * rr;
 }
 
 // The reference-normal variant is a separate, out-of-line instantiation: the common path
@@ -207,7 +201,7 @@ inline bool make_geom(const double r1[3], const double r2[3], double tof, double
 // T(x) and its first three derivatives. Izzo's recursions (2015, Eq. 22) with
 // sigma^2 supplied exactly; 0/0 at x = 1 is avoided by evaluating the derivatives
 // 1e-6 away from the parabola (affects convergence rate only, see docs).
-struct TD { double T, DT, DDT, DDDT, E; bool nearpar; };
+struct TD { double T, DT, DDT, DDDT, E, y; bool nearpar; };
 inline TD tof_derivs(const Geom& g, const LamCtx& k, double x) {
     TD r;
     double E = (x - 1.0) * (x + 1.0);
@@ -235,7 +229,7 @@ inline TD tof_derivs(const Geom& g, const LamCtx& k, double x) {
         td = tof_Ey(k, xd, E, y, &eta);
 #endif
     }
-    r.E = E;
+    r.E = E; r.y = y;
     const double inv = -1.0 / E;
     const double iy = 1.0 / y, iy2 = iy * iy, iy3 = iy2 * iy;
     const double kl = 2.0 * g.sig2 * g.l3;
@@ -248,6 +242,14 @@ inline TD tof_derivs(const Geom& g, const LamCtx& k, double x) {
     return r;
 }
 
+// Whether the remainder of a quartic step dx is below rounding. T(x) changes over the distance rho to the nearest
+// of: the end of the branch, the minimum (multi-rev), and the scale y of the square root in y(x), which is as small
+// as sigma for nearly coincident endpoints. The remainder is ~dx^4 / rho^3. (Same test as in kernel.hpp.)
+inline bool quartic_done(double dx, double end, double y, double dmin = INFINITY) {
+    const double rho = std::fmin(end, std::fmin(y, dmin)), d2 = dx * dx;
+    return d2 * d2 <= 1e-16 * rho * rho * rho * end;
+}
+
 // Safeguarded Householder (quartic) iteration for T(x) = T* on a monotone branch.
 // The bracket is kept on e = 1 + x in (elo, ehi); 'decreasing' says how T varies with x.
 // Returns the number of iterations (>= 1), or -1 if the iterate became non-finite or the
@@ -255,6 +257,14 @@ inline TD tof_derivs(const Geom& g, const LamCtx& k, double x) {
 inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double ehi, bool decreasing,
                    double step_tol, int max_iter, bool tight = false, bool fast = true) {
     const double tol_edge = 1e-14;
+    const double exm = k.Mpi > 0.0 ? (decreasing ? ehi : elo) : NAN;  // 1 + x_M
+    const auto to_min = [&](double x) { return k.Mpi > 0.0 ? std::fabs(1.0 + x - exm) : INFINITY; };
+    // Extremely short flights: x ~ 1/T, and products of the derivatives (T^2 to T^4) underflow below. There
+    // x T(x) is constant up to terms of relative order log(x) / x^2, so x T(x) / T* is exact.
+    if (k.Mpi == 0.0 && g.T < 1e-40 && x > 1.0) {
+        for (int i = 0; i < 3; ++i) x *= tof_derivs(g, k, x).T / g.T;
+        return std::isfinite(x) ? 3 : -1;
+    }
     // Fast path for the common case: one quartic step, accepted if it lands inside the bracket and
     // meets the stopping test (same criteria as the loop below, without its bookkeeping).
 #ifdef GLAM_ABL_FAST
@@ -276,7 +286,8 @@ inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double
 #else
         const bool inb = en > elo && en < ehi;
 #endif
-        if (!d.nearpar && std::fabs(xn - 1.0) >= 1e-6 && inb && std::fabs(xn - x) <= step_tol * scale) {
+        if (!d.nearpar && std::fabs(xn - 1.0) >= 1e-6 && inb && std::fabs(xn - x) <= step_tol * scale &&
+            quartic_done(xn - x, scale, d.y, to_min(xn))) {
             x = xn;
             return 1;
         }
@@ -322,7 +333,8 @@ inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double
         if (!std::isfinite(x)) return -1;
         // floor of 4 ulps of x: near x = +-1 the scaled edge tolerance can be below the spacing of
         // doubles, which would otherwise run the loop to max_iter
-        if (step <= std::fmax((edge ? tol_edge : step_tol) * scale, 4.4e-16 * std::fabs(x))) return it + 1;
+        if (step <= 4.4e-16 * std::fabs(x)) return it + 1;
+        if (step <= (edge ? tol_edge : step_tol) * scale && (edge || quartic_done(step, scale, d.y, to_min(x)))) return it + 1;
         // residual already at rounding level (|T(x) - T*| <= 8 ulps of T*): the step just taken is the
         // last useful one. Near the multi-rev minimum T'(x) -> 0, so rounding noise in T makes the
         // steps themselves noisy (~eps T / |T'|) and the step test above can never be met there.
@@ -402,8 +414,13 @@ inline void velocities(const Geom& g, double x, double v1[3], double v2[3]) {
     const double a1 = vr1 * iR1, b1 = vt * iR1 * iR1 * nsc;
     const double a2 = vr2 * iR2, b2 = vt * iR2 * iR2 * nsc;
     const double* h = g.h;
-    const double t1[3] = {h[1] * r1[2] - h[2] * r1[1], h[2] * r1[0] - h[0] * r1[2], h[0] * r1[1] - h[1] * r1[0]};
-    const double t2[3] = {h[1] * r2[2] - h[2] * r2[1], h[2] * r2[0] - h[0] * r2[2], h[0] * r2[1] - h[1] * r2[0]};
+#ifdef GLAM_HW_FMA
+    auto cr = [](double a, double b, double c, double d) { return detail::diff_prod(a, b, c, d); };
+#else
+    auto cr = [](double a, double b, double c, double d) { return a * b - c * d; };
+#endif
+    const double t1[3] = {cr(h[1], r1[2], h[2], r1[1]), cr(h[2], r1[0], h[0], r1[2]), cr(h[0], r1[1], h[1], r1[0])};
+    const double t2[3] = {cr(h[1], r2[2], h[2], r2[1]), cr(h[2], r2[0], h[0], r2[2]), cr(h[0], r2[1], h[1], r2[0])};
     for (int j = 0; j < 3; ++j) {
         v1[j] = a1 * r1[j] + b1 * t1[j];
         v2[j] = a2 * r2[j] + b2 * t2[j];
@@ -433,20 +450,19 @@ inline int solve0_x(const Geom& g, double& x, double step_tol = 1e-4, int max_it
 }
 
 inline int solve0_x_raw(const Geom& g, double& x, double step_tol, int max_iter) {
-    const double lambda = g.lambda, sig2 = g.sig2, sigma = g.sigma, T = g.T, T1 = g.T1, l2 = g.l2, l3 = g.l3;
+    const double lambda = g.lambda, sig2 = g.sig2, sigma = g.sigma, T = g.T, l2 = g.l2, l3 = g.l3;
 #ifdef GLAM_ABL_GUESS
     if (false) {
 #else
-    if (sigma >= glam_table::outer_s_mid[0] - 1.0 / glam_table::outer_s_ih[0]) {  // sigma >= 0.03 (table edge)
+    if (in_table(T)) {
 #endif
-        x = guess(lambda, sigma, T, T1);
+#ifdef GLAM_ABL_DOMAIN
+        x = guess(lambda, sigma, sig2, std::min(T, 100 * g.T1));  // ablation: table "ends" at T = 100 T1
+#else
+        x = guess(lambda, sigma, sig2, T);
+#endif
     } else {
-        // Below the table (endpoints nearly coincident): Izzo's analytic guess, with
-        // T00 = acos(lambda) + lambda sigma evaluated without cancellation.
-        const double T00 = (lambda > 0 ? 2.0 * std::asin(std::sqrt(0.5 * sig2 / (1.0 + lambda))) : std::acos(lambda)) + lambda * sigma;
-        if (T >= T00) x = -(T - T00) / (T - T00 + 4.0);
-        else if (T <= T1) x = T1 * (T1 - T) / (0.4 * (1.0 - l2 * l3) * T) + 1.0;
-        else x = std::exp(std::log(T / T00) * 0.69314718055994529 / std::log(T1 / T00)) - 1.0;
+        x = guess_outside(lambda, sigma, sig2, T);
     }
     const LamCtx k{lambda, l2, l3, sig2};
     // Zero-rev fast path: one quartic Householder step with the minimal acceptance test (no bracket
@@ -470,7 +486,8 @@ inline int solve0_x_raw(const Geom& g, double& x, double step_tol, int max_iter)
 #else
         const bool inb = xn > -1.0;
 #endif
-        if (!d.nearpar && std::fabs(xn - 1.0) >= 1e-6 && inb && std::fabs(xn - x) <= step_tol * scale) { x = xn; return 1; }
+        if (!d.nearpar && std::fabs(xn - 1.0) >= 1e-6 && inb && std::fabs(xn - x) <= step_tol * scale &&
+            quartic_done(xn - x, scale, d.y)) { x = xn; return 1; }
     }
     return iterate(g, k, x, 0.0, INFINITY, true, step_tol, max_iter, false, /*fast=*/false);
 }
@@ -500,8 +517,8 @@ inline double xm_guess(double lambda, double sigma, int M) {
     const int io = (sigma >= 0.08) + (sigma >= 0.2);
     const int ip = in ? ii : io;
     const double p = in ? lambda : sigma;
-    const double pmid = in ? glam_table::inner_p_mid[ip] : glam_table::outer_p_mid[ip];
-    const double pih = in ? glam_table::inner_p_ih[ip] : glam_table::outer_p_ih[ip];
+    const double pmid = in ? inner_p_mid[ip] : outer_p_mid[ip];
+    const double pih = in ? inner_p_ih[ip] : outer_p_ih[ip];
     const int band = in ? 0 : (lambda > 0 ? 1 : 2);
     const double sl = detail::clamp1((p - pmid) * pih);
     const double tl = detail::clamp1((mu_ - mu_mid[jc]) * mu_ih[jc]);
@@ -541,6 +558,53 @@ inline double branch_A(const float (*coef)[60], double lambda, double sigma, int
 }
 
 struct MrevStats { int it_min, it_long, it_short; };
+
+// Problems with |T - T_min| below kNearMin T_min take the double-double route of nearmin.hpp.
+constexpr double kNearMin = 1e-6;
+
+// T_min(M) and both roots next to the minimum; xm: x_M to double precision. Returns 2, 0 when the time of
+// flight is below the minimum, or -2 if a root did not converge. The gap T - T_min is known to ~1e-30 T, so
+// existence is decided for the exact double inputs and the roots carry full double precision. With Tmin
+// given, computes only T_min.
+//
+// T'' changes over |x| ~ sigma, so for nearly coincident endpoints the roots can lie far outside the range of the
+// series about x_M. Each root is therefore kept in a bracket: T(x) < T at x_M, T(x) -> infinity at x = -+1.
+GLAM_NOINLINE inline int solve_near_min(const Geom& g, const LamCtx& k, int M, double xm, double& xl, double& xr,
+                                        double* Tmin = nullptr) {
+    const dd::Problem p(g.r1, g.r2, g.tof, g.mu, g.lambda, M);
+    const TD m = tof_derivs(g, k, xm);
+    const double off = m.DT / m.DDT, low = 0.5 * m.DT * off;  // x_M is at xm - off, T_min = T(xm) - low
+    const dd::DD Tm = p.tof(xm) - dd::num(low);
+    if (Tmin) { *Tmin = Tm.h; return 2; }
+    const double gap = (p.T - Tm).h;
+    if (gap < 0) return 0;
+    const double u2 = 2.0 * gap / m.DDT, u = std::sqrt(u2), b = m.DDDT / (6.0 * m.DDT), x0 = xm - off;
+    double* out[2] = {&xl, &xr};
+    for (int side = 0; side < 2; ++side) {
+        double in = x0, end = side ? 1.0 : -1.0;
+        double x = xm + ((side ? u : -u) - off - b * u2);  // inverse series, remainder O(u^3 / sigma^2)
+        bool done = false;
+        for (int it = 0; it < 100 && !done; ++it) {
+            if (!(side ? (x >= in && x < end) : (x <= in && x > end))) x = 0.5 * (in + end);
+            const double f = (p.tof(x) - p.T).h;
+            if (f == 0) { done = true; break; }
+            (f < 0 ? in : end) = x;
+            const TD d = tof_derivs(g, k, x);
+            const double dd1 = d.DT * d.DT, fd = f * d.DDT;
+            const double dx = f * (dd1 - 0.5 * fd) / (d.DT * (dd1 - fd) + d.DDDT * f * f * (1.0 / 6.0));
+            double xn = x - dx;
+            const bool inside = side ? (xn >= in && xn <= end) : (xn <= in && xn >= end);
+            if (!inside) xn = 0.5 * (in + end);
+            // scale on which T' varies here
+            const double rho = std::fmin(std::fabs(xn - x0), std::fmin(std::sqrt(g.sig2 + g.l2 * x * x), 1.0 - std::fabs(x)));
+            done = xn == x || (inside && std::fabs(dx) < 1e-6 * rho) || std::fabs(end - in) < 1e-17;
+            x = xn;
+        }
+        if (!done) return -2;
+        *out[side] = x;
+    }
+    return 2;
+}
 
 // M >= 1 revolutions. Returns 2 if both solutions exist (left root x < x_M -> v1L,v2L,
 // the short-period solution; right root x > x_M -> v1S,v2S, the long-period solution), 0 if T* is below the minimum time for M revolutions,
@@ -604,6 +668,10 @@ inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st 
         }
     }
     if (st) st->it_min = itm;
+    if (nearmin && std::fabs(g.T - Tmin) < kNearMin * Tmin) {
+        if (st) st->it_long = st->it_short = 1;
+        return solve_near_min(g, k, M, xm, xl, xr);
+    }
     if (g.T < Tmin) return 0;
     // 2. branch guesses: 3-D tables in (lambda, 1/M, v) inside their domain, analytic otherwise
     const double q = Tmin / g.T;
@@ -650,40 +718,164 @@ inline int solveM(const double r1[3], const double r2[3], double tof, double mu,
     return 2;
 }
 
+// ------------------------------------------------------- roots on a Geom --
+// x on precomputed geometry through the kernel (kernel.hpp), or through the safeguarded solvers above
+// for the few problems it leaves open and in builds without hardware FMA.
+#ifdef GLAM_KERNEL
+namespace detail {
+inline kernel::Geo<kernel::D1> to_geo(const Geom& g) {
+    kernel::Geo<kernel::D1> k{};
+    const double al = std::fabs(g.lambda);
+    k.lam = {g.lambda}; k.alam = {al}; k.l2 = {g.l2}; k.l3 = {g.l3}; k.sig = {g.sigma}; k.sig2 = {g.sig2};
+    k.opl = {g.lambda > 0 ? 1.0 + al : g.sig2 / (1.0 + al)};
+    k.T = {g.T};
+    return k;
+}
+}  // namespace detail
+#endif
+
+// 1 on success, -1 if not converged
+inline int root0(const Geom& g, double& x) {
+#ifdef GLAM_KERNEL
+    kernel::Root<kernel::D1> k;
+    if (g.T > 0x1p-100 && g.T < 0x1p+100 && kernel::zero_x(detail::to_geo(g), k)) { x = k.x.v + k.d.v; return 1; }
+#endif
+    return solve0_x(g, x);
+}
+
+// Roots for M >= 1, returns as solveM_x. which: -1 short-period only (xl), +1 long-period only (xr), 0 both.
+inline int rootsM(const Geom& g, int M, int which, double& xl, double& xr) {
+    if (g.T <= M * kPi) return 0;
+#ifdef GLAM_KERNEL
+    const auto k = detail::to_geo(g);
+    const kernel::D1 Mpi{M * kPi};
+    kernel::Min<kernel::D1> m;
+    if (g.T < 0x1p+100 && kernel::multi_min(k, M, Mpi, m) && std::fabs(g.T - m.T.v) > kNearMin * m.T.v) {
+        if (g.T < m.T.v) return 0;
+        kernel::Root<kernel::D1> a{}, b{};
+        const bool ok = (which > 0 || kernel::multi_x(k, M, Mpi, m, -1, a)) && (which < 0 || kernel::multi_x(k, M, Mpi, m, 1, b));
+        if (ok) { xl = a.x.v + a.d.v; xr = b.x.v + b.d.v; return 2; }
+    }
+#else
+    (void)which;
+#endif
+    return solveM_x(g, M, xl, xr);
+}
+
 // ---------------------------------------------------------- all solutions --
 // One Lambert solution: M complete revolutions; branch 0 for M = 0, -1 = short-period
 // (x < x_M, smaller semi-major axis), +1 = long-period (x > x_M). x is the converged Lancaster variable.
 struct Solution { double v1[3], v2[3], x; int M, branch; };
 
-// Every solution with 0..Mmax revolutions, in order M = 0, (1,short), (1,long), (2,short), ...
-// Geometry is computed once. Since T_min(M) >= M*pi and T_min increases with M, the search stops
-// at the first M without a solution. Returns the number written (<= cap), -1 on bad input, or -2 if
-// any iteration did not converge.
-inline int solve_all(const double r1[3], const double r2[3], double tof, double mu, bool cw, int Mmax,
-                     Solution* out, int cap, const double* nref = nullptr) {
-    Geom g;
-    if (!make_geom(r1, r2, tof, mu, cw, g, nref) || cap < 1) return -1;
-    int n = 0;
-    double x;
-    if (solve0_x(g, x) < 0) return -2;
-    velocities(g, x, out[0].v1, out[0].v2);
-    out[0].x = x; out[0].M = 0; out[0].branch = 0;
-    n = 1;
-#ifdef GLAM_ABL_TMIN
-    const int Mcap = Mmax;  // no bound: try every M, and do not stop at the first infeasible one
-    for (int M = 1; M <= Mcap && n + 2 <= cap; ++M) {
-        double xl, xr;
-        if (solveM_x(g, M, xl, xr) != 2) continue;
+// All solutions of one problem: geometry (and, per M, the minimum of T) is computed once. The kernel
+// performs the same operations as in a call for a single solution, so the results have the same bits;
+// what it leaves open goes to the safeguarded solvers, root by root. For the same reason the kernel is limited to
+// the magnitudes it accepts in solve_lanes; use_kernel = false when the caller's options or units rule it out.
+class AllSolver {
+public:
+    AllSolver(const double* r1, const double* r2, double tof, double mu, bool cw, const double* nref, bool use_kernel = true)
+        : r1_(r1), r2_(r2), nref_(nref), tof_(tof), mu_(mu), cw_(cw) {
+#ifdef GLAM_KERNEL
+        kernel::D1 n[3];
+        for (int i = 0; i < 3; ++i) { a1_[i].v = r1[i]; a2_[i].v = r2[i]; n[i].v = nref ? nref[i] : 0; }
+        const auto within = [](double v, double lo, double hi) { return lo < v && v < hi; };
+        kok_ = use_kernel && kernel::geometry<kernel::D1>(a1_, a2_, {tof}, {2.0 * mu}, {cw ? -1.0 : 1.0}, nref ? n : nullptr, kg_) &&
+               within(kg_.R1.v, 0x1p-90, 0x1p+90) && within(kg_.R2.v, 0x1p-90, 0x1p+90) && within(kg_.T.v, 0x1p-100, 0x1p+100);
 #else
-    const int Mcap = (int)std::min<double>(Mmax, std::floor(g.T / kPi));
-    for (int M = 1; M <= Mcap && n + 2 <= cap; ++M) {
-        double xl, xr;
-        const int k = solveM_x(g, M, xl, xr);
-        if (k == -2) return -2;
+        (void)use_kernel;
+#endif
+    }
+    // M = 0: 1 on success, -1 bad input, -2 not converged
+    int zero(Solution& s) {
+        s.M = s.branch = 0;
+#ifdef GLAM_KERNEL
+        kernel::Root<kernel::D1> x;
+        if (kok_ && kernel::zero_x(kg_, x)) { finish(x, s); return 1; }
+#endif
+        if (!geom()) return -1;
+        if (solve0_x(g_, s.x) < 0) return -2;
+        velocities(g_, s.x, s.v1, s.v2);
+        return 1;
+    }
+    // M >= 1: short-period solution in s[0], long-period in s[1]. 2 on success, 0 none, -1 / -2 as above
+    int pair(int M, Solution s[2]) {
+        bool done[2] = {false, false};
+#ifdef GLAM_KERNEL
+        if (kok_) {
+            const kernel::D1 Mpi{M * kPi};
+            kernel::Min<kernel::D1> m;
+            const double T = kg_.T.v;
+            if (T <= Mpi.v) return 0;
+            if (kernel::multi_min(kg_, M, Mpi, m)) {
+                if (T < m.T.v * (1.0 - 1e-12)) return 0;
+                if (T > m.T.v * (1.0 + kNearMin)) {
+                    double x[2], *const v1[2] = {s[0].v1, s[1].v1}, *const v2[2] = {s[0].v2, s[1].v2};
+                    done[0] = done[1] = kernel::solve_pair(kg_, a1_, a2_, M, Mpi, m, x, v1, v2);
+                    if (done[0]) { s[0].x = x[0]; s[1].x = x[1]; }
+                    // one of them needs the safeguarded solver: the other keeps the bits of the single call
+                    for (int i = 0; i < 2 && !done[1]; ++i) {
+                        kernel::Root<kernel::D1> r;
+                        done[i] = kernel::multi_x(kg_, M, Mpi, m, i ? 1 : -1, r);
+                        if (done[i]) finish(r, s[i]);
+                    }
+                }
+            }
+        }
+#endif
+        if (!done[0] || !done[1]) {
+            if (!geom()) return -1;
+            double x[2];
+            const int k = solveM_x(g_, M, x[0], x[1]);
+            if (k != 2) return k;
+            for (int i = 0; i < 2; ++i)
+                if (!done[i]) { s[i].x = x[i]; velocities(g_, x[i], s[i].v1, s[i].v2); }
+        }
+        s[0].M = s[1].M = M; s[0].branch = -1; s[1].branch = 1;
+        return 2;
+    }
+
+private:
+    const double *r1_, *r2_, *nref_;
+    double tof_, mu_;
+    bool cw_;
+    int have_ = -1;  // geometry of the safeguarded solver: -1 not computed, else make_geom's result
+    Geom g_;
+    bool geom() {
+        if (have_ < 0) have_ = make_geom(r1_, r2_, tof_, mu_, cw_, g_, nref_);
+        return have_ != 0;
+    }
+#ifdef GLAM_KERNEL
+    bool kok_ = false;
+    kernel::D1 a1_[3], a2_[3];
+    kernel::Geo<kernel::D1> kg_;
+    void finish(kernel::Root<kernel::D1> x, Solution& s) const {
+        kernel::D1 u1[3], u2[3];
+        kernel::finish(kg_, a1_, a2_, x, u1, u2);
+        s.x = x.x.v + x.d.v;
+        for (int i = 0; i < 3; ++i) { s.v1[i] = u1[i].v; s.v2[i] = u2[i].v; }
+    }
+#endif
+};
+
+// Every solution with 0..Mmax revolutions, in order M = 0, (1,short), (1,long), (2,short), ...
+// Since T_min(M) > M pi and T_min increases with M, the search stops at the first M without a solution.
+// Returns the number written (<= cap), -1 on bad input, or -2 if any iteration did not converge.
+inline int solve_all(const double r1[3], const double r2[3], double tof, double mu, bool cw, int Mmax,
+                     Solution* out, int cap, const double* nref = nullptr, bool use_kernel = true) {
+    if (cap < 1) return -1;
+    AllSolver p(r1, r2, tof, mu, cw, nref, use_kernel);
+    const int z = p.zero(out[0]);
+    if (z < 0) return z;
+    int n = 1;
+    for (int M = 1; M <= Mmax && n + 2 <= cap; ++M) {
+        const int k = p.pair(M, out + n);
+        if (k < 0) return k;
+#ifdef GLAM_ABL_TMIN
+        if (k != 2) continue;
+#else
         if (k != 2) break;
 #endif
-        Solution& a = out[n++]; velocities(g, xl, a.v1, a.v2); a.x = xl; a.M = M; a.branch = -1;
-        Solution& b = out[n++]; velocities(g, xr, b.v1, b.v2); b.x = xr; b.M = M; b.branch = +1;
+        n += 2;
     }
     return n;
 }

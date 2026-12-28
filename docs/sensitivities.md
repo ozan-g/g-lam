@@ -60,18 +60,39 @@ The error metric per solution is max |entry error| / max |entry|, computed separ
 and H. The same problems are given to ivLam2 (Russell 2022), the other solver with exact
 second-order sensitivities.
 
-### Results (`results/sensitivities_validation.txt`, Apple M2)
+### Results (`results/v2/sensitivities.txt`, Apple M2; 1.0: `results/sensitivities_validation.txt`)
 
 55,000 solutions. Each cell: median / p99.9 / max of the per-solution error. "Failed" means a
 non-finite result or a solver error.
 
 | family | solutions | g-lam J | g-lam H | g-lam failed | ivLam2 J | ivLam2 H | ivLam2 failed |
 |---|---|---|---|---|---|---|---|
-| zero-rev | 20,000 | 6.5e-16 / 1.2e-14 / 9.6e-14 | 1.7e-15 / 4.1e-13 / 1.3e-12 | 0 | 8.8e-16 / 1.8e-10 / 2.4e-7 | 1.8e-15 / 3.7e-10 / 6.3e-7 | 0 |
-| multi-rev (both branches) | 20,000 | 7.1e-16 / 6.9e-11 / 1.9e-7 | 1.9e-15 / 2.1e-10 / 5.8e-7 | 0 | 8.3e-16 / 9.3e-11 / 1.0 | 1.4e-15 / 2.8e-10 / 1.0 | 2 |
-| near-singular | 5,000 | 1.1e-11 / 4.2e-5 / 6.0e-5 | 1.0e-10 / 2.3e-1 / 4.2e-1 | 0 | 3.0e-10 / 5.6 / 13 | 5.6e-10 / 55 / 210 | 3,264 |
-| extreme hyperbolic | 5,000 | 5.6e-16 / 1.2e-14 / 2.4e-14 | 8.7e-16 / 2.6e-13 / 1.5e-12 | 0 | 5.6e-13 / 4.7e-7 / 4.3e-5 | 4.2e-12 / 8.5e-7 / 6.4e-5 | 191 |
-| extreme TOF | 5,000 | 6.9e-16 / 3.8e-11 / 4.0e-10 | 2.0e-15 / 1.1e-10 / 1.2e-9 | 0 | 1.2e-15 / 1.4e-10 / 2.2e-9 | 2.1e-15 / 3.8e-10 / 6.6e-9 | 0 |
+| zero-rev | 20,000 | 6.3e-16 / 7.4e-15 / 9.3e-14 | 1.6e-15 / 4.1e-13 / 1.4e-12 | 0 | 8.8e-16 / 1.8e-10 / 2.4e-7 | 1.8e-15 / 3.7e-10 / 6.3e-7 | 0 |
+| multi-rev (both branches) | 20,000 | 7.1e-16 / 1.4e-11 / 1.7e-10 | 1.9e-15 / 4.2e-11 / 5.1e-10 | 0 | 8.3e-16 / 9.3e-11 / 1.0 | 1.4e-15 / 2.8e-10 / 1.0 | 2 |
+| near-singular | 5,000 | 5.2e-16 / 2.3e-12 / 4.2e-11 | 2.7e-15 / 2.3e-1 / 4.2e-1 | 0 | 3.0e-10 / 5.6 / 13 | 5.6e-10 / 55 / 210 | 3,264 |
+| extreme hyperbolic | 5,000 | 4.8e-16 / 7.4e-15 / 1.3e-14 | 7.0e-16 / 2.7e-13 / 1.5e-12 | 0 | 5.6e-13 / 4.7e-7 / 4.3e-5 | 4.2e-12 / 8.5e-7 / 6.4e-5 | 191 |
+| extreme TOF | 5,000 | 6.7e-16 / 7.4e-12 / 1.3e-10 | 1.9e-15 / 3.2e-11 / 3.7e-10 | 0 | 1.2e-15 / 1.4e-10 / 2.2e-9 | 2.1e-15 / 3.8e-10 / 6.6e-9 | 0 |
+
+### Radii of very different size (`validation/sens_extreme.py`, `results/v2/sens_extreme.txt`)
+
+The metric above hides errors in small entries: with r2 = 1e6 r1, some blocks of J are many orders below others. Here the error is taken
+separately for each of the six blocks (v1, v2 by r1, r2, tof), and the worst one counts. Transfers 1e-7 to 0.05 rad from 0° or 180°,
+120 per row, against differences of a 160-digit solution. Median / largest error of the worst Jacobian block:
+
+| ratio of radii | near 0°, 1.0 | near 0°, 2.0 | near 180°, 1.0 | near 180°, 2.0 |
+|---|---|---|---|---|
+| 1.3 | 6.9e-16 / 6.2e-15 | 7.8e-16 / 6.2e-15 | 3.2e-13 / 3.8e-10 | 6.3e-16 / 2.8e-15 |
+| 10 | 4.4e-15 / 9.9e-14 | 8.6e-16 / 5.9e-15 | 3.6e-13 / 6.5e-10 | 5.8e-16 / 4.2e-15 |
+| 100 | 1.2e-13 / 9.8e-12 | 8.6e-16 / 1.1e-14 | 5.0e-13 / 4.0e-10 | 5.3e-16 / 1.7e-15 |
+| 1000 | 4.1e-12 / 2.7e-8 | 8.9e-16 / 1.3e-12 | 2.5e-13 / 4.6e-10 | 6.0e-16 / 2.6e-15 |
+| 10000 | 1.0e-10 / 5.7e-9 | 7.4e-16 / 1.0e-14 | 1.7e-12 / 3.8e-10 | 6.2e-16 / 6.2e-15 |
+| 1e6 | 5.8e-8 / 1.5e-6 | 7.6e-16 / 5.6e-15 | 1.0e-10 / 4.4e-10 | 6.1e-16 / 1.8e-15 |
+| 1e9 | 5.1e-4 / 2.2e-1 | 8.8e-16 / 8.3e-15 | 8.4e-8 / 3.3e-7 | 5.8e-16 / 1.7e-14 |
+| 1e12 | 9.1e-1 / 4.0e2 | 8.1e-16 / 6.8e-15 | 7.7e-5 / 3.5e-4 | 6.0e-16 / 1.4e-14 |
+| 1e18 | 6.6e5 / 2.3e9 | 7.0e-16 / 1.8e-14 | 8.4e1 / 2.9e2 | 5.6e-16 / 7.2e-15 |
+
+1.0 lost accuracy here ([failure_analysis.md](failure_analysis.md) §5). Second derivatives (whole tensor, 16 problems per row) are
+accurate to 8e-15 in 2.0 on all these rows.
 
 ### Which large errors are the problem's and which are g-lam's (`validation/sens_condition.py`)
 
@@ -82,7 +103,7 @@ floor for the derivatives:
 - κ_H is the same for H.
 
 They are computed for the 40 worst g-lam cases and 40 random cases of each family
-(`results/sens_conditioning.txt`). Each cell gives the largest ratio of error to floor.
+(`results/sens_conditioning.txt`, measured with 1.0). Each cell gives the largest ratio of error to floor.
 
 | family | worst 40: err_J/κ_J | worst 40: err_H/κ_H | random 40: err_J/κ_J | random 40: err_H/κ_H |
 |---|---|---|---|---|
@@ -94,35 +115,35 @@ They are computed for the 40 worst g-lam cases and 40 random cases of each famil
 
 What this shows:
 - **The headline multi-revolution and near-singular maxima are the problems' own sensitivity.**
-  The 1.9e-7 and 0.42 belong to problems whose exact derivatives change that much under a 1-ulp
+  The 1.9e-7 (1.0; 2.0 has 1.7e-10) and 0.42 belong to problems whose exact derivatives change that much under a 1-ulp
   change of the inputs. g-lam is within 0.4–4.2 times that floor.
 - **Elsewhere g-lam's H is not at the floor, but small in absolute terms.** On zero-revolution
   and hyperbolic problems it is at most 1.5e-12 relative. At extreme times of flight it is at
-  most 1.2e-9.
+  most 1.2e-9 (2.0: 3.7e-10).
 - **Short chords are a genuine precision limit of g-lam's second derivatives.** This is the
   near-singular random-sample outlier. When r2 nearly coincides with r1 (chord c ≪ |r|, a
   multi-revolution transfer returning to its start), the generic 7-variable jets carry factors
   of 1/c. These cancel exactly in the true derivative but not in rounding. J and the velocities
   are unaffected; H loses accuracy as ε·R/c.
 
-### Short chords (`validation/sens_shortchord.py`, `results/sens_shortchord.txt`)
+### Short chords (`validation/sens_shortchord.py`, `results/v2/sens_shortchord.txt`)
 
 Near-singular derivative set, θ not near π, by chord length:
 
 | c/R | M | n | J max err | H max err | H err / (1e-16·R/c) |
 |---|---|---|---|---|---|
-| 1e-13–1e-11 | 0 | 215 | 6.0e-5 | 4.2e-1 | 6,049 |
-| 1e-13–1e-11 | ≥1 | 106 | 3.8e-5 | 3.4e-4 | 4 |
-| 1e-11–1e-9 | 0 | 464 | 3.3e-6 | 1.5e-2 | 1,559 |
-| 1e-11–1e-9 | ≥1 | 250 | 2.6e-6 | 3.5e-5 | 4 |
-| 1e-9–1e-7 | 0 | 424 | 5.0e-8 | 5.9e-7 | 15 |
-| 1e-9–1e-7 | ≥1 | 216 | 2.3e-8 | 2.2e-7 | 4 |
-| 1e-7–1e-5 | 0 | 492 | 5.9e-10 | 5.7e-10 | 1 |
-| 1e-7–1e-5 | ≥1 | 158 | 4.7e-10 | 2.6e-9 | 5 |
-| 1e-5–1e-3 | 0 | 474 | 4.5e-12 | 5.2e-12 | 1 |
-| 1e-5–1e-3 | ≥1 | 202 | 4.2e-12 | 2.6e-11 | 4 |
-| 1e-3–5e-2 | 0 | 35 | 3.7e-14 | 3.7e-14 | 2 |
-| 1e-3–5e-2 | ≥1 | 6 | 2.0e-14 | 1.5e-13 | 2 |
+| 1e-13–1e-11 | 0 | 215 | 3.9e-13 | 4.2e-1 | 6,049 |
+| 1e-13–1e-11 | ≥1 | 106 | 4.8e-13 | 3.4e-4 | 4 |
+| 1e-11–1e-9 | 0 | 464 | 4.5e-15 | 1.5e-2 | 1,559 |
+| 1e-11–1e-9 | ≥1 | 250 | 4.5e-15 | 3.5e-5 | 4 |
+| 1e-9–1e-7 | 0 | 424 | 1.7e-15 | 6.2e-7 | 14 |
+| 1e-9–1e-7 | ≥1 | 216 | 1.7e-15 | 2.2e-7 | 4 |
+| 1e-7–1e-5 | 0 | 492 | 1.8e-15 | 4.1e-10 | 0 |
+| 1e-7–1e-5 | ≥1 | 158 | 5.1e-15 | 2.6e-9 | 4 |
+| 1e-5–1e-3 | 0 | 474 | 1.5e-15 | 2.7e-14 | 0 |
+| 1e-5–1e-3 | ≥1 | 202 | 1.9e-15 | 2.6e-11 | 4 |
+| 1e-3–5e-2 | 0 | 35 | 1.2e-15 | 7.4e-15 | 3 |
+| 1e-3–5e-2 | ≥1 | 6 | 3.6e-16 | 1.5e-13 | 2 |
 
 How to read this:
 - For multi-revolution transfers, the H error stays within 5 × 1e-16·R/c, a firm rule of thumb.
@@ -134,12 +155,14 @@ How to read this:
 
 ## Speed
 
-`results/timing_extra_m2.txt` (`build/bench_sens`, main set, one M2 performance core, clang 21):
+`results/v2/timing_extra_m2.txt` (`build/bench_sens`, main set, one M2 performance core, clang 21):
 
 | ns per call | plain solve | + first order | + first and second order |
 |---|---|---|---|
-| g-lam | 107 | 258 | 854 |
-| ivLam2 | — | 288 | 1,337 |
+| g-lam 2.0 | 86 | 263 | 862 |
+| g-lam 1.0 | 107 | 258 | 854 |
+| ivLam2 | — | 288 | 1,339 |
 
-For comparison, a central finite-difference Jacobian costs 14 extra solves (about 1,500 ns with
-g-lam) and is accurate to about 1e-8. On 8 threads, first-order sensitivities run at 16.0 M/s.
+The derivative code became more accurate in 2.0, not faster: the time on typical problems is the same, and within 5% near 0° and 180°. A central finite-difference Jacobian costs
+14 extra solves (about 1,200 ns with g-lam) and is accurate to about 1e-8. On 8 threads, first-order sensitivities run
+at 15.5 M/s (1.0: 16.0).

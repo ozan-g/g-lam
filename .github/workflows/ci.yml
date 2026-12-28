@@ -20,6 +20,9 @@ jobs:
         include:
           - { name: linux-gcc,   os: ubuntu-latest,  cc: gcc,   cxx: g++ }
           - { name: linux-clang, os: ubuntu-latest,  cc: clang, cxx: clang++ }
+          # the header-only library with its AVX2 kernel
+          - { name: linux-gcc-avx2,   os: ubuntu-latest, cc: gcc,   cxx: g++,     flags: "-mavx2 -mfma" }
+          - { name: linux-clang-avx2, os: ubuntu-latest, cc: clang, cxx: clang++, flags: "-mavx2 -mfma" }
           - { name: macos,       os: macos-latest,   cc: clang, cxx: clang++ }
           - { name: windows-msvc, os: windows-latest }
     steps:
@@ -28,7 +31,7 @@ jobs:
         shell: bash
         run: |
           if [ -n "${{ matrix.cxx }}" ]; then export CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}; fi
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/prefix"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="${{ matrix.flags }}" -DCMAKE_INSTALL_PREFIX="$PWD/prefix"
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test

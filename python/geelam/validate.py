@@ -352,6 +352,8 @@ def uv_roots(r1, r2, tof, mu=1.0, M=0, retrograde=False, long_way=None):
     otherwise from the direction of r1 x r2 and `retrograde`). Used by reference_solution."""
     r1 = [float(x) for x in r1]; r2 = [float(x) for x in r2]
     if long_way is None:
+        if retrograde not in (True, False):
+            raise ValueError(f"retrograde must be True or False, got {retrograde!r}")
         hz = r1[0] * r2[1] - r1[1] * r2[0]
         long_way = (hz < 0) != bool(retrograde)
     uv = UV(r1, r2, tof, mu, long_way)

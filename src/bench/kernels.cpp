@@ -5,7 +5,7 @@
 // Multi-rev: km_<name>(r1, r2, tof, theta, M, out[12]) -> 1 if both solutions found
 //            (out = v1, v2 of one branch, then the other; the harness matches branches).
 #include <cmath>
-#include "../../include/glam/glam.hpp"
+#include "../../include/glam/lambert.hpp"
 #include "../baselines/izzo_lean.hpp"
 #include "../baselines/gooding_full.hpp"
 #include "../baselines/classic.hpp"
@@ -20,7 +20,9 @@ const char* k_compiler() {
     return "unknown";
 #endif
 }
-int k_glam(const double* r1, const double* r2, double tof, double, double* v1, double* v2) { return glam::solve0(r1, r2, tof, 1.0, false, v1, v2) > 0; }
+int k_glam(const double* r1, const double* r2, double tof, double, double* v1, double* v2) {
+    return glam::solve(r1, r2, tof, 1.0, glam::Options{}, v1, v2) == glam::Status::ok;
+}
 int k_izzo(const double* r1, const double* r2, double tof, double, double* v1, double* v2) { return izzo_lean::solve0(r1, r2, tof, 1.0, false, v1, v2) > 0; }
 int k_gooding(const double* r1, const double* r2, double tof, double, double* v1, double* v2) {
     double a[2][3], b[2][3];
@@ -42,7 +44,14 @@ int k_battin(const double* r1, const double* r2, double tof, double, double* v1,
 int k_avanzini(const double* r1, const double* r2, double tof, double, double* v1, double* v2) { return classic::avanzini::solve(r1, r2, tof, 1.0, v1, v2); }
 int k_gauss(const double* r1, const double* r2, double tof, double, double* v1, double* v2) { return classic::gauss::solve(r1, r2, tof, 1.0, v1, v2); }
 
-int km_glam(const double* r1, const double* r2, double tof, double, int M, double* o) { return glam::solveM(r1, r2, tof, 1, false, M, o, o + 3, o + 6, o + 9) == 2; }
+int km_glam(const double* r1, const double* r2, double tof, double, int M, double* o) {
+    glam::AllSolver p(r1, r2, tof, 1.0, false, nullptr);
+    glam::Solution s[2];
+    if (p.pair(M, s) != 2) return 0;
+    for (int b = 0; b < 2; ++b)
+        for (int j = 0; j < 3; ++j) { o[6 * b + j] = s[b].v1[j]; o[6 * b + 3 + j] = s[b].v2[j]; }
+    return 1;
+}
 int km_izzo(const double* r1, const double* r2, double tof, double, int M, double* o) { return izzo_lean::solveM(r1, r2, tof, 1, false, M, o, o + 3, o + 6, o + 9) == 2; }
 int km_gooding(const double* r1, const double* r2, double tof, double, int M, double* o) {
     double a[2][3], b[2][3];

@@ -4,6 +4,11 @@
 namespace glam_xm {
 inline constexpr int D = 5, NP = 4, NC = 4;
 // max relative error of the fitted x_M on validation points: 3.96e-04
+// lambda coordinate: lambda for |lambda| <= 0.8, else sigma (cell centre and 1/half-width)
+inline constexpr double inner_p_mid[4] = {-0.6000000000000001, -0.2, 0.2, 0.6000000000000001};
+inline constexpr double inner_p_ih[4] = {5.0, 5.0, 5.0, 5.0};
+inline constexpr double outer_p_mid[4] = {0.055, 0.14, 0.4, 0.6};
+inline constexpr double outer_p_ih[4] = {40.0, 16.666666666666664, 5.0, 0.0};
 inline constexpr double mu_mid[4] = {0.025, 0.125, 0.35, 0.75};
 inline constexpr double mu_ih[4] = {40.0, 13.333333333333332, 6.666666666666667, 4.0};
 alignas(64) inline constexpr double coef[48][36] = {

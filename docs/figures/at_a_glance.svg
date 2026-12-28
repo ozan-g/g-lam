@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-13T20:50:33.302488</dc:date>
+    <dc:date>2026-12-28T06:48:14.130799</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -114,14 +114,14 @@ z
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 172.184906)">on all 2.6 M problems</text>
   </g>
   <g id="text_7">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="120.114" transform="rotate(-0 668.592 120.114)">111 ns</text>
+   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="120.114" transform="rotate(-0 668.592 120.114)">89 ns</text>
   </g>
   <g id="text_8">
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 156.407406)">per solve on typical problems</text>
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 172.269281)">(Apple M2, one core)</text>
   </g>
   <g id="text_9">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="275.778" transform="rotate(-0 33.552 275.778)">246–287 ns</text>
+   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="275.778" transform="rotate(-0 33.552 275.778)">169–202 ns</text>
   </g>
   <g id="text_10">
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 312.121406)">per multi-revolution call, both</text>
@@ -142,14 +142,14 @@ z
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 328.819219)">0 failures</text>
   </g>
   <g id="text_15">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="275.778" transform="rotate(-0 668.592 275.778)">35 M/s</text>
+   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="275.778" transform="rotate(-0 668.592 275.778)">123 M/s</text>
   </g>
   <g id="text_16">
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 312.06125)">batch throughput</text>
    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 328.779375)">on 8 threads</text>
   </g>
   <g id="text_17">
-   <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="18" y="32.625" transform="rotate(-0 18 32.625)">g-lam 1.0 at a glance</text>
+   <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="18" y="32.625" transform="rotate(-0 18 32.625)">g-lam 2.0 at a glance</text>
   </g>
  </g>
 </svg>

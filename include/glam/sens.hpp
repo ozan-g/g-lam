@@ -84,10 +84,10 @@ inline int solve_sens_impl(const double r1[3], const double r2[3], double tof, d
     if (!make_geom(r1, r2, tof, mu, cw, g, nref) || (nref && geom_ref_plane(g, r1, r2))) return -1;
     double x;
     if (M == 0) {
-        if (solve0_x(g, x) < 0) return -2;
+        if (root0(g, x) < 0) return -2;
     } else {
-        double xl, xr;
-        const int k = solveM_x(g, M, xl, xr);
+        double xl = 0, xr = 0;
+        const int k = rootsM(g, M, branch < 0 ? -1 : 1, xl, xr);
         if (k != 2) return k;
         x = branch < 0 ? xl : xr;
     }
@@ -101,6 +101,7 @@ inline int solve_sens_impl(const double r1[3], const double r2[3], double tof, d
     const J7_ c = sqrt(detail::dot3(d, d));
     const J7_ s = 0.5 * (R1 + R2 + c);
     J7_ h[3] = {R1v[1] * R2v[2] - R1v[2] * R2v[1], R1v[2] * R2v[0] - R1v[0] * R2v[2], R1v[0] * R2v[1] - R1v[1] * R2v[0]};
+    for (int i = 0; i < 3; ++i) h[i].v = g.h[i];  // the products nearly cancel here: exact value from make_geom
     const J7_ hn2 = detail::dot3(h, h);
     const J7_ hn = sqrt(hn2);
     const J7_ dot = detail::dot3(R1v, R2v);
@@ -137,10 +138,18 @@ inline int solve_sens_impl(const double r1[3], const double r2[3], double tof, d
     const J7_ lypx = same ? ly + X : nq / (ly - X);
     const J7_ ypl = (val(lxf) < 0) ? sig2 / (y - lxf) : y + lxf;
     const J7_ iR1 = 1.0 / R1, iR2 = 1.0 / R2;
-    // (the rho -> +-1 rewrite used in solve_sens_fast is not applied here: this generic path serves short
-    // chords, where its 1/c^2 factors amplify the rounding of the derivatives)
-    const J7_ vr1 = gamma * (lymx - rho * lypx) * iR1;
-    const J7_ vr2 = -gamma * (lymx + rho * lypx) * iR2;
+    // Radial terms without the rho -> +-1 cancellation (radii of very different size near 0 or 180 deg; see
+    // velocities() in glam.hpp). Not for short chords, where the 1/c^2 factors of the rewritten form amplify the
+    // rounding of the derivatives; the plain form loses nothing there, since both radii are nearly equal.
+    J7_ q1 = lymx - rho * lypx, q2 = lymx + rho * lypx;
+    if (g.c > 0.05 * (g.R1 + g.R2) && std::fabs(val(rho)) > 0.5) {
+        const bool neg = val(rho) < 0;
+        const J7_ w = 2.0 * gap / (c * (c + (neg ? -dR : dR))) * lypx;  // (1 - |rho|) lypx
+        const J7_ A = 2.0 * ly - w, B = w - 2.0 * X;
+        q1 = neg ? A : B; q2 = neg ? B : A;
+    }
+    const J7_ vr1 = gamma * q1 * iR1;
+    const J7_ vr2 = -gamma * q2 * iR2;
     // Transverse coefficient vt / |h|. For r1.r2 > 0, |h| cancels analytically
     // (sigma_r = |h| sqrt(2 / (R1 R2 + r1.r2)) / c), so vt/|h| stays smooth as theta -> 0 and its
     // derivatives keep full accuracy; near theta = pi the plane itself is undefined.
@@ -151,7 +160,7 @@ inline int solve_sens_impl(const double r1[3], const double r2[3], double tof, d
     const J7_ t2[3] = {h[1] * R2v[2] - h[2] * R2v[1], h[2] * R2v[0] - h[0] * R2v[2], h[0] * R2v[1] - h[1] * R2v[0]};
     J7_ out[6];
     for (int j = 0; j < 3; ++j) { out[j] = a1 * R1v[j] + b1 * t1[j]; out[3 + j] = a2 * R2v[j] + b2 * t2[j]; }
-    for (int j = 0; j < 3; ++j) { v1[j] = out[j].v; v2[j] = out[3 + j].v; }
+    velocities(g, x, v1, v2);  // output values from the standard (accurate) path
     for (int j = 0; j < 6; ++j) {
         for (int i = 0; i < 7; ++i) dz[j][i] = out[j].g[i];
         if constexpr (kSecond)
@@ -194,10 +203,10 @@ inline int solve_sens_fast(const double r1[3], const double r2[3], double tof, d
     if (!make_geom(r1, r2, tof, mu, cw, g, nref) || (nref && geom_ref_plane(g, r1, r2))) return -1;
     double x;
     if (M == 0) {
-        if (solve0_x(g, x) < 0) return -2;
+        if (root0(g, x) < 0) return -2;
     } else {
-        double xl, xr;
-        const int k = solveM_x(g, M, xl, xr);
+        double xl = 0, xr = 0;
+        const int k = rootsM(g, M, branch < 0 ? -1 : 1, xl, xr);
         if (k != 2) return k;
         x = branch < 0 ? xl : xr;
     }

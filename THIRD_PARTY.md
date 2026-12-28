@@ -8,8 +8,8 @@ GPL-3.0 (lamberthub), AGPL-3.0 (Vallado's software). Every such file has an SPDX
 are not distributed; anyone who distributes them must follow the strongest licence involved
 (AGPL-3.0).
 
-g-lam's own code is in `include/glam/`, `src/glam_c.cpp`, `python/`, `matlab/`, `examples/`,
-`tests/`, `tools/` and `validation/`. **The library (`include/glam/`, `src/glam_c.cpp`) and its
+g-lam's own code is in `include/glam/`, `src/glam_c.cpp`, `src/glam_isa.*`, `python/`, `matlab/`, `examples/`,
+`tests/`, `tools/` and `validation/`. **The library (`include/glam/`, `src/glam_c.cpp`, `src/glam_isa.*`) and its
 Python and MATLAB interfaces contain no third-party code.** The benchmark harness
 (`src/bench/`, `src/baselines/`) compares g-lam against other solvers:
 
@@ -19,6 +19,7 @@ Python and MATLAB interfaces contain no third-party code.** The benchmark harnes
 | `src/baselines/gooding_full.hpp` | line-by-line port of Gooding's VLAMB/XLAMB/TLAMB as transcribed in the Fortran Astrodynamics Toolkit (Jacob Williams) | BSD-3-Clause (the toolkit's licence; notice below) |
 | `tools/tablegen/verify/gooding_tlamb.hpp` | port of Gooding's TLAMB, same source | BSD-3-Clause |
 | ivLam / ivLam2 (Russell) | **not included**; `validation/fetch_baselines.sh` downloads them from Zenodo (checksums pinned) | GPL-3.0 |
+| Fastlambert 0.2.0 (Lundeen Cahilly) | **not included**; fetched at a pinned commit. g-lam's exact r1 × r2 follows an idea from it; the code is g-lam's own (`docs/version_2.md` §7) | MIT |
 | Fortran Astrodynamics Toolkit, kep3, lamberthub, Vallado's software | **not included**; fetched at pinned commits by `validation/fetch_baselines.sh` | BSD-3-Clause, MPL-2.0, GPL-3.0, AGPL-3.0 |
 
 Fortran Astrodynamics Toolkit notice: Copyright (c) 2014-2025, Jacob Williams. All rights

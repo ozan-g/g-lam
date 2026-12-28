@@ -8,7 +8,7 @@
    cmake -S . -B build && cmake --build build && ctest --test-dir build
    pip install ".[test]" && pytest tests/python && python -m geelam.validate --n 5000
    ```
-4. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`. The `Release` workflow:
+4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The `Release` workflow:
    - builds wheels for Linux x86-64, macOS x86-64 and arm64, and Windows x86-64, plus the sdist;
    - tests every wheel;
    - attaches them to a GitHub release.

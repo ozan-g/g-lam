@@ -45,6 +45,13 @@ ok = false; try, glam_solve(r1, r2, 3.0, 1, 5); catch err, ok = strcmp(err.ident
 fails = fails + ~ok; fprintf('%s glam:noSolution error\n', pf(ok));
 ok = false; try, glam_solve(r1, -2 * r1, 3.0); catch err, ok = strcmp(err.identifier, 'glam:degenerateGeometry'); end
 fails = fails + ~ok; fprintf('%s glam:degenerateGeometry error\n', pf(ok));
+% retrograde must be true or false: text once counted as true
+ok = true;
+for bad = {'n', 'no', 2, NaN}
+    c = false; try, glam_solve(r1, r2, 3.0, 1, 0, 'long', bad{1}); catch err, c = strcmp(err.identifier, 'glam:input'); end
+    ok = ok && c;
+end
+fails = fails + ~ok; fprintf('%s retrograde must be true or false\n', pf(ok));
 [~, ~, st] = glam_solve([r1, r1], [r2, r2], [3.0, -1]); ok = isequal(st, [0, 2]); fails = fails + ~ok; fprintf('%s batch status\n', pf(ok));
 % feasibility helpers
 m = glam_max_revolutions(r1, r2, 60); t = glam_minimum_tof(r1, r2, m); t2 = glam_minimum_tof(r1, r2, m + 1);

@@ -97,12 +97,35 @@ PY=python zsh validation/run_heavy.sh  # conditioning floors, real-body scenario
 | failure categories | `build/same_clang why ...` (see the script header) | `results/failure_categories_m2.txt` | `docs/failure_analysis.md` |
 | ablation | `zsh validation/run_ablation.sh` | `results/ablation_m2.csv` | `docs/ablation.md` |
 | out-of-domain | `zsh validation/run_extreme_refs.sh`, then accuracy | `results/generalisation_m2.txt` | `docs/generalisation.md` |
-| derivatives | `python validation/sens_validate.py ...` | `results/sensitivities_validation.txt` | `docs/sensitivities.md` |
+| derivatives | `python validation/sens_validate.py ...` | `results/v2/sensitivities.txt` (1.0: `results/sensitivities_validation.txt`) | `docs/sensitivities.md` |
+| derivatives with radii of very different size, short chords | `python validation/sens_extreme.py --n 120 --seed 11` (1 minute) | `results/v2/sens_extreme.txt` | `docs/sensitivities.md` |
+| safeguarded solver against its error estimate | `validation/v2/backup_solver.cpp` (command in its header; seconds) | `results/v2/backup_solver.txt` | `docs/version_2.md` §5 |
 | timing, clang and all-GCC, natural and shuffled order | `zsh validation/run_timing_same.sh` (2 h on an M2; waits for a quiet machine) | `results/timing_same_m2.csv` | `docs/benchmark_fairness.md`, `docs/scenarios.md` |
 | solver survey (ten more open solvers) | `validation/fetch_baselines.sh && ./build_survey.sh && tools/run_survey.sh`, then `tools/run_survey_val.sh` (2.6 M sets) | `results/survey/` | `docs/solver_survey.md` |
 | T_min bound | `python validation/verify_tmin.py` | console | `docs/tmin_bound.md` |
 | fidelity of the ports | `python validation/fidelity_lamberthub.py ...` | console | `docs/benchmark_fairness.md` §3 |
 | pip-installable solvers | `python validation/crosscheck_pip.py` | console | `docs/independent_validation.md` |
+
+## 5b. g-lam 2.0 figures
+
+```bash
+bash validation/v2/run.sh        # accuracy, batch = single, error estimate on the 36 sets (about 1 minute once built)
+python tools/tablegen/gen_table.py /tmp/t.hpp && cmp /tmp/t.hpp include/glam/guess_table.hpp
+python tools/tablegen/gen_kernel_poly.py --check
+```
+
+The first writes `results/v2/accuracy.txt` and `error_estimate.txt`. The comparison with every other solver needs the builds of §1–2
+(`build_same.sh`, `build_survey.sh`, with `baselines/fastlambert` for that solver):
+
+```bash
+validation/v2/campaign_accuracy.sh    # accuracy_all_m2.csv, survey_acc.csv; about 1.5 h
+validation/v2/campaign_timing.sh      # survey_time.csv, timing_same_m2.csv, timing_extra_m2.txt; about 2 h, quiet machine
+python tools/report_v2.py             # docs/results_v2.md from these files
+python tools/make_figures.py
+bash validation/v2/versions/run.sh old/include   # against another version of g-lam, on any machine; minutes
+```
+
+The remaining files in `results/v2/` came from development harnesses that are not in this repository; each says how it was made.
 
 ## 6. Windows / x86
 

@@ -8,7 +8,7 @@
 #include <cstring>
 #include <vector>
 #include "cases.hpp"
-#include "../../include/glam/sens.hpp"
+#include "../../include/glam/lambert.hpp"
 extern "C" {
 int c_ivlam_init(const char* path, int n);
 void c_ivlam_derivs(const double*, const double*, double, int, int, int, double*, double*, double*, double*, int*);
@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     const double tg1 = bench([](const Case& k) { double v1[3], v2[3], dz[6][7]; glam::solve_sens1(k.r1, k.r2, k.tof, 1, false, 0, 0, v1, v2, dz); return dz[0][0]; });
     const double ti1 = bench([](const Case& k) { double v1[3], v2[3]; int info; c_ivlam_derivs(k.r1, k.r2, k.tof, k.theta > M_PI ? -1 : 1, 0, 0, v1, v2, dzi, d2i, &info); return dzi[0]; });
     const double ti2 = bench([](const Case& k) { double v1[3], v2[3]; int info; c_ivlam_derivs(k.r1, k.r2, k.tof, k.theta > M_PI ? -1 : 1, 0, 1, v1, v2, dzi, d2i, &info); return dzi[0]; });
-    const double tp = bench([](const Case& k) { double v1[3], v2[3]; glam::solve0(k.r1, k.r2, k.tof, 1, false, v1, v2); return v1[0]; });
+    const double tp = bench([](const Case& k) { double v1[3], v2[3]; glam::solve(k.r1, k.r2, k.tof, 1.0, glam::Options{}, v1, v2); return v1[0]; });
     std::printf("ns per call   plain solve   + 1st order   + 1st & 2nd order\n");
     std::printf("g-lam        %10.1f   %11.1f   %17.1f\n", tp, tg1, tg2);
     std::printf("ivLam2       %10s   %11.1f   %17.1f\n", "-", ti1, ti2);

@@ -1,5 +1,8 @@
 # Solver survey (2026-11-27)
 
+> **Measured with g-lam 1.0.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 The main benchmark (docs/validation.md, docs/benchmark_fairness.md) compares g-lam with ten open
 solvers. This survey searched for every other open Lambert solver we could find, tested the ones
 worth testing on the stored stress sets, and records where each one lands: 3,000–5,000

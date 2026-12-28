@@ -13,7 +13,7 @@ Nothing in levels 1 and 2 depends on our benchmark harness, data files or other 
 ```bash
 git clone https://github.com/ozan-g/g-lam.git && cd g-lam
 python -m pip install ".[test]"
-python -m pytest tests/python                 # 27 tests, incl. 3,248 high-precision reference cases
+python -m pytest tests/python                 # 65 tests, incl. 3,248 high-precision reference cases
 python -m geelam.validate --n 20000             # independent validation, see below
 ```
 
@@ -87,21 +87,35 @@ Status codes used throughout the documentation:
 
 | # | claim | status | evidence | check it with |
 |---|---|---|---|---|
-| 1 | Correct to the conditioning floor of the inputs on every problem class tested: no unsolved problem, no error beyond max(1e-8, 10κ), in 2.6 million constructed problems (3.7 million solutions). A targeted search of 416,000 further problems at the solver's thresholds and feature combinations found one defect, in a corner none of those sets covered (nearly coincident endpoints, short way, near-parabolic time: `not_converged`). It is fixed and has its own regression set; versions before the fix fail there. | [M] | `docs/validation.md`, `results/accuracy_all_m2.csv`, `docs/failure_analysis.md` §4 | `python -m geelam.validate`; level 3 for the full count; `validation/hunt.py` |
+| 1 | No unsolved problem and no error beyond max(1e-8, 10κ), where κ is the conditioning floor of the inputs, in 2.6 million constructed problems (3.7 million solutions). A targeted search of 416,000 further problems at the solver's thresholds and feature combinations found one defect, in a corner none of those sets covered (nearly coincident endpoints, short way, near-parabolic time: `not_converged`). It is fixed and has its own regression set; versions before the fix fail there. | [M] | `docs/validation.md`, `results/accuracy_all_m2.csv`, `docs/failure_analysis.md` §4 | `python -m geelam.validate`; level 3 for the full count; `validation/hunt.py` |
 | 2 | Median relative velocity error 3.3e-16, median error 1.06 κ. Worst cases: 5e-14 on 1M zero-rev problems, 7.3e-10 on multi-rev (an ill-conditioned problem, κ = 5.4e-10; 7.8e-11 before the near-parabolic fix); the largest ratio is 64.5 κ, in a family whose largest error is 7.3e-13 | [M] | `docs/validation.md` §3, `results/kappa_ratio.txt` | `validation/kappa_ratio.py` |
 | 3 | The references are independent of g-lam: two formulations (Lancaster/Izzo at 60 digits; universal variables at 80) agree bit for bit on 64,000 problems; the constructed-problem references use a third route (Kepler's equation forward) | [M] | `docs/reference_independence.md` | `validation/run_uvref.sh` |
 | 4 | Existence decisions for multi-revolution problems are correct wherever the double inputs decide them. On the tight near-minimum set, every decision that differs from the 50-digit reference has a time of flight within 4.4e-16 (2 ulps) of T_min. None differs beyond 1e-15. | [M] | `docs/validation.md`, `results/tight_existence.txt` | `ctest -R branches`; `pytest -k minimum_tof`; `validation/tight_existence.py` |
-| 5 | Exact first and second derivatives, validated against independent 60-digit finite differences on 55,000 solutions in five families. Median error is 7e-16 (J) and 2e-15 (H); no failures. The large worst cases are the problems' own conditioning (within 0.4–4.2× a derivative conditioning floor). The exception is H at very short chords, which degrades as about 5·ε·R/c (a stated limitation). | [M] | `docs/sensitivities.md`, `results/sensitivities_validation.txt`, `results/sens_conditioning.txt` | `validation/sens_validate.py`, `validation/sens_condition.py` |
+| 5 | Exact first and second derivatives, validated against independent 60-digit finite differences on 55,000 solutions in five families. Median error is 7e-16 (J) and 2e-15 (H); every solution returned finite derivatives. With 1.0 the largest errors (J 6.0e-5, H 0.42; 2.0: J 4.2e-11, H 0.42) are in the near-singular family and are the problems' own conditioning: the worst cases there and in the multi-rev family are within 0.4–4.2× a derivative conditioning floor. In the other three families H is not at its floor (worst ratios 3,536× zero-rev, 4,473× hyperbolic, 109,224× extreme TOF; J 480×, 67×, 7.5×), but those errors are small: at most 1.5e-12, and 1.2e-9 at extreme TOF. H at very short chords degrades as about 5·ε·R/c (a stated limitation). | [M] | `docs/sensitivities.md`, `results/sensitivities_validation.txt`, `results/sens_conditioning.txt` | `validation/sens_validate.py`, `validation/sens_condition.py` |
 | 6 | On one Apple M2 core, in the same harness and with the same compiler, g-lam is the fastest of the solvers that solve every problem (including EXCALI, the one other such solver, which takes 1.15–2.1× g-lam's time): on every constructed set under GCC, and on all but three under clang (ivLam1, zero-rev only with a 68 MB table, is 2–10% faster on near-parabolic, near-0° and near-180°). It is fastest on every multi-revolution set (1.3–1.7× ahead) and on 37 of 40 real-body scenario slices. Faster times by solvers that decline many problems (ivLam1/ivLam2 on long-TOF and near-same) are reported with their failure rates. | [M] (M2 only) | `docs/benchmark_fairness.md` §7, `docs/scenarios.md` §2, `results/timing_same_m2.csv` | `validation/run_timing_same.sh`; x86 is **[O]** |
 | 7 | The speed comes from the starting-guess tables; the accuracy from the time-of-flight formula and the cancellation-free geometry; the robustness from the bracket, the stopping test and the compact table domain | [M] | `docs/ablation.md` | `build_abl.sh && validation/run_ablation.sh` |
 | 8 | The tables generalise: no failure far outside their fitted domain (TOF ratios 1e-9 to 1e18, radius ratios 1e±6, M up to 1e8) | [M] | `docs/generalisation.md` | `validation/run_extreme_refs.sh` |
 | 9 | T_min(M) > Mπ, so `solve_all` and `max_revolutions` need at most one existence test | [P] (classical) | `docs/tmin_bound.md` | `validation/verify_tmin.py` |
 | 10 | Competitor failures are real, not harness artefacts | [M] | `docs/failure_analysis.md`, `docs/benchmark_fairness.md` §3 | `validation/fidelity_lamberthub.py`, `crosscheck_pip.py` |
 | 11 | Thread-safe | [M] | `tests/cpp` suite `threads` (also under ThreadSanitizer in CI), `tests/python` | `ctest -R threads` |
-| 12 | Works on Linux, macOS and Windows with GCC, Clang and MSVC | [M] GitHub Actions on every push (`ci.yml`; results in the repository's Actions tab), 11 jobs: Ubuntu GCC and Clang, macOS (Apple Silicon) Clang, Windows MSVC, ASan/UBSan and TSan, Python 3.9/3.12/3.13 on all three OSes, Octave MEX. Intel macOS is not covered | `.github/workflows/ci.yml` | CI logs |
+| 12 | Works on Linux, macOS and Windows with GCC, Clang and MSVC | [M] GitHub Actions on every push (`ci.yml`; results in the repository's Actions tab), 13 jobs: Ubuntu GCC and Clang (each also with AVX2), macOS (Apple Silicon) Clang, Windows MSVC, ASan/UBSan and TSan, Python 3.9 and 3.13 on Linux and 3.12 on macOS and Windows, Octave MEX. Intel macOS is covered only by the release workflow, which builds the wheel and runs the Python tests and a short `geelam.validate` | `.github/workflows/ci.yml` | CI logs |
 | 13 | Robustness is **shared**, not unique: of 20 other open solvers benchmarked, EXCALI (2026) also has zero failures on the stress sets and on all 2.6 M constructed problems. g-lam's worst-case errors are smaller (5.0e-14 vs 5.7e-9 on 1 M typical zero-rev problems) and, unlike EXCALI, it provides derivatives | [M] | `docs/solver_survey.md`, `results/survey/` | `validation/fetch_baselines.sh && ./build_survey.sh && tools/run_survey.sh` (minutes) and `tools/run_survey_val.sh` (2.6 M sets) |
 | 14 | Optional plane normal: the direction axis, and the transfer plane for antipodal endpoints, where the answer equals the limit of nearly antipodal transfers in that plane | [M] | `docs/usage.md`, `docs/limitations.md` §2.1 | `ctest -R plane` |
 | 15 | Any units: exact power-of-two rescaling of length and time, bit-identical results for typical units; unrepresentable answers are reported, never returned as inf | [M] | `docs/usage.md` (Units) | `ctest -R units` |
+
+Claims 1, 2, 5–8 and 13 were established with 1.0 or earlier. For 2.0:
+
+| # | claim | status | evidence | check it with |
+|---|---|---|---|---|
+| 16 | On the 36 reference sets 2.0 has no error above 1e-8, no wrong existence decision, and returns the same bits for single and batch calls | [M] | `results/v2/accuracy.txt` | `bash validation/v2/run.sh` |
+| 17 | `error_estimate` is above the true error on all 1.4 million solutions of those sets | [M], not proved | `results/v2/error_estimate.txt` | `bash validation/v2/run.sh`; `ctest -R error_estimate` |
+| 18 | On one Apple M2 core, with Clang and with GCC, 2.0 is the fastest solver per call on 53 of 54 timing sets (with Clang level with ivLam1 on longtof). On the other, nearsame, only solvers that decline 69% of the problems are faster | [M] | `docs/results_v2.md` §1–2, `results/v2/timing_same_m2.csv`, `survey_time.csv` | `validation/v2/campaign_timing.sh` |
+| 19 | No failure (error above 1e-8, unsolved, or wrong existence) on 2.6 million constructed problems, 29 stress sets and 22 mission scenarios | [M] | `docs/results_v2.md` §4, `results/v2/accuracy_all_m2.csv` | `validation/v2/campaign_accuracy.sh` |
+| 20 | The targeted search on 336,784 new problems found no failure in the final code. An earlier run of it found two defects, now fixed | [M] | `results/hunt/hunt_summary_v2_final_20261228.txt`, `docs/failure_analysis.md` §5 | `validation/hunt.py` |
+| 21 | 2.0 is faster than 1.0 on x86-64: single calls 11–39%, batches 3.0–6.2 times, on three server processors | [M], shared cloud machines | `results/v2/x86_speed.txt` | `validation/v2/versions/run.sh` |
+| 22 | Jacobians near 0° and 180° (1e-7 to 0.05 rad) at radius ratios up to 1e18, and at chords down to 1e-9, are accurate to 1.3e-12 in every block (3,240 problems), and the velocities returned with them are within `error_estimate` | [M] | `results/v2/sens_extreme.txt` | `python validation/sens_extreme.py`; `ctest -R sens_extreme` |
+| 23 | The safeguarded solver stays within `error_estimate` for nearly coincident endpoints, with and without FMA (5.3 million answers each) | [M], not proved | `results/v2/backup_solver.txt` | `validation/v2/backup_solver.cpp`; `ctest -R backup` |
+| 24 | `solve_all` returns the bits of `solve` in any units | [M] | `tests/cpp` suite `same_bits` | `ctest -R same_bits` |
 
 ## Where to look hardest
 
@@ -110,12 +124,13 @@ Areas where a solver is most likely to go wrong, and where independent eyes help
   r1 (chord ≪ |r|); one radius much larger than the other.
 - **Time edges:** times of flight just above the multi-revolution minimum; extremely short
   hyperbolic and extremely long elliptic transfers; M from 1 to 1e8.
+- **The 2.0 core:** x86-64 with AVX2 (unit tests only), problems next to the edges of the
+  starting-guess table (T near 2^−12 and 2^41), and any problem whose error exceeds `error_estimate`.
 - **The 1.0 additions:** the plane normal (antipodal and polar transfers) and extreme units
   (positions, times or mu far from 1, including subnormal mu).
 - **Platforms:** x86-64 Linux and Windows, where correctness has been checked only in CI (and
-  the 2.73 M accuracy run on a GitHub Windows machine, `results/windows_github/`) and speed not
-  at all yet; Linux on ARM,
-  Intel AVX-512 and Intel Macs, which nobody has run; speed on your own hardware relative to the
+  the 2.73 M accuracy run on a GitHub Windows machine, `results/windows_github/`) and speed only
+  against 1.0; Linux on ARM; the AVX-512 code, which nobody has run; Intel Macs, which only the release build covers; speed on your own hardware relative to the
   solvers you use.
 - **Derivatives:** first and second derivatives against your own finite differences, especially
   near the minimum time and at short chords (the known H limitation).
@@ -126,7 +141,8 @@ Reports of any of the following are bugs, and we want them (open an issue with t
 printed with 17 significant digits):
 - a problem where g-lam's error exceeds max(1e-8, 10κ), where κ is computed with
   `geelam.validate.conditioning`;
-- a `not_converged` status;
+- a `not_converged` status, except from `sensitivities` at times of flight outside about 1e-76 to 1e24 of the time scale
+  (`docs/limitations.md` §4);
 - a multi-revolution solution that exists, per `reference_solution`, but which g-lam reports
   as `no_solution`, for a time of flight more than 1e-12 relative above the minimum;
 - different results from the same inputs on different threads;

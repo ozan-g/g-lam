@@ -1,0 +1,29 @@
+g-lam 2.0 timing. Apple M2, one performance core, 2026-12-28, macOS 27.2.1, Apple clang version 21.0.0 (clang-2100.1.1.101); Fortran: gfortran 16.2; -O3 -mcpu=native.
+CPU cycles per solve (proc_pid_rusage), minimum over interleaved passes. Unlike wall-clock time, cycles do not depend on clock speed or on other programs' load.
+At this core's maximum of about 3.5 GHz, 100 cycles = 29 ns. Every solver but '2 batch' is called one problem at a time.
+ivLam1 on longtof and ivLam1/ivLam2 on nearsame decline 65-69% of the problems (docs/benchmark_fairness.md); those times are mostly refusals.
+Inputs: data/time_<set>.bin. Harness: private development copy of src/survey/bench_survey.cpp reading CPU cycles.
+
+3 passes, CPU cycles per solve (minimum); multi-rev columns: both solutions
+                      main hyperboli   longtof  nearpara     near0   near180   near360  nearsame     mrev1    mrev20  mrev1000
+g-lam 2                304       296       264       291       289       296       286       366       683       576       571
+g-lam 1.0              378       330       324       363       377       381       345       585       967       838       833
+izzo                   497       337       580       523       499       469       504       585      1288      1235      1234
+gooding                997       845       957      1116       970       912       968       870      2273      2213      5125
+ivlam2                 588       583       654       558       600       597       571       325      1341      1302      1296
+ccs                    665       662       557       502       665       679       623      1631      1256      1703      1701
+excali                 666       707       593       605       687       660       629       677      1275      1395      1389
+g-lam 2 batch          123       129       118       128       119       123       123       204       446       466       466
+izzo_lean              496       335       581       520       498       468       502       584         -         -         -
+gooding_cpp            991       836       944      1100       964       903       960       862         -         -         -
+ivlam1_hires           403       427       268       324       358       366       348       185         -         -         -
+
+Fastlambert (scalar API), same harness, single run, cycles: main 645, hyperbolic 630, longtof 686, nearpara 564, near0 605, near180 653, near360 641, nearsame 778
+
+g-lam 1.0 / 2.0 through the public API, one branch per call for multi-rev:
+  single: main 401 / 304, hyperbolic 356 / 295, nearpara 383 / 294, longtof 350 / 263, near0 401 / 290, near180 402 / 295, near360 370 / 285, nearsame 610 / 365, mrev1 999 / 610, mrev20 866 / 564
+  batch, one thread: main 406 / 124, hyperbolic 358 / 130, nearpara 389 / 130, longtof 354 / 118, near0 406 / 119, near180 407 / 123, near360 375 / 123, nearsame 615 / 204, mrev1 1003 / 223, mrev20 870 / 233
+
+Derivatives and error estimate, main set, cycles: solve 296, solve + first derivatives 981, + error estimate 1052
+
+Python batch, wall clock, 400,000 random problems: 39.2 ns per problem on one thread, 12.2 ns on four; one call at a time: 3.7 us

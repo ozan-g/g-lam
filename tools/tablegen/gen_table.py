@@ -1,110 +1,149 @@
-"""Generate the initial-guess coefficient table for the fast Lambert solver.
+"""Generate include/glam/guess_table.hpp, the starting guess for the zero-revolution solver.
 
-Zero-revolution problem in Izzo's non-dimensional form: given lambda in (-1,1)
-and T > 0, find x such that T(x; lambda) = T.  T1 = 2/3 (1 - lambda^3) is the
-parabolic time (x = 1).
+Izzo's non-dimensional form: given lambda in (-1, 1) and T > 0, find x such that T(x; lambda) = T.
+The table stores w = 1 + x (so that x -> -1 keeps its precision) as polynomials of degree 5 x 5 in
+  u = lambda / (1 + sigma), sigma = sqrt(1 - lambda^2)   (tan(asin(lambda) / 2), smooth at both ends)
+  T itself, inside each power of two [2^e, 2^(e+1)).
+Row e is read from the exponent bits of T, so a scale range of 2^53 needs no logarithm, cube root or
+division. Within a row the cells are found adaptively: bins of sigma^2 (32 for each sign of lambda) are
+merged while one polynomial meets the tolerance, and a cell is split into 2, 4 or 8 parts in T where the
+surface bends too fast (lambda -> -1 with T = 2 ... 4, where T(x) has a near-kink at x = 0).
 
-Two regions, chosen so the runtime guess needs no acos/log:
-  short (T <= T1, x >= 1):  c = T/T1 in (0,1],        target k = (x-1) c/(1-c)
-  rest  (T >  T1, x <  1):  c = (T1/T)^(1/3) in (0,1), target h = sqrt(1+x)/c
-Lambda coordinate p, three bands:
-  inner  |lambda| <= 0.8:  p = lambda
-  outer+ lambda  >  0.8:   p = sigma = sqrt(1-lambda^2)
-  outer- lambda  < -0.8:   p = sigma
-Each (band, region) is split into cells; each cell holds a degree-D x D
-polynomial in local coordinates (s, t) in [-1,1]^2, monomial basis, stored
-row-major as coef[i][j] * s^i * t^j.
+The tolerance is LIM = 7.5e-5 times the scale on which T(x) varies, small enough for one quartic step.
+Lookup:  m = cell_index[32 (lambda < 0) + floor(32 sigma^2)][e - E0];  cell = (m >> 2) + (3 top mantissa bits of T >> (3 - (m & 3)))
+Cell:    centre and 1/half-width of u, the same for T, then the coefficients of s^i t^j at [4 + 6 i + j].
 
-Usage: python gen_table.py <out.hpp>
+Usage: python gen_table.py <out.hpp>        (about 15 s on 7 cores)
 """
 import sys
+import warnings
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+from numpy.polynomial import chebyshev as C, polynomial as P1
 
-sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from refsolve import solve_eps  # noqa: E402
-
-D = 5  # polynomial degree per axis
-
-BANDS = {
-    # inner band coordinate t = lambda / (1 + sigma) = tan(asin(lambda)/2): it removes the
-    # square-root singularity of the solution at lambda = +-1 that limits polynomial fits in lambda
-    # (|lambda| <= 0.8 <=> |t| <= 0.5)
-    "inner": dict(edges=[-0.5 + 0.125 * i for i in range(9)], lam=lambda t: 2 * t / (1 + t * t)),
-    "outp": dict(edges=[0.03, 0.05, 0.08, 0.12, 0.2, 0.3, 0.45, 0.6], lam=lambda p: np.sqrt(1 - p * p)),
-    "outm": dict(edges=[0.03, 0.05, 0.08, 0.12, 0.2, 0.3, 0.45, 0.6], lam=lambda p: -np.sqrt(1 - p * p)),
-}
-REGIONS = {
-    "short": dict(edges=[1e-3, 0.05, 0.2, 0.5, 1.0],
-                  T=lambda l, c: 2 / 3 * (1 - l ** 3) * c,
-                  f=lambda l, c, e: (e - 2) * c / (1 - c)),
-    "rest": dict(edges=[1e-4, 0.05, 0.2, 0.45, 0.75, 1.0],
-                 T=lambda l, c: 2 / 3 * (1 - l ** 3) / c ** 3,
-                 f=lambda l, c, e: np.sqrt(e) / c),
-}
+D = 5
+NS = 32               # bins of sigma^2 for each sign of lambda
+E0, E1 = -12, 40      # powers of two of T
+LIM = 7.5e-5
+EXTRA = (0, 1, 2)     # rows allowed to split a bin into 4 or 8 parts in T
 
 
-def cheb(n):
-    return np.cos(np.pi * (np.arange(n) + 0.5) / n)
+def tof(lam, s2, x, w):
+    """T(x), w = 1 + x given separately. Battin's series near the parabola, closed form elsewhere."""
+    y = np.sqrt(s2 + lam * lam * x * x)
+    lx = lam * x
+    eta = np.where(lx > 0, s2 / (y + np.abs(lx)), y - lx)
+    E = (1 - x) * w
+    oml = np.where(lam > 0, s2 / (1 + lam), 1 - lam)
+    S = 0.5 * (oml - x * eta)
+    near = (x > 0) & (np.abs(S) < 0.3)
+    Sb = np.where(near, S, 0)
+    F = t = np.ones_like(S)
+    for k in range(60):
+        t = t * (3 + k) / (2.5 + k) * Sb
+        F = F + t
+    aE = np.maximum(np.abs(E), 1e-300)
+    z = np.sqrt(aE)
+    psi = np.where(E > 0, np.arctan2(eta * z, x * eta + lam), np.arcsinh(np.minimum(eta * z, 1e300)))
+    return np.where(near, 0.5 * (eta**3 * 4 / 3 * F + 4 * lam * eta), (psi / z - x + lam * y) / np.where(E > 0, aE, -aE))
 
 
-def fit_cell(band, reg, a, b, c, d):
-    # sample on Chebyshev nodes, pulled slightly inside so endpoints (c = 1) are safe
-    ns = cheb(D + 3)
-    S, Tt = np.meshgrid(ns, ns, indexing="ij")
-    P = (a + b) / 2 + (b - a) / 2 * S.ravel()
-    C = (c + d) / 2 + (d - c) / 2 * Tt.ravel()
-    lam = band["lam"](P)
-    E = solve_eps(lam, reg["T"](lam, C))
-    F = reg["f"](lam, C, E)
-    V = np.polynomial.polynomial.polyvander2d(S.ravel(), Tt.ravel(), [D, D])
-    co = np.linalg.lstsq(V, F, rcond=None)[0]
-    return co.reshape(D + 1, D + 1)
+def root(u, T):
+    """w = 1 + x at (u, T) by bisection in log w, and the scale of the tolerance there."""
+    lam, sig = 2 * u / (1 + u * u), (1 - u * u) / (1 + u * u)
+    s2 = sig * sig
+    lo, hi = np.full(T.shape, -60.0), np.full(T.shape, 60.0)
+    for _ in range(64):
+        m = 0.5 * (lo + hi)
+        big = tof(lam, s2, np.expm1(m), np.exp(m)) > T
+        lo, hi = np.where(big, m, lo), np.where(big, hi, m)
+    m = 0.5 * (lo + hi)
+    w, x = np.exp(m), np.expm1(m)
+    y = np.sqrt(s2 + lam * lam * x * x)
+    return w, np.minimum(1, y) ** 0.75 * np.where(x < 0, w, np.maximum(1, x))
 
 
-def main():
-    out = sys.argv[1]
-    # flat layout: table index = band*2 + region (band: inner=0, outp=1, outm=2; region: short=0, rest=1)
-    # cells of a table are stored row-major [pcell][ccell]; every table is padded to NP x NC = 8 x 5 cells
-    NP, NC = 8, 5
-    coefs = np.zeros((3 * 2 * NP * NC, (D + 1) ** 2))
-    for bi, (bname, band) in enumerate(BANDS.items()):
-        for ri, (rname, reg) in enumerate(REGIONS.items()):
-            pe, ce = band["edges"], reg["edges"]
-            for i in range(len(pe) - 1):
-                for j in range(len(ce) - 1):
-                    co = fit_cell(band, reg, pe[i], pe[i + 1], ce[j], ce[j + 1])
-                    coefs[((bi * 2 + ri) * NP + i) * NC + j] = co.ravel()
-    def edges_arr(name, e, n):
-        e = list(e) + [e[-1]] * (n + 1 - len(e))
-        mid = [(e[i] + e[i + 1]) / 2 for i in range(n)]
-        ih = [2 / (e[i + 1] - e[i]) if e[i + 1] > e[i] else 0.0 for i in range(n)]
-        return [f"inline constexpr double {name}_mid[{n}] = {{{', '.join(repr(float(v)) for v in mid)}}};",
-                f"inline constexpr double {name}_ih[{n}] = {{{', '.join(repr(float(v)) for v in ih)}}};"]
-    L = ["// Generated by tools/tablegen/gen_table.py. Do not edit.", "#pragma once", "",
-         "namespace glam_table {", f"inline constexpr int D = {D};", f"inline constexpr int NP = {NP}, NC = {NC};"]
-    L += edges_arr("inner_t", BANDS["inner"]["edges"], NP)
-    # lambda-coordinate inner edges, still used by the multi-rev tables (xm_table, branch_table)
-    L += edges_arr("inner_p", [-0.8, -0.4, 0.0, 0.4, 0.8], 4)
-    L += edges_arr("outer_s", BANDS["outp"]["edges"], NP)
-    L.append(f"inline constexpr int outer_ne = {len(BANDS['outp']['edges']) - 2};")
-    L.append(f"inline constexpr double outer_ce[{len(BANDS['outp']['edges']) - 2}] = {{{', '.join(repr(float(v)) for v in BANDS['outp']['edges'][1:-1])}}};")
-    # the multi-rev tables keep the original sigma edges
-    L += edges_arr("outer_p", [0.03, 0.08, 0.2, 0.6], 4)
-    L += edges_arr("short_c", REGIONS["short"]["edges"], NC)
-    L += edges_arr("rest_c", REGIONS["rest"]["edges"], NC)
-    # interior cell edges, used at runtime to find the cell (count of edges <= value)
-    for nm in ("short", "rest"):
-        e = REGIONS[nm]["edges"][1:-1]
-        L.append(f"inline constexpr int {nm}_ne = {len(e)};")
-        L.append(f"inline constexpr double {nm}_ce[{len(e)}] = {{{', '.join(repr(float(v)) for v in e)}}};")
-    L.append(f"alignas(64) inline constexpr double coef[{coefs.shape[0]}][{coefs.shape[1]}] = {{")
-    L.append(",\n".join("  {" + ", ".join(repr(float(v)) for v in row) + "}" for row in coefs))
-    L.append("};")
-    L.append("}  // namespace glam_table")
-    open(out, "w").write("\n".join(L) + "\n")
-    print("wrote", out, coefs.shape)
+CHEB2POLY = np.array([np.pad(C.cheb2poly(np.eye(D + 1)[i]), (0, D + 1))[:D + 1] for i in range(D + 1)])
+
+
+def urange(i, n):
+    """u interval of the sigma^2 bins i ... i + n - 1."""
+    a = (i % NS) / NS
+    f = [np.sqrt(max(0, 1 - q)) / (1 + np.sqrt(q)) * (1 if i < NS else -1) for q in (a, a + n / NS)]
+    return sorted(f)
+
+
+def fit(u0, u1, t0, t1):
+    """Weighted least squares on Chebyshev nodes; returns (max error / tolerance scale, float32 coefficients)."""
+    k = np.cos(np.pi * (np.arange(9) + 0.5) / 9)
+
+    def at(P, Q):
+        return root(0.5 * (u0 + u1) + 0.5 * (u1 - u0) * P, 0.5 * (t0 + t1) + 0.5 * (t1 - t0) * Q)
+
+    P, Q = np.meshgrid(k, k, indexing="ij")
+    w, sc = at(P, Q)
+    A = C.chebvander2d(P.ravel(), Q.ravel(), [D, D]) / sc.ravel()[:, None]
+    c = np.linalg.lstsq(A, (w / sc).ravel(), rcond=None)[0].reshape(D + 1, D + 1)
+    co = np.float32(CHEB2POLY.T @ c @ CHEB2POLY)
+    g = np.linspace(-1, 1, 12) * (1 - 1e-9)
+    P, Q = np.meshgrid(g, g, indexing="ij")
+    w, sc = at(P, Q)
+    e = np.abs(P1.polyval2d(P, Q, co.astype(float)) - w) / sc
+    return (np.where(np.isfinite(e), e, 1e9).max() if np.isfinite(co).all() else 1e9), co
+
+
+def row(e):
+    """Cells [(first bin, bins, shift, [(error, coefficients)])] of one power of two, fewest cells first."""
+    warnings.filterwarnings("ignore")
+
+    def best(i, n):
+        here = None
+        for s in range(0, 4 if n == 1 and e in EXTRA else 2):
+            r = [fit(*urange(i, n), 2.0**e * (1 + j / 2**s), 2.0**e * (1 + (j + 1) / 2**s)) for j in range(2**s)]
+            err = max(q[0] for q in r)
+            if err < LIM or n == 1:
+                here = (2**s, [(i, n, s, r)])
+            if err < LIM or (n > 1 and err > LIM * 60 * 30 ** (1 - s)):
+                break
+        if n == 1 or (here and here[0] == 1):
+            return here
+        a, b = best(i, n // 2), best(i + n // 2, n // 2)
+        return here if here and here[0] <= a[0] + b[0] else (a[0] + b[0], a[1] + b[1])
+
+    return best(0, NS)[1] + best(NS, NS)[1]
+
+
+def num(v):
+    s = f"{float(np.float32(v)):.9g}"
+    return (s if "." in s or "e" in s else s + ".") + "f"
+
+
+def main(out):
+    with ProcessPoolExecutor(7) as ex:
+        rows = list(ex.map(row, range(E0, E1 + 1)))
+    cells, index, over = [], np.zeros((2 * NS, E1 - E0 + 1), dtype=int), 0
+    for k, r in enumerate(rows):
+        for i, n, s, parts in r:
+            index[i:i + n, k] = 4 * len(cells) + s
+            u0, u1 = urange(i, n)
+            for j, (err, co) in enumerate(parts):
+                t0, t1 = 2.0 ** (E0 + k) * (1 + j / 2**s), 2.0 ** (E0 + k) * (1 + (j + 1) / 2**s)
+                cells.append([(u0 + u1) / 2, 2 / (u1 - u0), (t0 + t1) / 2, 2 / (t1 - t0), *co.ravel()])
+                over += err > LIM
+    assert index.max() < 65536
+    print(f"{len(cells)} cells, {(len(cells) * 160 + index.size * 2) / 1024:.1f} KB; {over} cells above the tolerance (they cost a second step)")
+    L = ["// Generated by tools/tablegen/gen_table.py. Do not edit.", "#pragma once", "", "#include <cstdint>", "", "namespace glam_table {",
+         f"inline constexpr int E0 = {E0}, E1 = {E1};  // powers of two of T",
+         "// 4 * first cell + log2(parts in T), by sign of lambda and sigma^2, and by exponent of T",
+         f"inline constexpr std::uint16_t cell_index[{2 * NS}][{E1 - E0 + 1}] = {{"]
+    L += ["    {" + ", ".join(map(str, r)) + "}," for r in index]
+    L += ["};", "// centre and 1/half-width of u and of T, then w = 1 + x as coefficients of s^i t^j",
+          f"alignas(64) inline constexpr float cell[{len(cells)}][40] = {{"]
+    L += ["    {" + ", ".join(map(num, c)) + "}," for c in cells]
+    L += ["};", "}  // namespace glam_table", ""]
+    open(out, "w").write("\n".join(L))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1])

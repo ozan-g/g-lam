@@ -167,6 +167,94 @@ def test_errors(kwargs, exc):
         geelam.solve(**args)
 
 
+@pytest.mark.parametrize("big", [2**31, 2**32, 2**32 + 1, -2**31 - 1, -2**32, 2**100, 10**400])
+def test_integers_beyond_c_int(big):
+    """ctypes keeps the low 32 bits of an integer: M = 2**32 + 1 was once solved as M = 1."""
+    r1, r2 = [1, 0, 0], [0, 1.2, 0.1]
+    a, b, t = np.tile(r1, (2, 1)), np.tile(r2, (2, 1)), np.full(2, 60.0)
+    calls = [lambda: geelam.solve(r1, r2, 60.0, M=big), lambda: geelam.solve(a, b, t, M=big), lambda: geelam.solve(a, b, t, nthreads=big),
+             lambda: geelam.solve_all(r1, r2, 60.0, Mmax=big), lambda: geelam.minimum_tof(r1, r2, big),
+             lambda: geelam.sensitivities(r1, r2, 60.0, M=big), lambda: geelam.sensitivities(a, b, t, M=big),
+             lambda: geelam.sensitivities(a, b, t, nthreads=big)]
+    for f in calls:
+        with pytest.raises(geelam.InvalidInputError):
+            f()
+
+
+def test_largest_c_int():
+    with pytest.raises(geelam.NoSolutionError):
+        geelam.solve([1, 0, 0], [0, 1.2, 0.1], 60.0, M=2**31 - 1)
+    assert len(geelam.solve_all([1, 0, 0], [0, 1.2, 0.1], 60.0, Mmax=2**31 - 1)) > 3
+
+
+def _entry_points(**kw):
+    """Every function that takes a direction or positions, single and batch: f(r1, r2, tof)."""
+    return [lambda a, b, t: geelam.solve(a, b, t, **kw), lambda a, b, t: geelam.solve_all(a, b, t, **kw),
+            lambda a, b, t: geelam.sensitivities(a, b, t, **kw), lambda a, b, t: geelam.max_revolutions(a, b, t, **kw),
+            lambda a, b, t: geelam.minimum_tof(a, b, 1, **kw)]
+
+
+@pytest.mark.parametrize("bad", ["no", "False", "true", "", 2, -1, 0.5, None, [True], np.array([True, False])])
+def test_retrograde_must_be_a_flag(bad):
+    """Any non-empty string once counted as true, so retrograde="no" solved the retrograde problem."""
+    r1, r2 = [1, 0, 0], [0, 1.2, 0.1]
+    a, b = np.tile(r1, (2, 1)), np.tile(r2, (2, 1))
+    for f in _entry_points(retrograde=bad):
+        with pytest.raises(geelam.InvalidInputError, match="retrograde"):
+            f(r1, r2, 60.0)
+    for f in (geelam.solve, geelam.sensitivities):
+        with pytest.raises(geelam.InvalidInputError, match="retrograde"):
+            f(a, b, 60.0, retrograde=bad)
+
+
+def test_retrograde_accepted_forms():
+    r1, r2 = [1, 0, 0], [0, 1.2, 0.1]
+    pro, retro = geelam.solve(r1, r2, 2.0)[0], geelam.solve(r1, r2, 2.0, retrograde=True)[0]
+    assert not np.array_equal(pro, retro)
+    for v, want in ((False, pro), (0, pro), (np.False_, pro), (True, retro), (1, retro), (np.True_, retro), (np.int64(1), retro)):
+        assert np.array_equal(geelam.solve(r1, r2, 2.0, retrograde=v)[0], want)
+
+
+@pytest.mark.parametrize("make", [
+    lambda x: np.asarray(x) + 0j, lambda x: np.asarray(x).astype(np.complex64), lambda x: [np.complex128(v) for v in x],
+    lambda x: [x[0], x[1], complex(x[2])], lambda x: np.ma.array(x, mask=[0, 1, 0]), lambda x: [10**400, 0, 0],
+    lambda x: (0.5, 0.5, 10**400), lambda x: np.array([10**400, 0, 0], dtype=object)])
+def test_values_float_would_change(make, recwarn):
+    """Complex numbers lost their imaginary part, batches ignored masks, and 10**400 raised OverflowError."""
+    r1, r2 = [1.0, 0.0, 0.0], [0.0, 1.2, 0.1]
+    for f in _entry_points():
+        for a, b in ((make(r1), r2), (r1, make(r2))):
+            with pytest.raises(geelam.InvalidInputError):
+                f(a, b, 60.0)
+    x = make(r1)
+    batch = np.ma.vstack([x, x]) if isinstance(x, np.ma.MaskedArray) else np.array([x, x]) if isinstance(x, np.ndarray) else [x, x]
+    for bad in (batch, [x, x]):
+        for f in (geelam.solve, geelam.sensitivities):
+            for a, b in ((bad, [r2, r2]), ([r1, r1], bad)):
+                with pytest.raises(geelam.InvalidInputError):
+                    f(a, b, 60.0)
+    with pytest.raises(geelam.InvalidInputError):
+        geelam.solve(r1, r2, 60.0, plane_normal=x)
+    assert len(recwarn) == 0
+
+
+@pytest.mark.parametrize("bad", [10**400, 1 + 0j, np.complex128(1), np.array(1 + 0j), np.ma.masked])
+def test_scalars_float_would_change(bad, recwarn):
+    r1, r2 = [1, 0, 0], [0, 1.2, 0.1]
+    a, b = np.tile(r1, (2, 1)), np.tile(r2, (2, 1))
+    for f in (lambda: geelam.solve(r1, r2, bad), lambda: geelam.solve(r1, r2, 1.0, mu=bad), lambda: geelam.solve(a, b, bad),
+              lambda: geelam.solve(a, b, 1.0, mu=bad), lambda: geelam.solve(r1, r2, 1.0, M=bad), lambda: geelam.sensitivities(a, b, bad)):
+        with pytest.raises(geelam.InvalidInputError):
+            f()
+    assert len(recwarn) == 0
+
+
+def test_masked_array_without_masked_entries():
+    a, b = np.ma.array([[1.0, 0, 0]] * 2), np.array([[0, 1.2, 0.1]] * 2)
+    assert np.array_equal(geelam.solve(a, b, 1.0)[0], geelam.solve(a.data, b, 1.0)[0])
+    assert np.array_equal(geelam.solve(a[0], b[0], 1.0)[0], geelam.solve(a.data[0], b[0], 1.0)[0])
+
+
 def test_error_hierarchy_and_messages():
     with pytest.raises(geelam.DegenerateGeometryError) as e:
         geelam.solve([1, 0, 0], [-2, 0, 0], 1.0)
@@ -178,6 +266,17 @@ def test_error_hierarchy_and_messages():
         geelam.solve([[1, 0, 0]], [[0, 1, 0], [0, 1, 0]], 1.0)
     assert geelam.NoSolution is geelam.NoSolutionError
     assert geelam.status_string(geelam.OK) == "ok"
+
+
+@pytest.mark.parametrize("k", [-1.0, -2.0, 2.0, -3.3])
+def test_collinear_in_any_direction_is_degenerate(k):
+    r1 = 7000.0 * np.random.default_rng(180).standard_normal((1000, 3))
+    r2, tof = k * r1, np.full(1000, 8000.0)
+    _, _, st = geelam.solve(r1, r2, tof, mu=398600.4418)
+    assert (st == geelam.DEGENERATE_GEOMETRY).all()
+    assert (geelam.sensitivities(r1, r2, tof, mu=398600.4418, order=1)[-1] == geelam.DEGENERATE_GEOMETRY).all()
+    with pytest.raises(geelam.DegenerateGeometryError):
+        geelam.solve(r1[0], r2[0], 8000.0, mu=398600.4418)
 
 
 def test_batch_reports_status_per_problem():
@@ -215,6 +314,21 @@ def test_sensitivities_batch_matches_single():
     assert (st == 0).all() and np.array_equal(J[2], s[2]) and np.array_equal(H[2], s[3])
     v1, v2, J1, st1 = geelam.sensitivities(np.tile(r1, (5, 1)), np.tile(r2, (5, 1)), 2.0, order=1)
     assert same(J1[0], s[2])
+
+
+def test_error_estimate():
+    r1, r2, tof = np.array([1.0, 0.2, -0.1]), np.array([-0.4, 1.3, 0.25]), 2.7
+    v1, v2, J = geelam.sensitivities(r1, r2, tof, order=1)
+    e = geelam.error_estimate(r1, r2, tof, v1, v2, J)
+    c = geelam._core.lib.glam_error_estimate(*(np.ascontiguousarray(a).ctypes.data_as(geelam._core.D) for a in (r1, r2)), tof,
+                                             *(np.ascontiguousarray(a).ctypes.data_as(geelam._core.D) for a in (v1, v2, J)))
+    assert isinstance(e, float) and 0 < e < 1e-13 and abs(e / c - 1) < 1e-12
+    # batch, with one problem that has no solution (NaN)
+    t = np.array([2.7, -1.0, 2.7])
+    a, b = np.tile(r1, (3, 1)), np.tile(r2, (3, 1))
+    v1, v2, J, st = geelam.sensitivities(a, b, t, order=1)
+    E = geelam.error_estimate(a, b, t, v1, v2, J)
+    assert E.shape == (3,) and np.isnan(E[1]) and abs(E[0] / e - 1) < 1e-12 and E[0] == E[2]
 
 
 def test_mu_sensitivities_vs_finite_differences():

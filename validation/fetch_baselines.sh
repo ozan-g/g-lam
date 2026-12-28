@@ -26,6 +26,8 @@ clone https://github.com/Ossama-Abdelkhalik-Lab/ConfluentContour.git survey/Conf
 clone https://github.com/Ossama-Abdelkhalik-Lab/EXCALI.git survey/EXCALI 6e519442c420
 clone https://github.com/Ossama-Abdelkhalik-Lab/Exact-Solution-Comparison.git survey/Exact-Solution-Comparison 1827e073104b
 clone https://github.com/rodyo/FEX-Lambert.git survey/FEX-Lambert f220826e6ac6
+# added for g-lam 2.0 (December 2026): Fastlambert 0.2.0, MIT licence
+clone https://github.com/lundeen06/fastlambert.git fastlambert ffe5dfceb12e4a22f618dec096c644de1475985b
 mkdir -p ivlam2 ivlam250 ivlam1/code ivlam1/coeffs
 get https://zenodo.org/api/records/5196639/files/ivLamV2p41_738416p65617.zip/content ivlam2/ivlam2.zip \
     7deeb8611f109563a9c43a32c581c62ba35a596936556d219534a9334ff9b703

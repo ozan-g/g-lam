@@ -1,8 +1,8 @@
 # g-lam
 
 **A fast, robust solver for Lambert's problem, with exact first- and second-order derivatives.**
-It handles zero and multiple revolutions and returns every solution, with C++, C, Python and
-MATLAB interfaces.
+It handles zero and multiple revolutions, returns every solution, solves batches with vector
+instructions, and can estimate the error of each answer. C++, C, Python and MATLAB interfaces.
 
 Lambert's problem asks: which two-body orbit takes you from position **r1** to position **r2** in
 time **t**? It is the inner loop of mission design: porkchop plots, flyby-sequence searches,
@@ -14,7 +14,7 @@ import geelam
 v1, v2 = geelam.solve([5000, 10000, 2100], [-14600, 2500, 7000], tof=3600, mu=398600)   # km, s
 ```
 
-![g-lam 1.0 at a glance](docs/figures/at_a_glance.png)
+![g-lam 2.0 at a glance](docs/figures/at_a_glance.png)
 
 ## What g-lam is, and what it is not
 
@@ -24,37 +24,32 @@ single conic arc. It covers:
   existence queries;
 - exact derivatives of (v1, v2) with respect to (r1, r2, t), to first and second order, for
   gradient-based optimisation;
+- an estimate of the error of each answer;
 - prograde and retrograde motion, and any consistent units (tested over magnitudes from 1e-100 to 1e100).
 
-**How it compares.** We compared it with ten published solvers in one harness, with the same
-compiler and the same flags, and then with ten more in a wider survey of open solvers
-([docs/solver_survey.md](docs/solver_survey.md)):
-- **On one Apple M2 core** it was the fastest on typical problems. Among solvers with no
-  failures on a given test set, it was the fastest on every set and at every revolution count,
-  except for three zero-revolution sets under clang where ivLam1 is 2–10% faster (below).
-- **It had no failures beyond the conditioning floor of the inputs.** We tested 2.6 million
-  problems constructed from known orbits, plus 64,000 classic benchmark cases and 10
-  mission-scenario families. No other solver in the main comparison managed this. A later
-  search aimed at the solver's own thresholds found one defect in a corner those sets missed
-  (nearly coincident endpoints at a near-parabolic time: no answer returned); it is fixed
-  ([docs/failure_analysis.md](docs/failure_analysis.md) §4). In the
-  survey, one more solver also had no failures, on the 74,584 stress-set problems and on the
-  full 2.6 M: EXCALI (Abdelkhalik lab, 2026). The measurements for both are in
-  [docs/solver_survey.md](docs/solver_survey.md).
+**How it compares.** Version 2.0 was compared with 17 other solvers, for speed and accuracy, with
+the same inputs and compiler flags ([docs/results_v2.md](docs/results_v2.md)); how they were chosen:
+[docs/solver_survey.md](docs/solver_survey.md).
+- **Speed.** On one Apple M2 core, on all 54 timing sets, it is the fastest of the solvers timed that solve the whole set, built with
+  Clang or with GCC. With Clang the next fastest takes 1.12–2.15 times as long. Solvers that decline problems are not ranked: with nearly
+  coincident endpoints ivLam1 and ivLam2 return sooner, but they leave 69% of the problems unsolved.
+- **Accuracy.** It is the only solver tested with no error above 1e-8 on any set, including 2.6 million
+  problems constructed from known orbits. It has the smallest median error on 52 of 57 sets and the smallest largest error on 34.
+  On the other 23 sets its largest error is at most 8.3e-13, too small to matter in practice.
+- **Robustness.** Counting only errors that rounding of the inputs cannot explain, EXCALI
+  (Abdelkhalik lab, 2026) is level with it on the 2.6 million problems: neither has any. The measurements for both are
+  in [docs/results_v2.md](docs/results_v2.md).
 
-On that evidence it is a strong *default* for two-body Lambert problems, but **not "best in
-every case"**. On a few narrow cases another solver is slightly better: under clang, ivLam1
-is 2–10% faster on near-parabolic, near-0° and near-180° transfers (zero-revolution only, with a
-68 MB table), and Gooding is marginally more accurate on one porkchop. These are
-listed in [docs/limitations.md](docs/limitations.md) §5.
+Where another solver is better: [docs/limitations.md](docs/limitations.md) §5.
 
 **It is not:**
 - a perturbed-dynamics, low-thrust or multi-leg trajectory tool (it supplies the conic arcs);
 - an extended-precision solver;
 - flight-qualified software.
 
-It has been timed on one CPU so far (Apple M2). Its accuracy has also been checked on x86-64
-Windows: the same 2.73 M problems, with GCC and Clang ([results/windows_github](results/windows_github/README.md)).
+It has been compared for speed with other solvers on one CPU so far (Apple M2). On x86-64, 2.0 was timed
+only against 1.0: 11–39% less time per call. The accuracy of version 1.0 has also been checked on
+x86-64 Windows: the same 2.73 M problems, with GCC and Clang ([results/windows_github](results/windows_github/README.md)).
 
 ## Install
 
@@ -85,6 +80,7 @@ for s in geelam.solve_all(r1, r2, tof, mu, Mmax=10):               # every solut
     print(s.M, s.branch, s.v1)
 print(geelam.max_revolutions(r1, r2, tof, mu), geelam.minimum_tof(r1, r2, M=3, mu=mu))
 v1, v2, J, H = geelam.sensitivities(r1, r2, tof, mu, order=2)      # J: 6x7, H: 6x7x7, exact
+err = geelam.error_estimate(r1, r2, tof, v1, v2, J)                # upper estimate of the relative error
 V1, V2, status = geelam.solve(R1, R2, TOF, mu)                     # n problems at once, all cores
 ```
 
@@ -114,23 +110,24 @@ transfer optimisation with the exact derivatives.
 
 ## Evidence
 
-All timings come from one Apple M2 core, measured before the fix above (it changes them by −6% to
-+2.2%). Each links to the document, script and raw result
-file that produced it. More charts, all regenerated from the result files by
-`tools/make_figures.py`: [docs/figures.md](docs/figures.md).
+Version 2.0 on one Apple M2 core, Clang. Every set and solver: [docs/results_v2.md](docs/results_v2.md); raw results: [results/v2/](results/v2).
 
-![Speed against robustness](docs/figures/speed_vs_failures.png)
+| | g-lam 2.0 | g-lam 1.0 | best other solver |
+|---|---|---|---|
+| zero-rev, typical problems, ns per solve | **89** | 111 | ivLam1 115 (68 MB table), Izzo 146 |
+| Earth–Mars porkchop, ns per solve | **78** | 92 | ivLam1 89, Izzo 136 |
+| both multi-rev solutions, M = 1 / 20 / 1000, ns | **202 / 171 / 169** | 287 / 248 / 246 | 369 ConfluentContour / 365 Izzo / 362 Izzo |
+| batch, typical problems, million per second, 1 / 8 threads | **27.7 / 122.6** | 8.6 / 34.9 | no like-for-like measurement ([why](docs/version_2.md)) |
+| solve + first derivatives, ns | **263** | 258 | ivLam2 288 |
+| Python batch, ns per problem, one / four threads | 39 / 12 | 112 / 33 | |
+| worst error, 1 M constructed zero-rev problems | 8.4e-14 | 5.0e-14 | **2.2e-14** Fastlambert |
+| worst error, 2 M constructed multi-rev solutions | **7.3e-13** | 7.3e-10 | 5.4e-10 Izzo |
+| worst error, 163,849 near-singular zero-rev problems | **1.7e-13** | 4.8e-5 | 1.8e-5 Fastlambert |
 
-| | g-lam | best other solver (which) |
-|---|---|---|
-| zero-rev, typical problems, ns per solve (clang / GCC) | **111 / 106** | ivLam1 115 / 115 (68 MB table, zero-rev only); Izzo 146 / 150 |
-| multi-rev, both solutions, ns per call (M = 1…100,000) | **246–287** | Izzo 361–379; ivLam2 381–407 |
-| median / worst relative velocity error, 1 M constructed zero-rev problems | 3.3e-16 / 5.0e-14 | Gooding 3.2e-16 / 1.9e-13 |
-| problems with error beyond max(1e-8, 10κ) or unsolved (2.6 M constructed problems, 3.7 M solutions) | **0** | Izzo 103,154. Among zero-rev-only solvers: Avanzini 42,541 of 1.46 M |
-| the same, survey of ten further solvers (74,584 stress-set problems; [docs/solver_survey.md](docs/solver_survey.md)) | **0** | EXCALI 0, also 0 of the 2.6 M (196 ns typical, against g-lam's 111); next ConfluentContour 1,874, lamberthub's Thorne 1,530 of 52,000 zero-rev |
-| solve + first / + first and second-order derivatives, ns | **258 / 854** | ivLam2 288 / 1,337 |
-| derivative accuracy vs 60-digit finite differences (55,000 solutions): median J / H, failures | 7e-16 / 2e-15, 0 failed | ivLam2 8e-16 / 2e-15, 3,457 failed or declined |
+Charts: [docs/figures.md](docs/figures.md). Some documents below still discuss the 1.0 campaign; they say so at the top and
+point to the 2.0 tables.
 
+- **What changed in 2.0, what was rejected, whose ideas:** [docs/version_2.md](docs/version_2.md).
 - **Validation:** [docs/validation.md](docs/validation.md). 2.6 million problems constructed from
   known orbits, with independent 50-digit references and per-problem conditioning floors.
 - **Why it is faster and more robust:** [docs/ablation.md](docs/ablation.md). Each of the
@@ -164,9 +161,9 @@ To reproduce the full benchmark, see [docs/reproducing.md](docs/reproducing.md).
 
 ## Status
 
-Version 1.0.0 (release candidate). Tested in CI on:
+Version 2.0.0, released on 28 December 2026. CI tests every push on:
 - Linux (GCC, Clang), macOS and Windows (MSVC);
-- Python 3.9–3.13;
+- Python 3.9 and 3.13 (Linux), 3.12 (macOS, Windows);
 - GNU Octave;
 - address, undefined-behaviour and thread sanitizers.
 
@@ -177,7 +174,7 @@ Bug reports and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 [CHANGELOG.md](CHANGELOG.md) lists the changes. Known limitations and open verification items
 are in [docs/limitations.md](docs/limitations.md).
 
-Developed in a private repository; this is the first public release. Result files that name a
+Developed in a private repository. Result files that name a
 development commit are traced to this release in [docs/code_versions.md](docs/code_versions.md).
 
 ## Citing, licence, third-party code
@@ -189,5 +186,8 @@ Anyone may use, modify and redistribute g-lam, including commercially. Redistrib
 the copyright notices and the [NOTICE](NOTICE) file, which credits the original author, and must
 mark any files they changed.
 
-The library contains no third-party code. The benchmark harness uses other solvers under their
+The library contains no third-party code. It does use other people's ideas: the formulation of Lancaster,
+Blanchard and Izzo, rewrites by Gooding, Kahan's exact difference of products, applied to r1 × r2 as in
+[Fastlambert](https://github.com/lundeen06/fastlambert), double-double arithmetic after Dekker and Knuth, and
+a time-of-flight term from an outside contributor ([docs/version_2.md](docs/version_2.md) §7). The benchmark harness uses other solvers under their
 own licences: [THIRD_PARTY.md](THIRD_PARTY.md).

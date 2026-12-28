@@ -8,13 +8,15 @@
 //     y    = sqrt(sigma^2 + lambda^2 x^2)            (sigma^2 = 1 - lambda^2)
 //     eta  = y - lambda x                            (>= 0)
 //     K    = (1 + lambda^2 x^2) / (1 + x y) + lambda  (>= 0)
+//     eta K = (1 + lambda) sigma^2 / (y + x)          x > 0
+//           = (1 + lambda) (y - x) / (1 - x^2)       x <= 0   (from y^2 - x^2 = sigma^2 (1 - x^2))
 //     u    = (1 - x^2) eta^2,  w = sqrt(|u|)
 //     G    = (asin-like(w) - w) / |1-x^2|^(3/2)       (>= 0)
 //          = (atan2(w, x y + lambda (1-x^2)) - w) / (1-x^2)^(3/2)   ellipse
 //          = (w - asinh(w)) / (x^2-1)^(3/2)                          hyperbola
 //          = eta^3 * P(u),  P(u) = sum_k c_k u^(k-1),  c_k = (2k)!/(4^k (k!)^2 (2k+1))   near x = 1
 // Every term is a sum of non-negative quantities, each evaluated without
-// subtractive cancellation (eta and K have rewritten forms where needed), so
+// subtractive cancellation (eta and eta K have rewritten forms where needed), so
 // T is accurate to a few ulp over the whole zero-rev domain, including
 // lambda -> +-1 (nearly coincident endpoints) and x -> 1 (parabolic).
 #pragma once
@@ -41,6 +43,36 @@ struct LamCtxT {
 using LamCtx = LamCtxT<double>;
 
 namespace detail {
+
+// a b - c d to a few ulp of the result, also when the two products nearly cancel.
+// With hardware FMA: Kahan's method (the rounding error of c d is recovered exactly by an fma).
+// The idea of using it for r1 x r2 in a Lambert solver came from Fastlambert (Lundeen Cahilly, MIT licence,
+// https://github.com/lundeen06/fastlambert); this implementation is our own.
+// Without it (e.g. generic x86-64 builds, where std::fma is a slow library call): Dekker's exact
+// products a b = p + ep, c d = q + eq; p - q is exact when it cancels (Sterbenz), so
+// (p - q) + (ep - eq) is accurate. Define GLAM_NO_HW_FMA to force the portable path.
+#if !defined(GLAM_NO_HW_FMA) && (defined(__FMA__) || defined(__aarch64__) || defined(_M_ARM64) || \
+                                 (defined(_MSC_VER) && defined(__AVX2__)))
+#define GLAM_HW_FMA 1
+inline double diff_prod(double a, double b, double c, double d) {
+    const double w = c * d;
+    return std::fma(a, b, -w) + std::fma(-c, d, w);
+}
+#else
+inline void two_prod(double a, double b, double& p, double& e) {
+    constexpr double kSplit = 134217729.0;  // 2^27 + 1 (Veltkamp)
+    p = a * b;
+    const double ta = kSplit * a, ah = ta - (ta - a), al = a - ah;
+    const double tb = kSplit * b, bh = tb - (tb - b), bl = b - bh;
+    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl;
+}
+inline double diff_prod(double a, double b, double c, double d) {
+    double p, ep, q, eq;
+    two_prod(a, b, p, ep);
+    two_prod(c, d, q, eq);
+    return (p - q) + (ep - eq);
+}
+#endif
 
 // c_k for k = 1..40 via the exact ratio c_{k+1} = c_k (2k+1)^2 / ((2k+2)(2k+3)), c_1 = 1/6.
 constexpr int kNSeries = 40;
@@ -92,6 +124,17 @@ inline S series_P(const S& u) {
     return (r[0] + r[1] * u8) + u16 * (r[2] + r[3] * u8) + u32 * r[4];
 }
 
+// P(u) = (psi - sin psi) / sin^3 psi for u = sin^2 psi (ellipse), and its continuation (sinh psi - psi) / sinh^3 psi
+// for u = -sinh^2 psi (hyperbola), outside the range of the series; cp = cos psi > -1 or cosh psi. Halving the angle,
+// with q = cos(psi/2) or cosh(psi/2) and h = 1 / (2 (1 + cp)), so that sin^2(psi/2) = u h:
+//     psi - sin psi = 2 (psi/2 - sin(psi/2)) + 2 sin(psi/2) (1 - q),   P(u) = h (2 sqrt(h) P(u h) + 1 / (q (1 + q))).
+// All terms are positive, so nothing cancels.
+inline double P_half_angle(double u, double cp) {
+    if (std::fabs(u) < 0.35 && cp > 0) return series_P(u);
+    const double h = 0.5 / (1.0 + cp), q = std::sqrt(0.5 * (1.0 + cp));
+    return h * (2.0 * std::sqrt(h) * P_half_angle(u * h, q) + 1.0 / (q * (1.0 + q)));
+}
+
 }  // namespace detail
 
 constexpr double kSeriesCut = 0.35;  // |u| below which the series is used
@@ -104,17 +147,9 @@ inline S tof_Ey(const LamCtxT<S>& k, const S& x, const S& E, const S& y) {
     const S lx = lam * x;
     const S eta = (val(lx) > 0) ? k.sig2 / (y + lx) : y - lx;
     const S xy = x * y;
-    S K;
-    if (val(lam) < 0 && val(x) > 0) {
-        // N = (1+lam) + lam x (lam x + y) suffers cancellation; rewritten exactly:
-        // N = sig2^2 (1 + l2 x^2) / ((1 - lam)(y - lam x)(y + l2 x))
-        const S N = k.sig2 * k.sig2 * (1.0 + lx * lx) / ((1.0 - lam) * (y - lx) * (y + k.l2 * x));
-        K = N / (1.0 + xy);
-    } else if (val(xy) > 0) {
-        K = (1.0 + lx * lx) / (1.0 + xy) + lam;
-    } else {
-        K = (1.0 - xy - lam * E) / (-E);
-    }
+    // eta K in a form with no subtraction: (1 + lambda) sigma^2 / (y + x) for x > 0, and
+    // (1 + lambda)(y - x) / (1 - x^2) for x <= 0, with 1 - x^2 = -E computed as -(x - 1)(x + 1)
+    const S etaK = (val(x) > 0) ? (1.0 + lam) * k.sig2 / (y + x) : (1.0 + lam) * (y - x) / (-E);
     const S u = -E * eta * eta;
     const S cpsi = xy - lam * E;  // cos(psi) on the ellipse; psi ~ pi (not small) when negative
     S G;
@@ -136,7 +171,7 @@ inline S tof_Ey(const LamCtxT<S>& k, const S& x, const S& E, const S& y) {
         // (eta is computed without cancellation, and x eta >= |lambda| when lambda < 0, x >= 1).
         G = (w - log(w + (x * eta + lam))) / (E * sr);
     }
-    return eta * K + G;
+    return etaK + G;
 }
 
 // Hand-written double version (the hot path). The template above is the same formula for jets;
@@ -148,23 +183,15 @@ inline double tof_Ey(const LamCtx& k, double x, double E, double y, double* eta_
     const double eta = (lx > 0) ? k.sig2 / (y + lx) : y - lx;
     if (eta_out) *eta_out = eta;
     const double xy = x * y;
-    double K;
-    if (lam < 0 && x > 0) {
-        // N = (1+lam) + lam x (lam x + y) suffers cancellation; rewritten exactly:
-        // N = sig2^2 (1 + l2 x^2) / ((1 - lam)(y - lam x)(y + l2 x))
-        const double N = k.sig2 * k.sig2 * (1.0 + lx * lx) / ((1.0 - lam) * (y - lx) * (y + k.l2 * x));
-        K = N / (1.0 + xy);
-    } else if (xy > 0) {
-        K = (1.0 + lx * lx) / (1.0 + xy) + lam;
-    } else {
-        K = (1.0 - xy - lam * E) / (-E);
-    }
+    const double etaK = (x > 0) ? (1.0 + lam) * k.sig2 / (y + x) : (1.0 + lam) * (y - x) / (-E);
     const double u = -E * eta * eta;
     const double cpsi = xy - lam * E;  // cos(psi) on the ellipse; psi ~ pi (not small) when negative
     double G;
     if (k.Mpi == 0.0 && std::fabs(u) < kSeriesCut && (E > 0 || cpsi > 0)) {
         const double au = std::fabs(u);
         G = eta * eta * eta * (au < 0.02 ? detail::series_P10(u) : au < 0.1 ? detail::series_P17(u) : detail::series_P(u));
+    } else if (k.Mpi == 0.0 && cpsi > -0.3 && x * eta + lam < 3.0) {
+        G = eta * eta * eta * detail::P_half_angle(u, x * eta + lam);  // psi - w below would lose up to a digit here
     } else if (E < 0) {
         const double sr2 = -E, sr = std::sqrt(sr2);
         const double w = sr * eta;
@@ -180,7 +207,7 @@ inline double tof_Ey(const LamCtx& k, double x, double E, double y, double* eta_
         // cancellation that the latter suffers for lambda > 0 and large x)
         G = (w - std::log(w + (x * eta + lam))) / (E * sr);
     }
-    return eta * K + G;
+    return etaK + G;
 }
 
 inline double tof(const LamCtx& k, double x) {

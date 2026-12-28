@@ -43,7 +43,7 @@ import numpy as np
 from . import _core
 
 __all__ = [
-    "solve", "solve_all", "sensitivities", "mu_sensitivities", "max_revolutions", "minimum_tof", "status_string", "version",
+    "solve", "solve_all", "sensitivities", "mu_sensitivities", "error_estimate", "max_revolutions", "minimum_tof", "status_string", "version",
     "Solution", "GlamError", "InvalidInputError", "DegenerateGeometryError", "NoSolutionError",
     "ConvergenceError", "NoSolution", "OK", "NO_SOLUTION", "INVALID_INPUT", "DEGENERATE_GEOMETRY",
     "NOT_CONVERGED", "__version__",
@@ -66,7 +66,7 @@ class InvalidInputError(GlamError, ValueError):
 
 
 class DegenerateGeometryError(GlamError, ValueError):
-    """r1 and r2 are exactly collinear (transfer angle 0 or 180 degrees): the plane is undefined."""
+    """r1 and r2 are collinear to within rounding (transfer angle 0 or 180 degrees): the plane is undefined."""
     status = DEGENERATE_GEOMETRY
 
 
@@ -97,7 +97,7 @@ def _raise(status: int) -> None:
 
 
 def version() -> str:
-    """The library version, e.g. '1.0.0'."""
+    """The library version, e.g. '2.0.0'."""
     return __version__
 
 
@@ -121,11 +121,56 @@ def _ptr(a):
 _D3 = ctypes.c_double * 3
 
 
+def _reject(a, name: str) -> None:
+    """Refuse what float() would silently change: complex values lose their imaginary part, masked arrays their mask."""
+    if isinstance(a, np.ndarray):
+        if a.dtype.kind == "c":
+            raise InvalidInputError(f"{name} must be real, got complex numbers")
+        if isinstance(a, np.ma.MaskedArray) and np.ma.is_masked(a):
+            raise InvalidInputError(f"{name} has masked entries; remove them, or use .filled(np.nan)")
+    elif isinstance(a, (complex, np.complexfloating)):
+        raise InvalidInputError(f"{name} must be real, got a complex number")
+
+
+def _real(a, name: str):
+    """a as a float64 array."""
+    _reject(a, name)
+    if isinstance(a, (list, tuple)):
+        for x in a:
+            _reject(x, name)
+    try:
+        b = np.asarray(a)
+        _reject(b, name)
+        return b.astype(np.float64, copy=False)
+    except InvalidInputError:
+        raise
+    except OverflowError:
+        raise InvalidInputError(f"{name} has a number too large for double precision") from None
+    except (TypeError, ValueError):
+        raise InvalidInputError(f"{name} must be a numeric array") from None
+
+
+def _flag(v, name: str) -> int:
+    """True/False (or 1/0) as an int. Anything else is refused: a string such as "no" would count as true."""
+    if v is True or v is False:
+        return int(v)
+    if isinstance(v, (np.bool_, int, np.integer)) and v in (0, 1):
+        return int(v)
+    raise InvalidInputError(f"{name} must be True or False, got {v!r}")
+
+
 def _vec3(a, name: str):
     """A 3-vector as a ctypes array (fast path for single problems: numpy's .ctypes costs ~8 us)."""
     try:
         x, y, z = a
+        # plain floats and ordinary real arrays need no check of every value
+        if not (type(x) is type(y) is type(z) is float or type(a) is np.ndarray and a.dtype.kind in "fiu"):
+            _reject(a, name); _reject(x, name); _reject(y, name); _reject(z, name)
         return _D3(float(x), float(y), float(z))
+    except InvalidInputError:
+        raise
+    except OverflowError:
+        raise InvalidInputError(f"{name} has a number too large for double precision") from None
     except (TypeError, ValueError):
         shape = np.shape(a) if not isinstance(a, (str, bytes)) else "a string"
         raise InvalidInputError(f"{name} must be a sequence of 3 numbers, got shape {shape}") from None
@@ -140,8 +185,11 @@ def _arr(buf, shape=None):
 def _scalar(v, name: str) -> float:
     if isinstance(v, np.ndarray) and v.ndim != 0:
         raise InvalidInputError(f"{name} must be a scalar for a single problem (got shape {v.shape})")
+    _reject(v, name)
     try:
         return float(v)
+    except OverflowError:
+        raise InvalidInputError(f"{name} is too large for double precision") from None
     except (TypeError, ValueError):
         raise InvalidInputError(f"{name} must be a number, got {type(v).__name__}") from None
 
@@ -158,16 +206,14 @@ def _is_batch(r1, r2) -> bool:
 
 
 def _batch(r1, r2, tof):
-    try:
-        a = np.ascontiguousarray(r1, dtype=np.float64)
-        b = np.ascontiguousarray(r2, dtype=np.float64)
-    except (TypeError, ValueError) as e:
-        raise InvalidInputError("r1 and r2 must be numeric arrays") from e
+    a = np.ascontiguousarray(_real(r1, "r1"))
+    b = np.ascontiguousarray(_real(r2, "r2"))
     if a.ndim != 2 or a.shape[1] != 3 or b.shape != a.shape:
         raise InvalidInputError(f"batch r1 and r2 must both have shape (n, 3), got {a.shape} and {b.shape}")
     n = a.shape[0]
+    t = _real(tof, "tof")
     try:
-        t = np.ascontiguousarray(np.broadcast_to(np.asarray(tof, dtype=np.float64), (n,)))
+        t = np.ascontiguousarray(np.broadcast_to(t, (n,)))
     except ValueError as e:
         raise InvalidInputError(f"tof must be a scalar or have shape ({n},)") from e
     if n > 2**31 - 1:
@@ -187,18 +233,24 @@ def _branch(b) -> int:
 
 
 def _int(v, name: str) -> int:
+    _reject(v, name)
     try:
         ok = not isinstance(v, (bool, np.bool_)) and float(v).is_integer()
+    except OverflowError:  # an int beyond the range of float
+        ok = True
     except (TypeError, ValueError):
         ok = False
     if not ok:
         raise InvalidInputError(f"{name} must be an integer, got {v!r}")
-    return int(v)
+    i = int(v)
+    if not -2**31 <= i < 2**31:  # ctypes would silently keep the low 32 bits
+        raise InvalidInputError(f"{name} must fit a 32-bit integer (-2**31 to 2**31 - 1)")
+    return i
 
 
-def _why(a, b, tof, mu, retrograde) -> None:
+def _why(a, b, tof, mu, retro) -> None:
     """Raise the error the regular solver reports for these inputs."""
-    _raise(_core.lib.glam_solve(a, b, float(tof), float(mu), int(bool(retrograde)), 0, 1, _D3(), _D3()))
+    _raise(_core.lib.glam_solve(a, b, float(tof), float(mu), retro, 0, 1, _D3(), _D3()))
     raise InvalidInputError(status_string(INVALID_INPUT))
 
 
@@ -221,6 +273,7 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
         For M >= 1: long-period (larger semi-major axis) or short-period solution.
     retrograde : bool
         False: motion counter-clockwise about +z (or about ``plane_normal`` if given).
+        Must be True or False (or 1 or 0).
     nthreads : int
         Batch form only: number of threads (0: all hardware threads).
     plane_normal : array_like, shape (3,), optional
@@ -241,12 +294,13 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
     M = _int(M, "M")
     br = _branch(branch)
     mu = _scalar(mu, "mu")
+    retro = _flag(retrograde, "retrograde")
     if _is_batch(r1, r2):
         if plane_normal is not None:
             raise InvalidInputError("plane_normal is supported for single problems only")
         a, b, t, n = _batch(r1, r2, tof)
         v1 = np.full((n, 3), np.nan); v2 = np.full((n, 3), np.nan); st = np.empty(n, dtype=np.intc)
-        _core.lib.glam_solve_batch(n, _ptr(a), _ptr(b), _ptr(t), mu, int(bool(retrograde)), M, br,
+        _core.lib.glam_solve_batch(n, _ptr(a), _ptr(b), _ptr(t), mu, retro, M, br,
                                    _ptr(v1), _ptr(v2), st.ctypes.data_as(_core.I), _int(nthreads, "nthreads"))
         return v1, v2, st.astype(np.int32)
     a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
@@ -254,9 +308,9 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
     v1 = _D3(); v2 = _D3()
     if plane_normal is not None:
         nrm = _vec3(plane_normal, "plane_normal")
-        _raise(_core.lib.glam_solve_plane(a, b, tof, mu, nrm, int(bool(retrograde)), M, br, v1, v2))
+        _raise(_core.lib.glam_solve_plane(a, b, tof, mu, nrm, retro, M, br, v1, v2))
     else:
-        _raise(_core.lib.glam_solve(a, b, tof, mu, int(bool(retrograde)), M, br, v1, v2))
+        _raise(_core.lib.glam_solve(a, b, tof, mu, retro, M, br, v1, v2))
     return _arr(v1), _arr(v2)
 
 
@@ -270,14 +324,15 @@ def solve_all(r1: ArrayLike, r2: ArrayLike, tof: float, mu: float = 1.0, Mmax: i
     """
     a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
     tof = _scalar(tof, "tof"); mu = _scalar(mu, "mu")
+    retro = _flag(retrograde, "retrograde")
     Mmax = _int(Mmax, "Mmax")
     if Mmax < 0:
         raise InvalidInputError("Mmax must be >= 0")
-    Mmax = min(Mmax, max_revolutions(a, b, tof, mu, retrograde))
+    Mmax = min(Mmax, max_revolutions(a, b, tof, mu, retrograde), 2**30 - 1)  # 2 Mmax + 1 solutions, counted by a C int
     cap = 2 * Mmax + 1
     v1 = np.empty((cap, 3)); v2 = np.empty((cap, 3))
     Ms = np.empty(cap, dtype=np.intc); br = np.empty(cap, dtype=np.intc)
-    n = _core.lib.glam_solve_all(a, b, tof, mu, int(bool(retrograde)), Mmax, cap,
+    n = _core.lib.glam_solve_all(a, b, tof, mu, retro, Mmax, cap,
                                  _ptr(v1), _ptr(v2), Ms.ctypes.data_as(_core.I), br.ctypes.data_as(_core.I))
     if n < 0:
         _raise(-n)
@@ -290,9 +345,10 @@ def max_revolutions(r1: ArrayLike, r2: ArrayLike, tof: float, mu: float = 1.0, r
     transfer). Decided with a single existence test, using T_min(M) > M*pi."""
     a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
     tof = _scalar(tof, "tof"); mu = _scalar(mu, "mu")
-    m = _core.lib.glam_max_revolutions(a, b, tof, mu, int(bool(retrograde)))
+    retro = _flag(retrograde, "retrograde")
+    m = _core.lib.glam_max_revolutions(a, b, tof, mu, retro)
     if m < 0:
-        _why(a, b, tof, mu, retrograde)
+        _why(a, b, tof, mu, retro)
     return int(m)
 
 
@@ -300,11 +356,12 @@ def minimum_tof(r1: ArrayLike, r2: ArrayLike, M: int, mu: float = 1.0, retrograd
     """Minimum time of flight for which M >= 1 complete revolutions are possible."""
     a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
     M = _int(M, "M"); mu = _scalar(mu, "mu")
+    retro = _flag(retrograde, "retrograde")
     if M < 1:
         raise InvalidInputError("minimum_tof needs M >= 1 (the zero-revolution problem has no minimum)")
-    t = _core.lib.glam_minimum_tof(a, b, mu, int(bool(retrograde)), M)
+    t = _core.lib.glam_minimum_tof(a, b, mu, retro, M)
     if not np.isfinite(t):
-        _why(a, b, 1.0, mu, retrograde)
+        _why(a, b, 1.0, mu, retro)
     return float(t)
 
 
@@ -314,7 +371,7 @@ def sensitivities(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0
 
     Returns (v1, v2, J) for ``order=1`` or (v1, v2, J, H) for ``order=2``, where z = (v1, v2),
     y = (r1, r2, tof), ``J[j, i] = dz_j/dy_i`` (shape 6x7) and ``H[j, i, k] = d2z_j/dy_i dy_k``
-    (shape 6x7x7). Derivatives with respect to mu are not provided.
+    (shape 6x7x7). For derivatives with respect to mu see ``mu_sensitivities``.
 
     Batch form (r1, r2 of shape (n, 3)): every array gains a leading dimension n and the status
     array is appended as the last element.
@@ -325,12 +382,13 @@ def sensitivities(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0
     M = _int(M, "M")
     br = _branch(branch)
     mu = _scalar(mu, "mu")
+    retro = _flag(retrograde, "retrograde")
     if _is_batch(r1, r2):
         a, b, t, n = _batch(r1, r2, tof)
         v1 = np.full((n, 3), np.nan); v2 = np.full((n, 3), np.nan); J = np.full((n, 6, 7), np.nan)
         H = np.full((n, 6, 7, 7), np.nan) if order == 2 else None
         st = np.empty(n, dtype=np.intc)
-        _core.lib.glam_solve_sens_batch(n, _ptr(a), _ptr(b), _ptr(t), mu, int(bool(retrograde)), M, br, order,
+        _core.lib.glam_solve_sens_batch(n, _ptr(a), _ptr(b), _ptr(t), mu, retro, M, br, order,
                                         _ptr(v1), _ptr(v2), _ptr(J), _ptr(H), st.ctypes.data_as(_core.I),
                                         _int(nthreads, "nthreads"))
         st = st.astype(np.int32)
@@ -338,10 +396,31 @@ def sensitivities(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0
     a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
     tof = _scalar(tof, "tof")
     v1 = _D3(); v2 = _D3(); J = (ctypes.c_double * 42)(); H = (ctypes.c_double * 294)() if order == 2 else None
-    _raise(_core.lib.glam_solve_sens(a, b, tof, mu, int(bool(retrograde)), M, br, order, v1, v2, J, H))
+    _raise(_core.lib.glam_solve_sens(a, b, tof, mu, retro, M, br, order, v1, v2, J, H))
     if order == 1:
         return _arr(v1), _arr(v2), _arr(J, (6, 7))
     return _arr(v1), _arr(v2), _arr(J, (6, 7)), _arr(H, (6, 7, 7))
+
+
+def error_estimate(r1: ArrayLike, r2: ArrayLike, tof, v1, v2, J):
+    """Upper estimate of the relative error of v1 and v2, from the J of ``sensitivities`` (same problem).
+
+    The larger of |dv1|/|v1| and |dv2|/|v2| against the exact solution for the given doubles. It is an
+    estimate, not a proven bound, and typically about twenty times the actual error. It says nothing
+    about errors already present in r1, r2, tof or mu. Batches give an array; NaN where v1, v2 or J is.
+
+        >>> v1, v2, J = geelam.sensitivities(r1, r2, tof, mu, order=1)
+        >>> geelam.error_estimate(r1, r2, tof, v1, v2, J)
+    """
+    r1, r2, v1, v2, J = (_real(a, n) for a, n in ((r1, "r1"), (r2, "r2"), (v1, "v1"), (v2, "v2"), (J, "J")))
+    t = np.broadcast_to(_real(tof, "tof"), r1.shape[:-1])[..., None]
+    y = np.concatenate([r1, r2, t], axis=-1)[..., None, :]
+    with np.errstate(all="ignore"):
+        k = [np.sqrt(np.sum((j * y / np.linalg.norm(v, axis=-1)[..., None, None]) ** 2, axis=(-2, -1)))
+             for v, j in ((v1, J[..., :3, :]), (v2, J[..., 3:, :]))]
+        e = 8 * np.finfo(float).eps * (1 + np.maximum(*k))
+    e = np.where(np.isfinite(e), e, np.nan)
+    return float(e) if e.ndim == 0 else e
 
 
 def mu_sensitivities(v1, v2, J, tof, mu, H=None):
@@ -359,13 +438,13 @@ def mu_sensitivities(v1, v2, J, tof, mu, H=None):
         >>> v1, v2, J, H = geelam.sensitivities(r1, r2, tof, mu, order=2)
         >>> dz_dmu, d2z_dmu2, d2z_dy_dmu = geelam.mu_sensitivities(v1, v2, J, tof, mu, H)
     """
-    z = np.concatenate([np.asarray(v1, float), np.asarray(v2, float)])
-    J = np.asarray(J, float)
+    z = np.concatenate([_real(v1, "v1"), _real(v2, "v2")])
+    J = _real(J, "J")
     zt = J[:, 6]
     dz = (z + tof * zt) / (2 * mu)
     if H is None:
         return dz
-    H = np.asarray(H, float)
+    H = _real(H, "H")
     d2 = (-z + tof * zt + tof ** 2 * H[:, 6, 6]) / (4 * mu ** 2)
     dy = (J + tof * H[:, :, 6]) / (2 * mu)
     dy[:, 6] += zt / (2 * mu)

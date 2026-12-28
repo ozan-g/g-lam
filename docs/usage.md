@@ -26,14 +26,14 @@ Installation: `docs/install.md`. Worked examples: `examples/` (start with
 | 0 | ok | solved | — | — |
 | 1 | no_solution | M ≥ 1 and tof is below the minimum time of flight for M revolutions | `NoSolutionError` | `glam:noSolution` |
 | 2 | invalid_input | non-finite value, tof ≤ 0, mu ≤ 0, M < 0, a zero position vector, bad order, malformed array | `InvalidInputError` | `glam:invalidInput` |
-| 3 | degenerate_geometry | r1 and r2 collinear (transfer angle exactly 0°, or 180° without a plane normal, or a plane normal parallel to r1): the transfer plane is undefined. Sensitivities at antipodal endpoints are also reported here: the derivatives with respect to r1, r2 do not exist there | `DegenerateGeometryError` | `glam:degenerateGeometry` |
-| 4 | not_converged | the iteration failed; observed in validation only before the fix in `docs/failure_analysis.md` §4 (please report the inputs) | `ConvergenceError` | `glam:notConverged` |
+| 3 | degenerate_geometry | r1 and r2 collinear to within rounding (transfer angle 0°, or 180° without a plane normal; \|r1 × r2\| ≤ 2ε\|r1\|\|r2\|, or a plane normal parallel to r1): the transfer plane is undefined. Sensitivities at antipodal endpoints are also reported here: the derivatives with respect to r1, r2 do not exist there | `DegenerateGeometryError` | `glam:degenerateGeometry` |
+| 4 | not_converged | the iteration failed (please report the inputs); or the derivatives overflow, which happens in `sensitivities` at times of flight outside about 1e-76 to 1e24 of the time scale (`docs/limitations.md` §4) | `ConvergenceError` | `glam:notConverged` |
 
 **On error, outputs are never written.** The Python and MATLAB batch forms return NaN for
 failed problems.
 
 **Near-collinear geometry** (transfer angle within about 1e-8 rad of 0° or 180°) is solved, not
-rejected. There, the transfer plane is defined only by the rounding of r1 × r2. The answer is
+rejected, unless it is collinear to within rounding (about 4e-16 rad, status 3 above). There, the transfer plane is defined only by the rounding of r1 × r2. The answer is
 as accurate as the inputs allow (see `docs/limitations.md`).
 
 **Units.** Any consistent units work, however far from 1 their magnitudes are. Internally the
@@ -46,9 +46,18 @@ problem is rescaled by exact powers of two, which introduces no rounding:
 Typical units (km, m, AU; s, days) need neither scaling and are passed through bit for bit.
 A problem is rejected as `invalid_input` only when its answer cannot be represented: a
 dimensionless time of flight beyond the double range, velocities that overflow (or underflow
-below the smallest normal double), or, for sensitivities, a derivative that overflows (a
-derivative that underflows is returned as 0). Tested with independent length and time
+below the smallest normal double), or, for sensitivities, a derivative that overflows when converted to your
+units (one that underflows is returned as 0). Derivatives that overflow already in dimensionless form give `not_converged`. Tested with independent length and time
 scalings from 2^−1000 to 2^1000 (`tests/cpp/test_glam.cpp`, suite `units`).
+
+**Error estimate.** `error_estimate` gives, from the first derivatives, a relative error that the returned
+velocities should not exceed. It was above the true error on all 1.4 million solutions of the reference sets, and is
+typically about twenty times larger. It is not a proven bound, it does not cover errors already in
+your inputs, and it is not in the MATLAB interface yet ([version_2.md](version_2.md) §5).
+
+**Batches** solve several problems at a time in vector registers, on all cores unless told otherwise. A
+problem gives the same bits in a batch as alone (header-only C++ with GCC: compile with
+`-ffp-contract=off`, [install.md](install.md)).
 
 ## Python
 
@@ -70,6 +79,8 @@ v1, v2, J = geelam.sensitivities(r1, r2, tof, mu, order=1)         # J: (6, 7)
 v1, v2, J, H = geelam.sensitivities(r1, r2, tof, mu, order=2)      # H: (6, 7, 7)
 dz_dmu, d2z_dmu2, d2z_dy_dmu = geelam.mu_sensitivities(v1, v2, J, tof, mu, H)   # derivatives in mu
 
+e = geelam.error_estimate(r1, r2, tof, v1, v2, J)                  # upper estimate of the relative error of v1, v2
+
 # batches: r1, r2 of shape (n, 3), tof scalar or (n,), solved on all cores
 V1, V2, status = geelam.solve(R1, R2, TOF, mu)                     # status: (n,) codes, NaN rows on failure
 V1, V2, J, H, status = geelam.sensitivities(R1, R2, TOF, mu, order=2)
@@ -78,7 +89,9 @@ V1, V2, J, H, status = geelam.sensitivities(R1, R2, TOF, mu, order=2)
 Inputs may be lists, tuples or NumPy arrays. Malformed input raises `InvalidInputError`:
 - arrays of the wrong shape;
 - a non-integer M;
-- a branch name other than "short" or "long".
+- a branch name other than "short" or "long";
+- a `retrograde` other than `True` or `False` (or 1 or 0), such as the text "no";
+- complex numbers, masked entries of a NumPy masked array, and numbers too large for double precision.
 
 Every exception derives from `geelam.GlamError`. The ones for bad input also derive from
 `ValueError`.
@@ -116,6 +129,8 @@ double dv1x_dtof = d.jacobian[0][6];
 double d2 = d.d2(0, 6, 6);                           // d2 v1x / d tof2
 glam::MuSensitivities dm = glam::mu_sensitivities(d, tof, mu);   // dz/dmu, d2z/dmu2, d2z/dy dmu
 
+double err = glam::error_estimate(r1, r2, tof, mu, o);           // upper estimate of the relative error; NaN if none
+
 // allocation-free pointer forms
 double v1[3], v2[3];
 glam::Status st = glam::solve(r1.data(), r2.data(), tof, mu, o, v1, v2);
@@ -149,6 +164,7 @@ if (st != GLAM_OK) puts(glam_status_string(st));
 | `glam_max_revolutions` | largest feasible M, or −1 |
 | `glam_minimum_tof` | minimum time for M revolutions, or NaN |
 | `glam_solve_sens(..., order, v1, v2, dz[42], d2z[294])` | status |
+| `glam_error_estimate(r1, r2, tof, v1, v2, dz)` | upper estimate of the relative error of v1, v2, from the `dz` of `glam_solve_sens`; NaN if not finite |
 | `glam_solve_batch`, `glam_solve_sens_batch` | number solved; per-problem status array |
 | `glam_version`, `glam_status_string` | strings |
 

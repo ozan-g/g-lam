@@ -1,0 +1,13 @@
+== sensitivities (bench_sens, main set: g-lam vs ivLam2)
+g-lam vs ivLam2 derivatives on 4000 cases: max rel. difference 1st 4.5e-10, 2nd 6.9e-10
+ns per call   plain solve   + 1st order   + 1st & 2nd order
+g-lam              86.3         263.1               861.8
+ivLam2                -         287.5              1339.1
+== multi-thread throughput (bench_threads, main set)
+threads   Msolves/s (zero-rev, 1000000 problems per call)
+      1        27.7
+      2        53.9
+      4       102.9
+      8       122.6
+first-order sensitivities, 8 threads: 15.5 M/s
+DONE Mon Dec 28 04:42:56 CET 2026

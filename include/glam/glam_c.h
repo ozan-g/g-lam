@@ -42,12 +42,12 @@ extern "C" {
 #define GLAM_NO_SOLUTION 1         /* M >= 1 and tof below the minimum time for M revolutions */
 #define GLAM_INVALID_INPUT 2       /* non-finite value, tof <= 0, mu <= 0, M < 0, zero vector, bad order */
 #define GLAM_DEGENERATE_GEOMETRY 3 /* r1, r2 collinear: transfer plane undefined (see glam_solve_plane) */
-#define GLAM_NOT_CONVERGED 4       /* iteration failed (never observed in validation; please report) */
+#define GLAM_NOT_CONVERGED 4       /* iteration failed (please report), or derivatives overflow (docs/limitations.md) */
 
 #define GLAM_SHORT_PERIOD (-1)
 #define GLAM_LONG_PERIOD 1
 
-/* "1.0.0" */
+/* e.g. "2.0.0" */
 GLAM_API const char* glam_version(void);
 /* Human-readable description of a status code. */
 GLAM_API const char* glam_status_string(int status);
@@ -79,6 +79,11 @@ GLAM_API double glam_minimum_tof(const double r1[3], const double r2[3], double 
 /* One solution with sensitivities. order = 1 (d2z may be NULL) or 2. Returns a status code. */
 GLAM_API int glam_solve_sens(const double r1[3], const double r2[3], double tof, double mu, int retrograde,
                              int M, int branch, int order, double v1[3], double v2[3], double* dz, double* d2z);
+
+/* Upper estimate of the relative error of v1 and v2, from the first derivatives dz of glam_solve_sens for
+ * the same problem (see error_estimate in lambert.hpp). An estimate, not a proven bound. */
+GLAM_API double glam_error_estimate(const double r1[3], const double r2[3], double tof, const double v1[3],
+                                    const double v2[3], const double* dz);
 
 /* Batch versions over n independent problems (row-major: r1[n][3], r2[n][3], tof[n], v1[n][3], ...;
  * dz[n][42], d2z[n][294]). status[n] receives each problem's status code.

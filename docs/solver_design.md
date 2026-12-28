@@ -4,7 +4,8 @@ This is a companion to `tof_formulation.md`, which covers the time-of-flight eva
 document covers everything else in the solver: geometry, initial guesses, iteration,
 existence and branch logic for multiple revolutions, and velocity reconstruction. For each
 component it states where the idea comes from and how it was validated. All references to
-code are to `include/glam/glam.hpp` unless noted otherwise.
+code are to `include/glam/glam.hpp` unless noted otherwise. What changed between 1.0 and 2.0, and the
+measurements: [version_2.md](version_2.md).
 
 ## 1. Problem and outputs
 
@@ -35,52 +36,37 @@ Derivation of P: (R1 + R2)² − c² = 2(R1R2 + r1·r2), and s − c = (R1 + R2 
 R1R2 + r1·r2 = (R1²R2² − (r1·r2)²)/(R1R2 − r1·r2) = \|r1 × r2\|²/(R1R2 − r1·r2),
 which is a ratio of positive quantities.
 
-## 3. Zero-revolution initial guess (`guess`, table `guess_table.hpp`)
+## 3. Zero-revolution initial guess (`guess.hpp`, table `guess_table.hpp`)
 
-**Requirement.** The relative error must be about 1e-4 or better, so that one quartic
-Householder step reaches machine precision. Evaluation must be cheap and free of slow
-transcendental calls.
+**Requirement.** The error must be small enough that one quartic step reaches machine precision, and
+as little work as possible may stand between T and the guess, because everything after it waits.
 
-**Coordinates.** These were chosen by comparing fit errors of candidate coordinates.
-- **Region split at the parabola.** For T ≤ T1 (hyperbolic, x ≥ 1), use c = T/T1 with target
-  k = (x − 1)c/(1 − c). Otherwise use c = (T1/T)^(1/3) with target h = sqrt(1 + x)/c. The
-  long-TOF asymptote 1 + x ∝ T^(−2/3) makes h bounded, and the expansion is analytic in
-  T^(−1/3).
-- **Lambda coordinate.**
-  - For |λ| ≤ 0.8, use t = λ/(1 + σ) = tan(asin(λ)/2), in 8 uniform cells.
-    - In λ itself, the solution has a square-root singularity at λ = ±1. Polynomial fits
-      converge slowly near |λ| = 0.8 because of it, giving guess errors up to 8e-5.
-    - In t that singularity is gone (the problem is rational in t), and the 99th-percentile fit
-      error falls from 7e-5 to 5e-6.
-    - Cost: one division, since σ is already known.
-  - For |λ| > 0.8, use σ, in 7 cells refined toward σ → 0 (edges 0.03, 0.05, 0.08, 0.12, 0.2,
-    0.3, 0.45, 0.6).
-- **Cells and degree.** 4–5 cells per axis, degree 5×5 in local monomial form, evaluated with
-  Estrin's scheme. That is 120 cells × 36 doubles = 35 KB.
-- **Fit.** Least squares on (D+3)² Chebyshev nodes per cell, against a vectorised bisection
-  solve of T(x) = T in double precision.
+**Coordinates.**
+- **T inside each power of two.** For T in [2^e, 2^(e+1)), e = −12 … 40, the row is e, read from
+  the exponent bits of T, and the coordinate is T itself. No region split, division, cube root
+  or logarithm is needed. (Version 1.0 used T/T1 and (T1/T)^(1/3) in two regions.)
+- **u = λ/(1 + σ)** = tan(asin(λ)/2) for every λ. In λ itself the solution has a square-root
+  singularity at λ = ±1; in u it has none.
+- **Value.** w = 1 + x, so that x → −1 (long flights) keeps its precision in single precision storage.
 
-**Measured guess error.** On the realistic domain the median is about 1e-8 and the maximum
-about 1e-4. The fit tails occur only at σ < 0.08 and at the extreme hyperbolic edge.
+**Cells.** The cell in u is found from 32 bins of σ² for each sign of λ, so it is known before u is.
+`tools/tablegen/gen_table.py` merges bins while one degree 5×5 polynomial meets the tolerance (7.5e-5 of
+the scale on which T(x) varies) and splits a cell in T where it does not: 269 cells of 40 floats plus
+a 64×53 index, 49 KB. Nine cells next to λ = −1 with T between 2 and 4 stay above the tolerance:
+y = sqrt(σ² + λ²x²) has a kink of width ~σ at x = 0 there. They cost a second step, never accuracy.
 
-**Below the table** (σ < 0.03, nearly coincident endpoints) the solver uses Izzo's analytic
-starters (Izzo 2015, Eq. 30). Its T00 = acos λ + λσ is evaluated as
+**Outside the table** (`guess_outside`): for T ≥ 2^41, x = (π/T)^(2/3)/2 − 1, whose relative error is
+O(1 + x); for T < 2^−12, Izzo's starters (Izzo 2015, Eq. 30), with T(0) = acos λ + λσ evaluated as
 2 asin(sqrt(σ²/(2(1 + λ)))) + λσ for λ > 0.
 
-**Result.** Iterations per solve on the main set are 1.001; Izzo needs 2.27.
-
-| set | iterations |
-|---|---|
-| longtof | 1.000 |
-| nearpara | 1.002 |
-| near0 | 1.006 |
-| near360 | 1.028 |
-
-The remaining near-360° cases are λ < −0.8 with x ≈ 0. There, y = sqrt(σ² + λ²x²) has a kink
-of width ~σ at x = 0 as λ → −1. That boundary layer is not resolved by the table; it costs one
-extra iteration in 2.8% of near-360° cases.
+**Origin.** Tabulated guesses for this problem are prior work (Russell 2019, 2022), and indexing a table by
+exponent bits is standard in mathematical libraries. See [version_2.md](version_2.md) §7.
 
 ## 4. Iteration (`iterate`)
+
+This section describes the safeguarded solver. Since 2.0 most problems are solved by the kernel of §4b;
+the safeguarded solver takes those it does not accept, and all problems on processors without
+fused multiply-add.
 
 - **Householder step.** The quartic-order step of Izzo (2015), Sec. 4.1, using T, T', T''
   and T'''. The derivatives come from Izzo's recursions (Eq. 22), with σ² supplied exactly and
@@ -98,8 +84,10 @@ extra iteration in 2.8% of near-360° cases.
   the guess.
 - **Stopping rule.** Stop when |Δx| ≤ tol × scale, where scale is the distance to the
   singular end of the branch: 1 + x when x < 0; min(1, 1 − x) for multi-rev; max(1, x) for
-  zero-rev with x ≥ 0. The base tolerance is 1e-4, justified by quartic convergence. It is
-  tightened to 1e-14 in edge zones, where convergence may be only linear:
+  zero-rev with x ≥ 0. The base tolerance is 1e-4, justified by quartic convergence. Since 2.0 the step
+  must also pass the acceptance test of the kernel (§4b): the remainder of the step, about dx⁴/ρ³, must be below
+  rounding, where ρ is the distance over which T(x) changes, as small as σ for nearly coincident endpoints. The
+  tolerance is tightened to 1e-14 in edge zones, where convergence may be only linear:
   - |x − 1| < 1e-6, where the derivative error eps/|x² − 1| starts to matter;
   - σ² < 1e-4;
   - near the multi-rev minimum.
@@ -109,7 +97,32 @@ extra iteration in 2.8% of near-360° cases.
 
 **Validated.** Sweeping the tolerance from 1e-4 to 1e-12 does not change the maximum error
 on the main and hyperbolic sets. The loose tolerance is therefore
-not a source of error.
+not a source of error there. For nearly coincident endpoints it was, until the ρ test was added
+([failure_analysis.md](failure_analysis.md) §5, item 4).
+
+## 4b. The kernel (`kernel.hpp`, `simd.hpp`)
+
+One solve without problem-dependent branches, written once for any number of lanes.
+
+- **Time of flight.** T = ηK + G as in `tof_formulation.md`, with the shorter
+  ηK = (1 + λ)σ²/(y + x) for x > 0 and (1 + λ)(y − x)/(1 − x²) otherwise. It is algebraically the
+  same K and has no cancelling subtraction (1 + λ is σ²/(1 − λ) when λ < 0).
+  This form came from an outside contributor. G uses fitted polynomials
+  (`tools/tablegen/gen_kernel_poly.py --check` reproduces them).
+- **Step.** With f = T(x) − T, the correction is an inverse Taylor series in f to fourth order. Its
+  derivatives come from Izzo's recursions started at the *target* T, which is known before T(x), and
+  corrected exactly for f. Near the parabola, or when the step is not small, the Householder
+  quotient is used instead.
+- **Velocities** are evaluated at the last iterate and carried over the final correction by a
+  Taylor series, except for σ < 0.03.
+- **Acceptance.** The remainder of a quartic step is bounded by dx⁴ over the cubed distance to the nearest
+  singularity; it must be below rounding level. Up to 8 steps are made; a lane still
+  unaccepted goes to the safeguarded solver.
+- **Same bits.** All lanes perform the same IEEE operations, so a problem's result does not depend on the
+  register width or its neighbours. This needs the compiler not to fuse multiply-adds on
+  its own across expressions: GCC needs `-ffp-contract=off` ([install.md](install.md)).
+- **M ≥ 1.** The minimum of T(x) comes from `xm_table.hpp` and Halley steps. `solve_pair` solves both
+  branches in two lanes.
 
 ## 5. Multiple revolutions (`solveM`)
 
@@ -139,8 +152,10 @@ not a source of error.
 
 **5.3 Near the minimum.** When T* − T_min < 2.5e-3·T_min the two roots nearly merge: a
 near-double root, which is intrinsically ill-conditioned. In that zone x_M is refined to full
-precision and the branch iterations use the tight tolerance. All tested solvers reach only
-about 1e-9 to 1e-8 there (`docs/generalisation.md`, `results/accuracy_all_m2.csv`).
+precision and the branch iterations use the tight tolerance. In plain double precision
+every solver tested reaches only about 1e-9 to 1e-8 there (`docs/generalisation.md`). Since 2.0, within
+1e-6 (relative) of the minimum, geometry and T(x) are evaluated in double-double arithmetic
+(`nearmin.hpp`; Dekker 1971, Knuth), which brings the error down to rounding level and settles existence.
 
 ## 6. Velocity reconstruction (`velocities`)
 
@@ -171,27 +186,22 @@ jets throughout.
 - *Geometry with a short chord or θ near 0, π or 2π* uses 7-variable jets instead, because the
   invariant chain rule amplifies rounding there.
 
+**Radial terms.** With radii of very different size the terms λy ∓ x and ρ(λy ± x) nearly cancel. For c > 0.05(R1 + R2)
+and |ρ| > 0.5 the jets use a form without that cancellation; on shorter chords the plain form is the more accurate
+one ([failure_analysis.md](failure_analysis.md) §5). The returned velocities come from `velocities` (§6), as in `solve`.
+
 **Transverse coefficient.** In both paths vt/|h| is computed in a form where |h| cancels
 analytically when r1·r2 > 0: γ (y + λx) sqrt(2/(R1R2 + r1·r2))/c. Near θ = 0 this took the
 second-derivative error from 2e-11 to 4e-15.
 
 ## 7. Validation summary
 
-The numbers and the commands that reproduce them are in `docs/validation.md`,
-`docs/benchmark_fairness.md` and `results/`. In brief:
-- **8 zero-rev sets and 7 multi-rev sets:** no failures except at the documented
-  conditioning limits.
-- **Accuracy:** at or better than the best competitor on every set.
-- **Speed** (one M2 core, `results/timing_same_m2.csv`, clang): on the zero-rev constructed sets
-  except nearsame, 1.2–1.8× faster than Izzo (2015), level with it on hyperbolic (1.02×), and
-  1.5–2.0× faster than ivLam2. Multi-rev is 1.3–1.7× faster than both.
+Current figures: [version_2.md](version_2.md) and `results/v2/`. The larger 1.0 campaign:
+`docs/validation.md`, `docs/benchmark_fairness.md` and `results/`.
 
 ## 8. Known limitations
 
-- **Single-core, scalar, one machine (Apple M2).** Speed on x86 has not been measured. Accuracy
-  on x86-64 Windows matches the M2's (`results/windows_github/`).
-- **nearsame zero-rev.** Speed there (174 ns) is level with Izzo's (172 ns), because those cases
-  need 2–6 iterations; Izzo fails 390 of the 5,000. ivLam2 is faster there (95 ns) only because
-  it fails 69% of them.
-- **Hand-tuned constants.** The table domains and thresholds (0.03, 0.8, 0.97, 2.5e-3, ...)
-  were tuned by hand. All of them are visible in the generators and the solver.
+- **Compared with other solvers on one machine (Apple M2).** On x86-64 only 1.0 and 2.0 were timed ([version_2.md](version_2.md) §3).
+- **Hand-tuned constants.** The kernel's thresholds (0.02 around the parabola, 5e-4 for the inverse
+  series, 0.03 for σ, 1e-6 for double-double) and the table tolerance were chosen by experiment. All
+  are visible in the generators and the solver.

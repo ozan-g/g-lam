@@ -1,0 +1,16 @@
+g-lam 2.0 compiled by GCC 16.2 (conda-forge, ARM), -O3 -mcpu=native, single and batch calls against the references:
+zero                 max 8.35e-14  >1e-8 0  batch==single NO /1000000
+hyperbolic           max 1.40e-15  >1e-8 0  batch==single yes /200000
+tof_zero             max 5.57e-15  >1e-8 0  batch==single yes /100426
+near_singular_zero   max 1.69e-13  >1e-8 0  batch==single NO /163849
+acc_main             max 1.05e-14  >1e-8 0  batch==single yes /5000
+acc_near0            max 6.53e-14  >1e-8 0  batch==single yes /5000
+acc_near180          max 1.36e-15  >1e-8 0  batch==single yes /5000
+acc_near360          max 8.30e-13  >1e-8 0  batch==single yes /5000
+acc_nearsame         max 2.43e-13  >1e-8 0  batch==single yes /5000
+acc_longtof          max 7.23e-16  >1e-8 0  batch==single yes /5000
+acc_nearpara         max 1.77e-15  >1e-8 0  batch==single yes /5000
+acc_x_ultralong      max 7.77e-16  >1e-8 0  batch==single yes /3000
+
+With GCC's default -ffp-contract=fast, batch and single calls differ in the last digit on 2 of 1,000,000 (zero) and
+94 of 163,849 (near_singular_zero) problems, by at most 4.7e-16 relative; on 0 with -ffp-contract=on or off.

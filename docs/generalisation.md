@@ -1,5 +1,8 @@
 # Do the lookup tables generalise? Tests far outside the training domain
 
+> **Measured with g-lam 1.0 or earlier.** Version 2.0 changed the solver core; the same
+> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+
 **Question a reviewer will ask:** "g-lam's speed comes from fitted tables. What happens outside
 the region they were fitted on?"
 

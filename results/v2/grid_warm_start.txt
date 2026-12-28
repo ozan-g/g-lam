@@ -1,0 +1,9 @@
+Warm start on a departure x arrival grid (rejected for 2.0). Earth-Mars-like circular orbits, 200 x 200, batch solve, one thread, cycles per solve.
+'extrapolated': starting x from the four previous departure dates (cubic). 'free': the exact root given at no cost, the most any starting guess could save.
+
+step 1.0 days (Earth): batch 116.2 | exact root as guess, free 94.0 (-19.1%) | extrapolated from 4 dates 92.5 (-20.4%)
+step 2.0 days (Earth): batch 116.1 | exact root as guess, free 94.2 (-18.9%) | extrapolated from 4 dates 96.5 (-16.9%)
+step 5.0 days (Earth): batch 116.2 | exact root as guess, free 94.2 (-18.9%) | extrapolated from 4 dates 106.4 (-8.4%)
+step 10.0 days (Earth): batch 116.4 | exact root as guess, free 94.2 (-19.1%) | extrapolated from 4 dates 122.8 (5.5%)
+
+Radii |r1|, |r2| computed once per row and column instead of per problem: 0.0% to 0.1% change.

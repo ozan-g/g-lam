@@ -43,6 +43,9 @@ void c_ccs_init();
 void c_ccs_api(const double*, const double*, double, int, int, int, double*, double*, int*);
 void c_exact(const double*, const double*, double, double*, double*);
 void excali_solve(const double*, const double*, double, double, int, int, int, double*, double*, int*);
+#ifdef WITH_FASTLAMBERT
+int k_fastlambert(const double*, const double*, double, double, double*, double*);
+#endif
 }
 #include "survey_ports.hpp"
 
@@ -85,6 +88,9 @@ static const S0 kZero[] = {
     {"g-lam", k_glam}, {"izzo", k_izzo}, {"gooding", k_gooding}, {"ivlam2", k_ivlam2},
     {"ccs", k_ccs}, {"ccs_api", k_ccs_api}, {"excali", k_excali}, {"exact_v22", k_exact},
     SURVEY_ZERO
+#ifdef WITH_FASTLAMBERT
+    {"fastlambert", k_fastlambert},
+#endif
 };
 static const SM kMrev[] = {
     {"g-lam", km_glam}, {"izzo", km_izzo}, {"gooding", km_gooding}, {"ivlam2", km_ivlam2},

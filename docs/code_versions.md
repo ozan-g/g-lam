@@ -17,6 +17,8 @@ benchmarks, documentation or tooling do not change a result.
 | **B** (26 Nov 23:42 – 27 Nov 13:30) | 4d500db, 2464863, 37c7b93, 1e41029, 21cf38c, 4da34e7 (identical solver) | A + the 1.0 API work (status codes, non-convergence detection, residual stop near the multi-rev minimum, power-of-two rescaling, early exit for T ≤ Mπ) + the two 1.0 accuracy fixes (velocity reconstruction at extreme radius ratios; a Newton correction near the parabola) |
 | **C** (27 Nov 23:11 – 29 Nov 17:34) | 31aad57 … 7d5de29, 6dbf3bb (identical solver) | B + `plane_normal` for antipodal endpoints, internal scaling of extreme units |
 | **D** = release 1.0.0 | b607476 and later | C + the near-parabolic derivative fix (`docs/failure_analysis.md` §4) |
+| **E** (prepared as 1.0.1, never released) | after 1.0.0 | D + collinear input rejected to within rounding; thread-start failures handled in batches. Output is bit-for-bit that of D on all 36 accuracy and validation sets |
+| **F** = 2.0.0 | after E | the new core: kernel, starting guess, exact cross product, double-double near the minimum, error estimate ([version_2.md](version_2.md)). Results differ from D and E in the last digits, and by much more where those lost accuracy |
 
 ## Result files
 
@@ -26,8 +28,11 @@ benchmarks, documentation or tooling do not change a result.
 | `timing_same_m2.csv`, `timing_extra_m2.txt` | B | C and D were timed against B's sets: −6% to +2.2% (verification file §5; `api_overhead.txt` for the public API). Not rerun (`docs/benchmark_fairness.md` §7). |
 | `fix_cost_ab.txt` | the solvers before and after the 1.0 fixes (6c3d465, 21cf38c) | It measures exactly that difference. |
 | `sensitivities_validation.txt`, `sens_conditioning.txt`, `sens_shortchord.txt`, `tight_existence.txt`, `scenarios_real_gen.txt` | B | Version C on Windows reproduces the derivative summary (`windows_github/sensitivities.txt`). The other three are about the problems and references, not the solver. |
-| `ablation_m2.csv`, `ablation_m2.log` | A | Not rerun. `docs/ablation.md` lists what changed since and why its conclusions hold. |
+| `ablation_m2.csv`, `ablation_m2.log` | A | Not rerun, also not for 2.0. `docs/ablation.md` lists what changed since and why its conclusions hold. |
 | `failure_categories_m2.txt`, `generalisation_m2.txt`, `scenarios_acc_m2.txt`, `baselines_m2.md` | A | They are mainly about the other solvers. Their g-lam lines show the pre-1.0 solver: `generalisation_m2.txt` still has 16 g-lam failures on x_ultrafast and 2.1e-12 on x_ratio. Version B fixed both. The current values are the x_ sets and the scenario sets in `accuracy_all_m2.csv` (0 failures), and `docs/generalisation.md` quotes them with the old ones. |
+| `v2/` | F | All of g-lam 2.0's own figures. The files below and above were made with earlier versions and are **not** 2.0 results. Two solver changes came after the campaign. Bitwise selects (`simd.hpp`) leave every result bit for bit the same (36 sets) and do not change the Clang build on ARM, so only the GCC timings were repeated. The last fixes (`docs/failure_analysis.md` §5, items 3–7) leave the accuracy and error-estimate summaries of the 36 sets and of the 22 scenario sets unchanged, and `solve` and typical derivative times within 1%, so the timings were not repeated; `sensitivities.txt`, `sens_extreme.txt`, `sens_shortchord.txt` and `backup_solver.txt` were made with the final code. |
+| `hunt/hunt_summary_v2_final_20261228.txt` | final 2.0 | The targeted search on the code as released, and on a build with only the safeguarded solver. |
+| `hunt/hunt_summary_v2_20261228.txt` | F | The same search with other problems, before the last fixes (`docs/failure_analysis.md` §5). |
 | `ref_independence.txt`, `ref_independence_extreme.txt`, `scenario_refs.txt` | none | They check references against each other. No g-lam code is involved. |
 | `survey/`, `api_overhead.txt` | C | The survey's 35 g-lam rows are identical to those of `accuracy_all_m2.csv` (version B), so C did not change them. D changes them as above. |
 | `windows_github/` | C (7d5de29) | See its README. |

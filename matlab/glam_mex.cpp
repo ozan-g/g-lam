@@ -33,6 +33,13 @@ int integer(const mxArray* a, const char* what) {
     return (int)v;
 }
 
+// A true/false setting: 0 or 1. Text converted by double() gives character codes or NaN, which would count as true.
+bool flag(const mxArray* a, const char* what) {
+    const double v = scalar(a, what);
+    if (!(v == 0 || v == 1)) mexErrMsgIdAndTxt("glam:input", "%s must be true or false", what);
+    return v == 1;
+}
+
 // Returns 3 x n column-major data (copying/transposing if the user passed n x 3).
 std::vector<double> vecs(const mxArray* a, const char* what, size_t& n) {
     if (!mxIsDouble(a) || mxIsComplex(a)) mexErrMsgIdAndTxt("glam:input", "%s must be real double", what);
@@ -81,7 +88,7 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     if (cmd == "solve") {
         const int M = nrhs > 5 ? integer(prhs[5], "M") : 0;
         const int br = nrhs > 6 ? integer(prhs[6], "branch") : 1;
-        const bool retro = nrhs > 7 && scalar(prhs[7], "retrograde") != 0;
+        const bool retro = nrhs > 7 && flag(prhs[7], "retrograde");
         const glam::Options o = options(M, br, retro);
         plhs[0] = mxCreateDoubleMatrix(3, n, mxREAL);
         mxArray* o2 = mxCreateDoubleMatrix(3, n, mxREAL);
@@ -99,7 +106,7 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     if (cmd == "solve_all") {
         if (n != 1) mexErrMsgIdAndTxt("glam:input", "solve_all takes one problem");
         const int Mmax = nrhs > 5 ? integer(prhs[5], "Mmax") : 10;
-        const bool retro = nrhs > 6 && scalar(prhs[6], "retrograde") != 0;
+        const bool retro = nrhs > 6 && flag(prhs[6], "retrograde");
         const glam::SolutionSet s = glam::solve_all({r1[0], r1[1], r1[2]}, {r2[0], r2[1], r2[2]}, tofp[0], mu, Mmax,
                                                     retro ? glam::Direction::retrograde : glam::Direction::prograde);
         const size_t k = s.solutions.size();
@@ -122,11 +129,11 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
         if (n != 1) mexErrMsgIdAndTxt("glam:input", "%s takes one problem", cmdbuf);
         const glam::Vec3 a{r1[0], r1[1], r1[2]}, b{r2[0], r2[1], r2[2]};
         if (cmd == "max_revolutions") {
-            const bool retro = nrhs > 5 && scalar(prhs[5], "retrograde") != 0;
+            const bool retro = nrhs > 5 && flag(prhs[5], "retrograde");
             plhs[0] = mxCreateDoubleScalar(glam::max_revolutions(a, b, tofp[0], mu, retro ? glam::Direction::retrograde : glam::Direction::prograde));
         } else {
             const int M = nrhs > 5 ? integer(prhs[5], "M") : 1;
-            const bool retro = nrhs > 6 && scalar(prhs[6], "retrograde") != 0;
+            const bool retro = nrhs > 6 && flag(prhs[6], "retrograde");
             plhs[0] = mxCreateDoubleScalar(glam::minimum_tof(a, b, mu, M, retro ? glam::Direction::retrograde : glam::Direction::prograde));
         }
         return;
@@ -135,7 +142,7 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
         const int M = nrhs > 5 ? integer(prhs[5], "M") : 0;
         const int br = nrhs > 6 ? integer(prhs[6], "branch") : 1;
         const int order = nrhs > 7 ? integer(prhs[7], "order") : 2;
-        const bool retro = nrhs > 8 && scalar(prhs[8], "retrograde") != 0;
+        const bool retro = nrhs > 8 && flag(prhs[8], "retrograde");
         if (order != 1 && order != 2) mexErrMsgIdAndTxt("glam:input", "order must be 1 or 2");
         const glam::Options o = options(M, br, retro);
         plhs[0] = mxCreateDoubleMatrix(3, n, mxREAL);

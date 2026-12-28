@@ -42,8 +42,8 @@ Check the installation:
 (array([-0.50977686,  1.28686135,  0.        ]), array([-1.28686135,  0.50977686,  0.        ]))
 ```
 
-Prebuilt wheels (no compiler needed) will be attached to each GitHub release, starting with
-the first tagged release; install one with `pip install g_lam-<version>-<platform>.whl`. The
+Prebuilt wheels (no compiler needed) are attached to each
+[GitHub release](https://github.com/ozan-g/g-lam/releases); install one with `pip install g_lam-<version>-<platform>.whl`. The
 package is not on PyPI yet (see `docs/releasing.md`).
 
 **Distribution name and import name.** The package installs as `g-lam` and is imported as
@@ -61,7 +61,7 @@ cmake --install build --prefix /your/prefix
 ```
 
 ```cmake
-find_package(glam 1.0 CONFIG REQUIRED)
+find_package(glam 2.0 CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE glam::glam)     # header-only C++ API
 target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 ```
@@ -70,7 +70,7 @@ target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v1.0.0)
+FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.0.0)
 FetchContent_MakeAvailable(glam)
 target_link_libraries(your_target PRIVATE glam::glam)
 ```
@@ -105,8 +105,11 @@ c++ -std=c++17 -O2 -Ipath/to/g-lam/include your_code.cpp -pthread
   an `#error` if `__FAST_MATH__` is defined. You can override this with `GLAM_ALLOW_FAST_MATH`,
   but nothing is validated under that override.
 - `-O2` or `-O3` are both fine.
-- `-march=native` gives about 5–10% more speed.
-- FMA contraction is allowed and was tested.
+- **On x86-64, use `-march=native` or `-mavx2 -mfma`.** The fast kernel needs AVX2 and FMA; without them
+  C++ code uses the slower scalar solver. The C library and the Python package choose at run time. ARM
+  needs no flag.
+- **GCC: add `-ffp-contract=off`** if batch and single results must agree to the last bit. The C library
+  is built with it. Accuracy is the same either way.
 
 ## MATLAB and GNU Octave
 

@@ -33,7 +33,7 @@ minimum-version = "0.10"
 wheel.packages = ["python/geelam"]
 wheel.py-api = "py3"          # ctypes binding: one wheel per platform serves every Python 3 version
 cmake.build-type = "Release"
-sdist.exclude = ["/data", "/results", "/env", "/toolchain", "/baselines", "/build*", "/scratch", "/paper", "/bench", "/dist", "/windows", "/validation", "/src/bench", "/src/baselines", "/consumer*", "/prefix", "/env.sh", "/private", "/tools/diag"]
+sdist.exclude = ["/data", "/results", "/env", "/toolchain", "/baselines", "/build*", "/scratch", "/paper", "/bench", "/dist", "/windows", "/validation", "/src/bench", "/src/baselines", "/src/survey", "/consumer*", "/prefix", "/env.sh", "/private", "/tools/diag"]
 
 [tool.scikit-build.cmake.define]
 GLAM_BUILD_TESTS = "OFF"

@@ -1,7 +1,9 @@
 add_executable(test_glam test_glam.cpp second_tu.cpp)
 target_link_libraries(test_glam PRIVATE glam::glam)
-target_compile_options(test_glam PRIVATE ${_glam_opt})
-foreach(suite known status reference roundtrip branches scaling units plane sensitivities threads linkage)
+# GCC fuses multiply-adds across expressions by default, differently in scalar and vector code; the batch suite
+# checks for equal bits (docs/install.md)
+target_compile_options(test_glam PRIVATE ${_glam_opt} $<$<CXX_COMPILER_ID:GNU>:-ffp-contract=off>)
+foreach(suite known status reference roundtrip branches scaling units plane sensitivities threads near_minimum short_flights error_estimate batch sens_extreme backup same_bits linkage)
   add_test(NAME glam.${suite} COMMAND test_glam ${suite} ${PROJECT_SOURCE_DIR}/tests/data)
 endforeach()
 

@@ -39,6 +39,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
+#include <limits>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -59,7 +62,8 @@ enum class Status : int {
     degenerate_geometry = 3,  // r1 and r2 collinear (transfer angle 0, or pi without a plane_normal, or a
                               // plane_normal parallel to r1): the transfer plane is undefined
     not_converged = 4,        // the iteration failed or produced a non-finite result. Never observed in
-                              // validation (see docs/validation.md); reported rather than hidden
+                              // validation of solve (docs/validation.md); solve_sens also returns it for times of
+                              // flight outside about 1e-76 .. 1e24 of the time scale (docs/limitations.md)
 };
 
 inline const char* to_string(Status s) noexcept {
@@ -177,6 +181,13 @@ inline Status prepare(const double* r1, const double* r2, double tof, double mu,
     return Status::ok;
 }
 
+// Status of a failed iteration. A flight time below 1e-100 of the gravitational time scale sqrt(s^3 / mu)
+// can overflow x^3 (x ~ 1 / T): such magnitudes are an input error, anything else is a defect.
+inline Status failed(const Scaled& sc) {
+    const double s = maxabs3(sc.r1) + maxabs3(sc.r2);
+    return sc.tof * std::sqrt(sc.mu / s) / s < 1e-100 ? Status::invalid_input : Status::not_converged;
+}
+
 inline bool finite_out(const double* v1, const double* v2) { return finite3(v1) && finite3(v2); }
 
 // Undo the scaling on a velocity: v = 2^(q - p) v'. False when the result is not representable
@@ -195,18 +206,8 @@ inline bool unscale(const Scaled& sc, double* v) {
 // ----------------------------------------------------------------------------- single solution
 namespace api_detail {
 
-// The common case: finite, moderate magnitudes (no scaling needed), no plane normal. Checked
-// first and solved by the original straight-line path; everything else goes to solve_general.
-inline bool plain(const double* r1, const double* r2, double tof, double mu, int M, const double* n) noexcept {
-    const double m1 = maxabs3(r1), m2 = maxabs3(r2);
-    std::uint64_t mb;
-    std::memcpy(&mb, &mu, sizeof mb);
-    const int emu = (int)((mb >> 52) & 0x7ff) - 1023;  // mu > 0 normal: its exponent; else out of range
-    return m1 >= 0x1p-200 && m2 >= 0x1p-200 && m1 <= 0x1p+100 && m2 <= 0x1p+100 && std::fmax(m1, m2) >= 0x1p-100 &&
-           emu >= -100 && emu <= 100 && !(mb >> 63) && tof > 0 && tof <= 1.7976931348623157e308 && M >= 0 &&
-           n[0] == 0 && n[1] == 0 && n[2] == 0;
-}
-
+// The safeguarded solver behind every call: scaling, reference normals, degenerate geometry, and any
+// problem the kernel does not accept.
 GLAM_NOINLINE inline Status solve_general(const double r1[3], const double r2[3], double tof, double mu, const Options& opt,
                                           double v1[3], double v2[3]) noexcept {
     Scaled sc;
@@ -218,17 +219,17 @@ GLAM_NOINLINE inline Status solve_general(const double r1[3], const double r2[3]
     if (opt.revolutions == 0) {
         const int it = solve0(sc.r1, sc.r2, sc.tof, sc.mu, cw, a1, a2, 1e-4, 60, nref);
         if (it == 0) return Status::degenerate_geometry;
-        if (it < 0) return Status::not_converged;
+        if (it < 0) return failed(sc);
     } else {
         double b1[3], b2[3];
         const int k = solveM(sc.r1, sc.r2, sc.tof, sc.mu, cw, opt.revolutions, a1, a2, b1, b2, nullptr, 1e-4, 60, nref);
         if (k == -1) return Status::degenerate_geometry;
-        if (k == -2) return Status::not_converged;
+        if (k == -2) return failed(sc);
         if (k == 0) return Status::no_solution;
         if (opt.branch != Branch::short_period)
             for (int i = 0; i < 3; ++i) { a1[i] = b1[i]; a2[i] = b2[i]; }
     }
-    if (!finite_out(a1, a2)) return Status::not_converged;
+    if (!finite_out(a1, a2)) return failed(sc);
     if (!unscale(sc, a1) || !unscale(sc, a2)) return Status::invalid_input;
     for (int i = 0; i < 3; ++i) { v1[i] = a1[i]; v2[i] = a2[i]; }
     return Status::ok;
@@ -236,30 +237,78 @@ GLAM_NOINLINE inline Status solve_general(const double r1[3], const double r2[3]
 
 }  // namespace api_detail
 
+namespace detail {
+
+// Batch and single calls go through a kernel function (kernel.hpp) that solves problems [lo, hi) of a
+// Job and marks those it leaves to the safeguarded solver. The C library passes the version chosen for
+// the processor at run time; C++ callers get the one for the instruction set they compile for.
+using KernelFn = void (*)(const kernel::Job&, std::size_t, std::size_t);
+
+// What the kernel needs to know once per call. Per-problem inputs it checks itself.
+inline bool kernel_options_ok(double mu, const Options& o) noexcept {
+    const double* n = o.plane_normal.data();
+    const double m = std::fabs(n[0]) + std::fabs(n[1]) + std::fabs(n[2]);
+    return mu >= 0x1p-200 && mu <= 0x1p+200 && o.revolutions >= 0 && (m == 0 || (m >= 0x1p-100 && m <= 0x1p+100));
+}
+inline kernel::Job make_job(const double* r1, const double* r2, const double* tof, double mu, const Options& o,
+                            double* v1, double* v2, int* status) noexcept {
+    const double* n = o.plane_normal.data();
+    const bool ref = n[0] != 0 || n[1] != 0 || n[2] != 0;
+    return {r1, r2, tof, mu, ref ? n : nullptr, o.direction == Direction::retrograde, o.revolutions,
+            o.branch == Branch::short_period ? -1 : 1, v1, v2, status};
+}
+
+template <class Fn>
+inline Status solve_with(Fn&& one, const double r1[3], const double r2[3], double tof, double mu, const Options& opt,
+                         double v1[3], double v2[3]) noexcept {
+    if (kernel_options_ok(mu, opt)) {
+        int st = -1;
+        one(make_job(r1, r2, &tof, mu, opt, v1, v2, &st), std::size_t{0}, std::size_t{1});
+        if (st >= 0) return (Status)st;
+    }
+    return api_detail::solve_general(r1, r2, tof, mu, opt, v1, v2);
+}
+
+// Problems [lo, hi) of a batch; returns the number solved. S: Status or int.
+template <class S>
+inline std::size_t solve_chunk(KernelFn fn, std::size_t lo, std::size_t hi, const double* r1, const double* r2,
+                               const double* tof, double mu, const Options& opt, double* v1, double* v2, S* status) noexcept {
+    constexpr std::size_t kBlock = 256;
+    int st[kBlock];
+    const bool use = fn && kernel_options_ok(mu, opt);
+    std::size_t solved = 0;
+    for (std::size_t i = lo; i < hi; i += kBlock) {
+        const std::size_t n = std::min(kBlock, hi - i);
+        if (use) fn(make_job(r1 + 3 * i, r2 + 3 * i, tof + i, mu, opt, v1 + 3 * i, v2 + 3 * i, st), 0, n);
+        for (std::size_t k = 0; k < n; ++k) {
+            const std::size_t q = i + k;
+            const int s = use && st[k] >= 0 ? st[k]
+                                            : (int)api_detail::solve_general(r1 + 3 * q, r2 + 3 * q, tof[q], mu, opt, v1 + 3 * q, v2 + 3 * q);
+            status[q] = (S)s;
+            solved += s == 0;
+        }
+    }
+    return solved;
+}
+
+#ifdef GLAM_KERNEL
+inline void native_one(const kernel::Job& j, std::size_t lo, std::size_t hi) { kernel::solve_range_as<kernel::D1>(j, lo, hi); }
+inline void native_batch(const kernel::Job& j, std::size_t lo, std::size_t hi) { kernel::solve_range_as<kernel::Wide>(j, lo, hi); }
+constexpr KernelFn kNativeBatch = native_batch;
+#else
+constexpr KernelFn kNativeBatch = nullptr;
+#endif
+
+}  // namespace detail
+
 // Pointer form (no allocation): v1, v2 receive 3 doubles each when the status is ok.
 inline Status solve(const double r1[3], const double r2[3], double tof, double mu, const Options& opt,
                     double v1[3], double v2[3]) noexcept {
-    if (!api_detail::plain(r1, r2, tof, mu, opt.revolutions, opt.plane_normal.data()) ||
-        !api_detail::finite3(r1) || !api_detail::finite3(r2))
-        return api_detail::solve_general(r1, r2, tof, mu, opt, v1, v2);
-    const bool cw = opt.direction == Direction::retrograde;
-    double a1[3], a2[3];
-    if (opt.revolutions == 0) {
-        const int it = solve0(r1, r2, tof, mu, cw, a1, a2);
-        if (it == 0) return Status::degenerate_geometry;
-        if (it < 0) return Status::not_converged;
-    } else {
-        double b1[3], b2[3];
-        const int k = solveM(r1, r2, tof, mu, cw, opt.revolutions, a1, a2, b1, b2);
-        if (k == -1) return Status::degenerate_geometry;
-        if (k == -2) return Status::not_converged;
-        if (k == 0) return Status::no_solution;
-        if (opt.branch != Branch::short_period)
-            for (int i = 0; i < 3; ++i) { a1[i] = b1[i]; a2[i] = b2[i]; }
-    }
-    if (!api_detail::finite_out(a1, a2)) return Status::not_converged;
-    for (int i = 0; i < 3; ++i) { v1[i] = a1[i]; v2[i] = a2[i]; }
-    return Status::ok;
+#ifdef GLAM_KERNEL
+    return detail::solve_with(detail::native_one, r1, r2, tof, mu, opt, v1, v2);
+#else
+    return api_detail::solve_general(r1, r2, tof, mu, opt, v1, v2);
+#endif
 }
 
 inline Result solve(const Vec3& r1, const Vec3& r2, double tof, double mu, const Options& opt = {}) noexcept {
@@ -309,8 +358,8 @@ inline double minimum_tof(const Vec3& r1, const Vec3& r2, double mu, int M,
         xm = xn;
         if (done) break;
     }
-    const double E = (xm - 1.0) * (xm + 1.0), lx = g.lambda * xm, y = std::sqrt(g.sig2 + lx * lx);
-    const double Tmin = tof_Ey(k, xm, E, y);
+    double Tmin, xl, xr;
+    solve_near_min(g, k, M, xm, xl, xr, &Tmin);  // T(x_M) in double-double, rounded once
     // T = tof sqrt(2 mu / s) / s in scaled units; the time scaling t -> 2^q t is undone exactly
     return std::ldexp(Tmin * g.s / std::sqrt(2.0 * sc.mu / g.s), -sc.q);
 }
@@ -330,14 +379,17 @@ inline SolutionSet solve_all(const Vec3& r1, const Vec3& r2, double tof, double 
     const double f = std::floor(g.T / kPi);
     const int Mcap = (int)std::min<double>(max_revs, std::min(f, 1073741823.0));
     std::vector<Solution> buf(2 * (std::size_t)Mcap + 1);
+    Options o;
+    o.plane_normal = plane_normal;
+    // solve() gives problems whose lengths need scaling to the safeguarded solver: the same here, for equal bits
     const int n = glam::solve_all(sc.r1, sc.r2, sc.tof, sc.mu, dir == Direction::retrograde, Mcap, buf.data(), (int)buf.size(),
-                                  sc.nref());
-    if (n < 0) { out.status = n == -2 ? Status::not_converged : Status::degenerate_geometry; return out; }
+                                  sc.nref(), sc.p == 0 && detail::kernel_options_ok(mu, o));
+    if (n < 0) { out.status = n == -2 ? api_detail::failed(sc) : Status::degenerate_geometry; return out; }
     out.solutions.resize((size_t)n);
     for (std::size_t i = 0; i < (std::size_t)n; ++i) {
         Result& r = out.solutions[i];
         Solution& b = buf[i];
-        if (!api_detail::finite_out(b.v1, b.v2)) { out.status = Status::not_converged; out.solutions.clear(); return out; }
+        if (!api_detail::finite_out(b.v1, b.v2)) { out.status = api_detail::failed(sc); out.solutions.clear(); return out; }
         if (!api_detail::unscale(sc, b.v1) || !api_detail::unscale(sc, b.v2)) {
             out.status = Status::invalid_input; out.solutions.clear(); return out;
         }
@@ -365,15 +417,15 @@ inline Status sensitivities(const double r1[3], const double r2[3], double tof, 
     const int k = solve_sens(sc.r1, sc.r2, sc.tof, sc.mu, opt.direction == Direction::retrograde, opt.revolutions, br, a1, a2, J,
                              order == 2 ? H : nullptr, sc.nref());
     if (k == -1) return Status::degenerate_geometry;
-    if (k == -2) return Status::not_converged;
+    if (k == -2) return api_detail::failed(sc);
     if (k == 0) return Status::no_solution;
-    if (!api_detail::finite_out(a1, a2)) return Status::not_converged;
+    if (!api_detail::finite_out(a1, a2)) return api_detail::failed(sc);
     for (int j = 0; j < 6; ++j)
         for (int i = 0; i < 7; ++i)
-            if (!std::isfinite(J[j][i])) return Status::not_converged;
+            if (!std::isfinite(J[j][i])) return api_detail::failed(sc);
     if (order == 2)
         for (double h : H)
-            if (!std::isfinite(h)) return Status::not_converged;
+            if (!std::isfinite(h)) return api_detail::failed(sc);
     // Undo the power-of-two scaling. With r' = 2^p r, t' = 2^q t, v' = 2^(p-q) v, each derivative
     // picks up 2^(q-p) for v and 2^p (position) or 2^q (time) per differentiation variable:
     //   dv/dy_i = 2^(q - p + e_i) dv'/dy'_i,  d2v/dy_i dy_k = 2^(q - p + e_i + e_k) d2v'/dy'_i dy'_k,
@@ -417,6 +469,43 @@ inline Sensitivities sensitivities(const Vec3& r1, const Vec3& r2, double tof, d
     return s;
 }
 
+// ----------------------------------------------------------------------------- error estimate
+// How far solve()'s velocities may be from the exact solution for the given doubles, as a relative
+// error: the larger of |dv1| / |v1| and |dv2| / |v2|, where dz are the first derivatives from
+// sensitivities() for the same problem:
+//     8 eps (1 + max over v1, v2 of  sqrt(sum_ij (dv_j/dy_i |y_i|)^2) / |v|),   eps = 2^-52.
+// The sum is the condition number: rounding inside the solver acts like a relative change of a few eps
+// in the inputs. An estimate, not a proven bound: the factor 8 was chosen on solutions with known
+// errors (docs/validation.md). It is meant as an upper limit, so the actual error is typically about
+// twenty times smaller. It says nothing about errors already present in r1, r2, tof or mu.
+// NaN when the derivatives or the velocities are not finite, or a velocity is zero.
+inline double error_estimate(const double r1[3], const double r2[3], double tof, const double v1[3], const double v2[3],
+                             const double* dz) noexcept {
+    const double y[7] = {r1[0], r1[1], r1[2], r2[0], r2[1], r2[2], tof};
+    double worst = 0.0;
+    for (int h = 0; h < 2; ++h) {
+        const double* v = h ? v2 : v1;
+        const double n = std::hypot(v[0], v[1], v[2]);
+        double sum = 0.0;
+        for (int j = 0; j < 3; ++j)
+            for (int i = 0; i < 7; ++i) {
+                const double e = dz[(3 * h + j) * 7 + i] * y[i] / n;
+                sum += e * e;
+            }
+        if (!std::isfinite(sum)) return std::numeric_limits<double>::quiet_NaN();
+        worst = std::fmax(worst, sum);
+    }
+    return 8.0 * 2.220446049250313e-16 * (1.0 + std::sqrt(worst));
+}
+
+// The same for one problem, computing the derivatives itself. NaN when there is no solution or no derivative.
+inline double error_estimate(const Vec3& r1, const Vec3& r2, double tof, double mu, const Options& opt = {}) noexcept {
+    double v1[3], v2[3], dz[42];
+    if (sensitivities(r1.data(), r2.data(), tof, mu, opt, 1, v1, v2, dz, nullptr) != Status::ok)
+        return std::numeric_limits<double>::quiet_NaN();
+    return error_estimate(r1.data(), r2.data(), tof, v1, v2, dz);
+}
+
 // ----------------------------------------------------------------------------- mu derivatives
 // Derivatives with respect to the gravitational parameter, from an order-2 Sensitivities result
 // (order 1 suffices for dz_dmu). Exact: the solution scales as z(r, t; mu) = sqrt(mu) w(r, t sqrt(mu)),
@@ -446,31 +535,51 @@ inline MuSensitivities mu_sensitivities(const Sensitivities& s, double tof, doub
 }
 
 // ----------------------------------------------------------------------------- batches
-// Solves n independent problems (arrays row-major: r1[n][3], r2[n][3], tof[n]; v1, v2 [n][3];
-// status[n]) on nthreads threads (<= 0: all hardware threads). Returns the number solved.
-inline std::size_t solve_batch(std::size_t n, const double* r1, const double* r2, const double* tof, double mu,
-                               const Options& opt, double* v1, double* v2, Status* status, int nthreads = 0) {
+namespace detail {
+// Runs run(0) ... run(nt - 1), each on its own thread. If the system refuses to start a thread, the
+// chunks that have none run on the calling thread, so the batch still completes. run must not throw.
+template <class F>
+void run_chunks(std::size_t nt, F& run) {
+    if (nt <= 1) { run(std::size_t{0}); return; }
+    std::vector<std::thread> th;
+    th.reserve(nt);
+    std::size_t t = 0;
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    try {
+        for (; t < nt; ++t) th.emplace_back(std::ref(run), t);
+    } catch (const std::system_error&) {
+    }
+#else
+    for (; t < nt; ++t) th.emplace_back(std::ref(run), t);
+#endif
+    for (; t < nt; ++t) run(t);
+    for (auto& x : th) x.join();
+}
+
+template <class S>
+inline std::size_t solve_batch_with(KernelFn fn, std::size_t n, const double* r1, const double* r2, const double* tof, double mu,
+                                    const Options& opt, double* v1, double* v2, S* status, int nthreads) {
     unsigned hw = std::thread::hardware_concurrency();
     std::size_t nt = nthreads > 0 ? (std::size_t)nthreads : (hw ? hw : 1u);
-    nt = std::max<std::size_t>(1, std::min<std::size_t>(nt, n / 256 + 1));
+    nt = std::max<std::size_t>(1, std::min<std::size_t>(nt, n / 1024 + 1));  // a thread start costs about 1000 solves
     std::vector<std::size_t> solved(nt, 0);
     auto run = [&](std::size_t t) {
-        const std::size_t lo = n * t / nt, hi = n * (t + 1) / nt;
-        for (std::size_t i = lo; i < hi; ++i) {
-            status[i] = solve(r1 + 3 * i, r2 + 3 * i, tof[i], mu, opt, v1 + 3 * i, v2 + 3 * i);
-            solved[t] += status[i] == Status::ok;
-        }
+        solved[t] = solve_chunk(fn, n * t / nt, n * (t + 1) / nt, r1, r2, tof, mu, opt, v1, v2, status);
     };
-    if (nt == 1) run(0);
-    else {
-        std::vector<std::thread> th;
-        th.reserve(nt);
-        for (std::size_t t = 0; t < nt; ++t) th.emplace_back(run, t);
-        for (auto& x : th) x.join();
-    }
+    run_chunks(nt, run);
     std::size_t s = 0;
     for (auto v : solved) s += v;
     return s;
+}
+}  // namespace detail
+
+// Solves n independent problems (arrays row-major: r1[n][3], r2[n][3], tof[n]; v1, v2 [n][3];
+// status[n]) on nthreads threads (<= 0: all hardware threads). Returns the number solved. Each thread
+// solves several problems at a time in vector registers; the results do not depend on n, on the order
+// of the problems or on the number of threads.
+inline std::size_t solve_batch(std::size_t n, const double* r1, const double* r2, const double* tof, double mu,
+                               const Options& opt, double* v1, double* v2, Status* status, int nthreads = 0) {
+    return detail::solve_batch_with(detail::kNativeBatch, n, r1, r2, tof, mu, opt, v1, v2, status, nthreads);
 }
 
 inline const char* version() noexcept { return GLAM_VERSION_STRING; }

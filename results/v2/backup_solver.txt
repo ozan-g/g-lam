@@ -1,0 +1,114 @@
+Safeguarded (backup) solver called directly, Apple M2, 3,000,000 problems per block, seed fixed (validation/v2/backup_solver.cpp).
+before = 2.0 as of 2026-12-28 morning, commit cd94457; after = with the stopping rule and the half-angle form (docs/failure_analysis.md section 5).
+
+== with FMA, M >= 1, before
+chord 1e-5.74  answers  334318  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 7.8e-11
+chord 1e-5.21  answers  324154  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 6.8e-11
+chord 1e-4.69  answers  311364  above the estimate    0 (0.000%)  largest ratio   0.36  largest error 3.6e-11
+chord 1e-4.16  answers  298294  above the estimate  145 (0.049%)  largest ratio  40.18  largest error 3.7e-10
+chord 1e-3.64  answers  285002  above the estimate  734 (0.258%)  largest ratio  35.58  largest error 1.7e-09
+chord 1e-3.11  answers  272448  above the estimate  792 (0.291%)  largest ratio   9.18  largest error 8.3e-11
+chord 1e-2.59  answers  258780  above the estimate 1036 (0.400%)  largest ratio  11.77  largest error 3.1e-11
+chord 1e-2.06  answers  242920  above the estimate  355 (0.146%)  largest ratio  12.95  largest error 7.1e-12
+chord 1e-1.54  answers  230060  above the estimate  686 (0.298%)  largest ratio  11.01  largest error 4.5e-12
+chord 1e-1.01  answers  218744  above the estimate  144 (0.066%)  largest ratio   2.90  largest error 4.3e-12
+chord 1e-0.49  answers  209222  above the estimate    0 (0.000%)  largest ratio   0.35  largest error 9.2e-13
+chord 1e+0.04  answers  206428  above the estimate    0 (0.000%)  largest ratio   0.36  largest error 7.0e-13
+
+== with FMA, M >= 1, after
+chord 1e-5.74  answers  334318  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 7.8e-11
+chord 1e-5.21  answers  324154  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 6.8e-11
+chord 1e-4.69  answers  311364  above the estimate    0 (0.000%)  largest ratio   0.36  largest error 3.6e-11
+chord 1e-4.16  answers  298294  above the estimate    0 (0.000%)  largest ratio   0.41  largest error 4.1e-11
+chord 1e-3.64  answers  285002  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 3.7e-11
+chord 1e-3.11  answers  272448  above the estimate    0 (0.000%)  largest ratio   0.48  largest error 1.4e-11
+chord 1e-2.59  answers  258780  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 1.3e-11
+chord 1e-2.06  answers  242920  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 5.3e-12
+chord 1e-1.54  answers  230060  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 3.3e-12
+chord 1e-1.01  answers  218744  above the estimate    0 (0.000%)  largest ratio   0.33  largest error 4.3e-12
+chord 1e-0.49  answers  209222  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 9.2e-13
+chord 1e+0.04  answers  206428  above the estimate    0 (0.000%)  largest ratio   0.36  largest error 7.0e-13
+
+== with FMA, M = 0, before
+chord 1e-5.74  answers  182553  above the estimate   11 (0.006%)  largest ratio   1.44  largest error 1.8e-12
+chord 1e-5.21  answers  182197  above the estimate   12 (0.007%)  largest ratio   1.80  largest error 2.0e-12
+chord 1e-4.69  answers  181863  above the estimate   15 (0.008%)  largest ratio   1.37  largest error 1.2e-12
+chord 1e-4.16  answers  182596  above the estimate   16 (0.009%)  largest ratio   5.01  largest error 8.4e-11
+chord 1e-3.64  answers  182492  above the estimate   17 (0.009%)  largest ratio  14.15  largest error 3.3e-11
+chord 1e-3.11  answers  182647  above the estimate  206 (0.113%)  largest ratio  10.54  largest error 2.1e-11
+chord 1e-2.59  answers  181984  above the estimate  116 (0.064%)  largest ratio   3.49  largest error 1.5e-11
+chord 1e-2.06  answers  182389  above the estimate   19 (0.010%)  largest ratio   1.24  largest error 1.3e-12
+chord 1e-1.54  answers  181382  above the estimate   12 (0.007%)  largest ratio   1.40  largest error 1.3e-13
+chord 1e-1.01  answers  164828  above the estimate    8 (0.005%)  largest ratio   1.39  largest error 3.3e-14
+chord 1e-0.49  answers  148552  above the estimate    9 (0.006%)  largest ratio   1.17  largest error 3.5e-14
+chord 1e+0.04  answers  140996  above the estimate    0 (0.000%)  largest ratio   0.88  largest error 1.7e-14
+
+== with FMA, M = 0, after
+chord 1e-5.74  answers  182553  above the estimate    0 (0.000%)  largest ratio   0.50  largest error 1.8e-12
+chord 1e-5.21  answers  182197  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 2.0e-12
+chord 1e-4.69  answers  181863  above the estimate    0 (0.000%)  largest ratio   0.43  largest error 1.2e-12
+chord 1e-4.16  answers  182596  above the estimate    0 (0.000%)  largest ratio   0.42  largest error 5.1e-13
+chord 1e-3.64  answers  182492  above the estimate    0 (0.000%)  largest ratio   0.43  largest error 2.0e-13
+chord 1e-3.11  answers  182647  above the estimate    0 (0.000%)  largest ratio   0.50  largest error 1.7e-13
+chord 1e-2.59  answers  181984  above the estimate    0 (0.000%)  largest ratio   0.40  largest error 1.0e-13
+chord 1e-2.06  answers  182389  above the estimate    0 (0.000%)  largest ratio   0.43  largest error 6.9e-14
+chord 1e-1.54  answers  181382  above the estimate    0 (0.000%)  largest ratio   0.43  largest error 3.9e-14
+chord 1e-1.01  answers  164828  above the estimate    0 (0.000%)  largest ratio   0.50  largest error 3.3e-14
+chord 1e-0.49  answers  148552  above the estimate    0 (0.000%)  largest ratio   0.40  largest error 3.5e-14
+chord 1e+0.04  answers  140996  above the estimate    0 (0.000%)  largest ratio   0.33  largest error 1.7e-14
+
+== without FMA, M >= 1, before
+chord 1e-5.74  answers  334318  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 7.8e-11
+chord 1e-5.21  answers  324154  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 6.8e-11
+chord 1e-4.69  answers  311364  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 3.6e-11
+chord 1e-4.16  answers  298294  above the estimate  145 (0.049%)  largest ratio  40.16  largest error 3.7e-10
+chord 1e-3.64  answers  285002  above the estimate  732 (0.257%)  largest ratio  35.57  largest error 1.7e-09
+chord 1e-3.11  answers  272448  above the estimate  796 (0.292%)  largest ratio   9.29  largest error 8.3e-11
+chord 1e-2.59  answers  258780  above the estimate 1036 (0.400%)  largest ratio  11.80  largest error 3.1e-11
+chord 1e-2.06  answers  242920  above the estimate  350 (0.144%)  largest ratio  12.95  largest error 7.4e-12
+chord 1e-1.54  answers  230060  above the estimate  683 (0.297%)  largest ratio  11.05  largest error 5.0e-12
+chord 1e-1.01  answers  218744  above the estimate  145 (0.066%)  largest ratio   2.95  largest error 2.5e-12
+chord 1e-0.49  answers  209222  above the estimate    0 (0.000%)  largest ratio   0.36  largest error 9.7e-13
+chord 1e+0.04  answers  206428  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 9.7e-13
+
+== without FMA, M >= 1, after
+chord 1e-5.74  answers  334318  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 7.8e-11
+chord 1e-5.21  answers  324154  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 6.8e-11
+chord 1e-4.69  answers  311364  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 3.6e-11
+chord 1e-4.16  answers  298294  above the estimate    0 (0.000%)  largest ratio   0.40  largest error 3.1e-11
+chord 1e-3.64  answers  285002  above the estimate    0 (0.000%)  largest ratio   0.34  largest error 3.6e-11
+chord 1e-3.11  answers  272448  above the estimate    0 (0.000%)  largest ratio   0.48  largest error 1.4e-11
+chord 1e-2.59  answers  258780  above the estimate    0 (0.000%)  largest ratio   0.41  largest error 1.3e-11
+chord 1e-2.06  answers  242920  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 7.4e-12
+chord 1e-1.54  answers  230060  above the estimate    0 (0.000%)  largest ratio   0.39  largest error 5.0e-12
+chord 1e-1.01  answers  218744  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 2.5e-12
+chord 1e-0.49  answers  209222  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 9.7e-13
+chord 1e+0.04  answers  206428  above the estimate    0 (0.000%)  largest ratio   0.37  largest error 9.7e-13
+
+== without FMA, M = 0, before
+chord 1e-5.74  answers  182553  above the estimate   11 (0.006%)  largest ratio   1.45  largest error 1.1e-12
+chord 1e-5.21  answers  182197  above the estimate   16 (0.009%)  largest ratio   1.92  largest error 2.0e-12
+chord 1e-4.69  answers  181863  above the estimate   12 (0.007%)  largest ratio   1.82  largest error 1.2e-12
+chord 1e-4.16  answers  182596  above the estimate   15 (0.008%)  largest ratio   5.01  largest error 8.4e-11
+chord 1e-3.64  answers  182492  above the estimate   22 (0.012%)  largest ratio  14.15  largest error 3.3e-11
+chord 1e-3.11  answers  182647  above the estimate  205 (0.112%)  largest ratio  10.54  largest error 2.1e-11
+chord 1e-2.59  answers  181984  above the estimate  117 (0.064%)  largest ratio   3.49  largest error 1.5e-11
+chord 1e-2.06  answers  182389  above the estimate   20 (0.011%)  largest ratio   1.56  largest error 1.3e-12
+chord 1e-1.54  answers  181382  above the estimate   11 (0.006%)  largest ratio   1.42  largest error 1.3e-13
+chord 1e-1.01  answers  164828  above the estimate   10 (0.006%)  largest ratio   1.28  largest error 3.3e-14
+chord 1e-0.49  answers  148552  above the estimate   11 (0.007%)  largest ratio   1.25  largest error 1.6e-14
+chord 1e+0.04  answers  140996  above the estimate    2 (0.001%)  largest ratio   1.14  largest error 1.7e-14
+
+== without FMA, M = 0, after
+chord 1e-5.74  answers  182553  above the estimate    0 (0.000%)  largest ratio   0.42  largest error 1.1e-12
+chord 1e-5.21  answers  182197  above the estimate    0 (0.000%)  largest ratio   0.46  largest error 2.0e-12
+chord 1e-4.69  answers  181863  above the estimate    0 (0.000%)  largest ratio   0.43  largest error 1.2e-12
+chord 1e-4.16  answers  182596  above the estimate    0 (0.000%)  largest ratio   0.48  largest error 2.7e-13
+chord 1e-3.64  answers  182492  above the estimate    0 (0.000%)  largest ratio   0.56  largest error 2.0e-13
+chord 1e-3.11  answers  182647  above the estimate    0 (0.000%)  largest ratio   0.45  largest error 1.4e-13
+chord 1e-2.59  answers  181984  above the estimate    0 (0.000%)  largest ratio   0.45  largest error 2.1e-13
+chord 1e-2.06  answers  182389  above the estimate    0 (0.000%)  largest ratio   0.40  largest error 8.3e-14
+chord 1e-1.54  answers  181382  above the estimate    0 (0.000%)  largest ratio   0.42  largest error 4.1e-14
+chord 1e-1.01  answers  164828  above the estimate    0 (0.000%)  largest ratio   0.38  largest error 3.3e-14
+chord 1e-0.49  answers  148552  above the estimate    0 (0.000%)  largest ratio   0.42  largest error 1.6e-14
+chord 1e+0.04  answers  140996  above the estimate    0 (0.000%)  largest ratio   0.35  largest error 1.7e-14

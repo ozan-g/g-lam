@@ -8,9 +8,66 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
-## 1.0.0 — unreleased
+## 2.0.0 — 28 December 2026
 
-First public release candidate. Versions before 1.0.0 were internal development versions and
+A rebuilt solver core. **No interface was removed or changed**; code written for 1.0 needs no change,
+unless it passed something other than True/False as `retrograde`, or complex or masked input (see the fixes below).
+Results differ from 1.0 in the last digits, and more where 1.0 lost accuracy. Full account,
+measurements, rejected ideas, credits and gaps: [docs/version_2.md](docs/version_2.md).
+
+- **Faster.** On an Apple M2, 17–40% fewer CPU cycles per zero-revolution solve, 29–31% fewer for both
+  multi-revolution solutions, and 2.8–4.5 times the batch throughput on one thread. Built with Clang or GCC, on all 54 timing sets the fastest of the solvers timed that solve the whole set.
+- **More accurate.** No error above 1e-8 on any reference set; 1.0 had 56,727 on the near-singular
+  constructed problems (within what input rounding explains). Existence of multi-revolution solutions is now
+  decided correctly down to rounding of the minimum time. On 16 of the 56 sets measured with both, the
+  largest error is larger than in 1.0 (at most 8.3e-13); no median error is.
+- **New: error estimate** for each answer: `glam::error_estimate`, `glam_error_estimate`,
+  `geelam.error_estimate`. An estimate, not a proven bound.
+- **Batches use vector registers** (ARM NEON; AVX2 + FMA on x86-64, chosen at run time in the C library).
+  A problem gives the same bits alone and in a batch. Header-only C++ with GCC needs
+  `-ffp-contract=off` for that.
+- **New starting-guess table**, 49 KB instead of 69 KB, indexed by the exponent bits of the time of flight.
+- Changed: a time of flight below 1e-100 of the problem's time scale returns `invalid_input` instead of
+  `not_converged`.
+- On x86-64, header-only C++ gets the fast core only with `-mavx2 -mfma` or `-march=native`.
+- Credits: the exact cross product follows an idea from Fastlambert (Lundeen Cahilly) and Kahan's method; a
+  shorter time-of-flight term came from an outside contributor.
+- On x86-64 (three server processors) 11–39% less time per single call than 1.0 and 3.0–6.2 times the batch throughput.
+- The derivative calls are no faster than in 1.0.
+- **Fixed: `sensitivities` lost accuracy within about 3° of 0° and 180° when the radii differ much** (also in 1.0), with status
+  `ok`: the smaller Jacobian blocks had median errors of 1e-10 at a radius ratio of 1e4 and were meaningless from about 1e12, and the
+  velocities returned by that call degraded too. `solve` was not affected. Jacobians there, and for nearly
+  coincident endpoints, are now accurate to 1.3e-12 or better on 3,240 test problems.
+- Fixed: the safeguarded solver (extreme units; builds without hardware FMA) stopped too early for nearly coincident
+  endpoints (errors up to 1.7e-9).
+- Fixed: Python kept only the low 32 bits of M, Mmax and nthreads (M = 2**32 + 1 was solved as M = 1; also in 1.0). Values outside
+  a C int now raise `InvalidInputError`.
+- **Fixed: Python and MATLAB took text for `retrograde` as true** (also in 1.0), so `retrograde="no"` silently solved the
+  retrograde problem. Only True/False (or 1/0) is accepted now; anything else raises `InvalidInputError` (`glam:input` in MATLAB).
+- Fixed: Python dropped the imaginary part of complex input (with a warning), ignored the mask of masked arrays in batches, and raised
+  `OverflowError` for integers beyond double precision (also in 1.0). All raise `InvalidInputError` now.
+- Fixed: signed overflow at M = 2147483647.
+- Fixed: errors up to 1e-4 for times of flight below 1e-60 of the problem's time scale (also in 1.0).
+- The CMake package accepts `find_package(glam 1.0)`, since the interface is unchanged.
+
+Also contains the fixes prepared as 1.0.1, which was never released:
+
+- **Fixed: exactly collinear r1, r2 returned `ok` with an arbitrary transfer plane** instead of
+  `degenerate_geometry`. The test was for a computed r1 × r2 of exactly zero, but the product
+  usually leaves rounding residue, always so on builds with fused multiply-add (every ARM build by
+  default). r1 and r2 now count as collinear when |r1 × r2| ≤ 2ε|r1||r2|. Results are bit-for-bit
+  unchanged on all 2.6 million constructed problems and all stress sets, and speed is unchanged.
+- Fixed: a batch call aborted the process when the system refused to start a thread. The work now
+  runs on the calling thread instead.
+- Documentation corrected where it claimed more than the results show: the failure criterion,
+  Gooding's results at high M and their cause, ivLam1's multi-revolution tables, worst-case accuracy
+  on some sets, and the derivative error summary.
+- The source package no longer contains the GPL-3.0 benchmark ports in `src/survey/` (they were
+  never compiled into g-lam).
+
+## 1.0.0 — 13 December 2026
+
+First public release. Versions before 1.0.0 were internal development versions and
 were not released. The defects found and fixed during development are listed below for the
 record.
 

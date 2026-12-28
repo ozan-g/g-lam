@@ -55,7 +55,25 @@ endif()
 
 # ---------------------------------------------------------------------------- C shared library
 if(GLAM_BUILD_C_LIBRARY)
-  add_library(glam_c SHARED src/glam_c.cpp)
+  add_library(glam_c SHARED src/glam_c.cpp src/glam_isa.cpp)
+  # The kernel file is built for AVX2 + FMA on x86-64 and entered only after a run-time check. Without
+  # fused contraction by the compiler, single and batch calls return the same bits on every platform.
+  if(MSVC)
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64")
+      set(_glam_isa /arch:AVX2)
+    endif()
+  else()
+    set(_glam_isa -ffp-contract=off)
+    if(APPLE)
+      set(_glam_isa "-ffp-contract=off -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma -Wno-unused-command-line-argument")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64|amd64")
+      set(_glam_isa "-ffp-contract=off -mavx2 -mfma")
+    endif()
+  endif()
+  set_source_files_properties(src/glam_isa.cpp PROPERTIES COMPILE_FLAGS "${_glam_isa}")
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_source_files_properties(src/glam_c.cpp PROPERTIES COMPILE_FLAGS -ffp-contract=off)
+  endif()
   add_library(glam::glam_c ALIAS glam_c)
   target_link_libraries(glam_c PRIVATE glam)
   target_include_directories(glam_c PUBLIC
@@ -110,7 +128,7 @@ if(GLAM_INSTALL)
     ${CMAKE_CURRENT_BINARY_DIR}/glamConfig.cmake
     INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/glam)
   write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/glamConfigVersion.cmake
-    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+    VERSION ${PROJECT_VERSION} COMPATIBILITY AnyNewerVersion)
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/glamConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/glamConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/glam)
   configure_file(cmake/glam.pc.in ${CMAKE_CURRENT_BINARY_DIR}/glam.pc @ONLY)
