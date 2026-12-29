@@ -1,8 +1,5 @@
 # Validation
 
-> **Measured with g-lam 1.0.** Version 2.0 changed the solver core; the same
-> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
-
 **Question a reviewer will ask:** "How do you know the answers are right, everywhere?"
 
 **Answer:** three independent lines of evidence, at three scales.
@@ -11,7 +8,7 @@
 |---|---|---|---|
 | Problems **constructed from known orbits** | 2.6 million problems (3.7 million solutions) | 50 digits, universal variables, plus a per-problem conditioning floor | this page |
 | Classic benchmark sets (random, near-singular, out-of-domain) | 85,000 problems | two independent formulations (60 and 80 digits) that agree bit for bit | `docs/reference_independence.md`, `docs/generalisation.md` |
-| Mission scenarios built from real orbits | 13 families, 39,000 sampled problems | 50 or 60 digits | `docs/scenarios.md` |
+| Mission scenarios built from real orbits | 13 families, 21 sets | 50 or 60 digits | `docs/scenarios.md` |
 
 ## 1. Problems constructed from known orbits
 
@@ -66,95 +63,67 @@ for angles within about 1e-16 of π), or when the reference cannot bracket a nea
 
 ## 2. Results
 
-`results/accuracy_all_m2.csv`, rendered by `tools/report_tables.py accuracy results/accuracy_all_m2.csv data/val/`.
-Each cell gives the max relative velocity error, then (failures > 1e-8 or unsolved / failures
-beyond max(1e-8, 10κ)). A cell without a number means some problems were unsolved (maximum
-infinite). n counts problems; for multi-revolution sets each problem has two solutions, and
-its error is the worse of the two.
+g-lam is version 2.1 called through its C library; [results_v2_1.md](results_v2_1.md) says which versions of the others were used. Each cell gives the largest relative velocity
+error, then (errors above 1e-8 or no answer / of these, beyond max(1e-8, 10κ)); no brackets means none. A cell without a number has problems without an answer. For multi-revolution
+sets n counts problems, each with two solutions, and the worse of the two errors counts.
 
-| set | n | g-lam | Izzo | Gooding | ivLam2 | ivLam1 | McElreath | Arora (toolkit) | Avanzini | Vallado | Battin | Gauss |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| hyperbolic | 200000 | 3.0e-14 (0 / 0) | 1.0e-12 (0 / 0) | 1.5e-13 (0 / 0) | (7419 / 7419) | (548 / 548) | (2929 / 2929) | 9.5e+01 (8258 / 8258) | 2.5e-12 (0 / 0) | (167572 / 167572) | 2.0e+00 (37217 / 37217) | (200000 / 200000) |
-| mrev | 1000000 | 7.8e-11 (0 / 0) | 5.4e-10 (0 / 0) | (341722 / 341722) | (122 / 122) | — | (1472 / 1472) | — | — | — | — | — |
-| near_singular_mrev | 36151 | 4.2e-05 (11888 / 0) | (14652 / 690) | 1.9e+00 (24935 / 19515) | (29984 / 25591) | — | (29654 / 26999) | — | — | — | — | — |
-| near_singular_zero | 163849 | 4.8e-05 (41167 / 0) | (68266 / 25301) | 2.5e-04 (47242 / 0) | (108673 / 97529) | (118079 / 106935) | (143022 / 134933) | (118272 / 118272) | (72014 / 26863) | (129039 / 124048) | (111854 / 107327) | (149464 / 149464) |
-| tof_mrev | 99574 | 5.9e-12 (0 / 0) | 8.0e-12 (0 / 0) | (99573 / 99573) | (16 / 16) | — | (15212 / 15212) | — | — | — | — | — |
-| tof_zero | 100426 | 7.3e-13 (0 / 0) | (57318 / 57318) | 7.3e-13 (0 / 0) | 4.5e-11 (0 / 0) | (95686 / 95686) | (32615 / 32615) | (52757 / 52757) | (4965 / 4965) | (94668 / 94668) | (19461 / 19461) | (100426 / 100426) |
-| zero | 1000000 | 5.0e-14 (0 / 0) | (19845 / 19845) | 1.9e-13 (0 / 0) | (16 / 16) | (24222 / 24222) | (89049 / 89049) | (10493 / 10493) | (10713 / 10713) | (74594 / 74594) | (17070 / 17070) | (832552 / 832552) |
+<!-- table validation -->
+| set | n | g-lam 2.1 | EXCALI | ConfluentContour | Fastlambert (portable) | Izzo | ivLam2 | ivLam1 | Gooding | Arora (toolkit) | McElreath | Vallado | Battin | Avanzini | Gauss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| zero | 1,000,000 | 1.2e-14 | 1.0e-13 | 3.6e-13 | 2.2e-14 | (19,845 / 19,845) | (16 / 16) | (24,222 / 24,222) | 1.9e-13 | (10,493 / 10,493) | (89,049 / 89,049) | (74,594 / 74,594) | (17,070 / 17,070) | (10,713 / 10,713) | (832,552 / 832,552) |
+| hyperbolic | 200,000 | 1.2e-15 | 7.9e-14 | 2.6e-11 | 2.0e-14 | 1.0e-12 | (7,419 / 7,419) | (548 / 548) | 1.5e-13 | 9.5e+01 (8,258 / 8,258) | (2,929 / 2,929) | (167,572 / 167,572) | 2.0e+00 (37,217 / 37,217) | 2.5e-12 | (200,000 / 200,000) |
+| tof_zero | 100,426 | 8.6e-15 | 1.6e-12 | 1.7e-12 | 1.0e-14 | (57,318 / 57,318) | 4.5e-11 | (95,686 / 95,686) | 7.3e-13 | (52,757 / 52,757) | (32,615 / 32,615) | (94,668 / 94,668) | (19,461 / 19,461) | (4,965 / 4,965) | (100,426 / 100,426) |
+| near_singular_zero | 163,849 | 1.7e-13 | 1.7e-04 (47,623 / 0) | (49,254 / 518) | 1.8e-05 (1,538 / 0) | (68,266 / 25,301) | (108,673 / 97,529) | (118,079 / 106,935) | 2.5e-04 (47,242 / 0) | (118,272 / 118,272) | (143,022 / 134,933) | (129,039 / 124,048) | (111,854 / 107,327) | (72,014 / 26,863) | (149,464 / 149,464) |
+| mrev | 1,000,000 | 7.3e-13 | 1.8e-09 | 1.6e-09 | — | 5.4e-10 | (122 / 122) | — | (341,722 / 341,722) | — | (1,472 / 1,472) | — | — | — | — |
+| tof_mrev | 99,574 | 4.4e-13 | 2.5e-11 | 1.2e-07 (2,829 / 2,829) | — | 8.0e-12 | (16 / 16) | — | (99,573 / 99,573) | — | (15,212 / 15,212) | — | — | — | — |
+| near_singular_mrev | 36,151 | 1.8e-11 | 1.2e-04 (13,583 / 0) | (15,466 / 6,282) | — | (14,652 / 690) | (29,984 / 25,591) | — | 1.9e+00 (24,935 / 19,515) | — | (29,654 / 26,999) | — | — | — | — |
+<!-- end -->
 
-**Measured before the 29 November 2026 fix** (`docs/failure_analysis.md` §4). Rerun per problem
-with the fixed g-lam (`results/hunt/hunt_fix_verification_20261129.txt` §3), every g-lam cell is the
-same except one. The mrev maximum is 7.3e-10 instead of 7.8e-11, on a problem with κ = 5.4e-10
-(1.3 κ; the old value was a lucky rounding). Failures are 0 / 0 before and after.
+"—": the solver has no multi-revolution mode, or (ivLam1) none was run.
 
-Totals over the five families:
-- 2,600,000 problems, all with solutions by construction; 3,735,725 solutions in all;
-- g-lam: no unsolved problem and no error beyond max(1e-8, 10κ);
-- 53,055 near-singular errors exceed 1e-8, every one of them on a problem whose κ explains it.
+Over all families, 2,600,000 problems with 3,735,725 solutions: g-lam answered every one, and **no error exceeds 1e-8**, also where the inputs would excuse it. Its largest is 1.8e-11.
+Raw data: `results/v21/compare_accuracy.csv` (g-lam, EXCALI), `results/v2/` (the others), `results/v21/accuracy.txt` (g-lam in more detail).
 
-All solvers run in the same harness, build and inputs (`build/same_clang`; ivLam1 in
-`build/same1_clang`). A "—" means the solver has no multi-revolution mode, or (ivLam1) none was
-run on that set.
-
-**Version 2.0 on the same sets** (`results/v2/accuracy.txt`; maximum error, errors above 1e-8):
-
-| set | solutions | 1.0 | 2.0 |
-|---|---|---|---|
-| zero | 1,000,000 | 5.0e-14, 0 | 8.4e-14, 0 |
-| hyperbolic | 200,000 | 3.0e-14, 0 | 1.4e-15, 0 |
-| tof_zero | 100,426 | 7.3e-13, 0 | 5.6e-15, 0 |
-| near_singular_zero | 163,849 | 4.8e-5, 41,167 | 1.7e-13, 0 |
-| mrev | 2,000,000 | 7.3e-10, 0 | 7.3e-13, 0 |
-| tof_mrev | 199,148 | 5.9e-12, 0 | 4.4e-13, 0 |
-| near_singular_mrev | 72,302 | 4.2e-5, 15,560 | 1.8e-11, 0 |
-
-(15,560 counts solutions; the 11,888 in the table above counts problems.)
+**Earlier versions on the same problems:** 1.0 had 56,727 errors above 1e-8 on the near-singular families, all within 10κ, and a largest error of 4.8e-5.
+2.0 had none, and the same largest error as 2.1 ([version_2.md](version_2.md) §1).
 
 ## 3. Reading the results
 
-- **"Fails > 1e-8" is not the same as "wrong".** Near-singular problems with κ > 1e-9 cannot be
-  solved to 1e-8 by any double-precision solver: the inputs do not determine the answer that
-  precisely. The conditioning-aware column (beyond max(1e-8, 10κ)) counts errors the inputs
-  do not explain.
-- **The threshold 10κ** allows for the solver's own rounding, a few ulps of each intermediate,
-  on top of the one-ulp sensitivity κ. g-lam's error relative to κ, per solution
-  (`validation/kappa_ratio.py`, `results/kappa_ratio.txt`):
+- **"Above 1e-8" is not the same as "wrong".** On a near-singular problem with κ > 1e-9 the rounded inputs do not determine the answer to 1e-8. The second count leaves such errors out.
+- **Why 10κ and not κ:** it allows for the solver's own rounding, a few units in the last place of each intermediate result.
+- **g-lam's error relative to κ**, per solution (`validation/kappa_ratio.py`, `results/v21/kappa_ratio.txt`):
 
-  | family | solutions | median err/κ | p99 | p99.9 | max |
-  |---|---|---|---|---|---|
-  | zero | 1,000,000 | 1.17 | 4.0 | 6.0 | 23.6 |
-  | hyperbolic | 200,000 | 1.15 | 4.3 | 6.1 | 31.6 |
-  | tof_zero | 100,426 | 1.41 | 4.9 | 7.6 | 64.5 |
-  | near_singular_zero | 163,849 | 0.18 | 3.1 | 4.9 | 14.5 |
-  | mrev | 2,000,000 | 1.07 | 3.5 | 4.6 | 10.9 |
-  | tof_mrev | 199,148 | 1.08 | 3.5 | 4.6 | 9.3 |
-  | near_singular_mrev | 72,302 | 0.08 | 0.5 | 0.7 | 2.4 |
-  | **all** | 3,735,725 | 1.06 | 3.7 | 5.3 | 64.5 |
+<!-- table kappa -->
+| family | solutions | median err/κ | p99 | p99.9 | max |
+|---|---|---|---|---|---|
+| zero | 1,000,000 | 1.03 | 3.5 | 5.1 | 23.0 |
+| hyperbolic | 200,000 | 1.05 | 3.7 | 5.1 | 29.2 |
+| tof_zero | 100,426 | 1.26 | 4.6 | 7.6 | 69.2 |
+| near_singular_zero | 163,849 | 0.00 | 2.5 | 4.0 | 12.2 |
+| mrev | 2,000,000 | 1.04 | 3.4 | 4.5 | 8.2 |
+| tof_mrev | 199,148 | 1.03 | 3.3 | 4.5 | 10.1 |
+| near_singular_mrev | 72,302 | 0.00 | 0.0 | 0.1 | 1.4 |
+| **all** | 3,735,725 | 1.00 | 3.4 | 4.8 | 69.2 |
+<!-- end -->
 
-  The median is 1.06 κ, so g-lam is at the floor of what the inputs determine. The largest
-  ratios exceed 10: 64.5 κ in the extreme-TOF family, 31.6 κ on hyperbolic, 23.6 κ on
-  zero-revolution. Outside the near-singular family no g-lam error exceeds 7.3e-10 (7.8e-11 before the fix), so these
-  cases are below the 1e-8 floor of the criterion and are not failures. They do show that g-lam
-  is not within 10 κ everywhere.
-- **Speed is not measured here.** These sets run through the accuracy harness only. Timing is
-  in `docs/benchmark_fairness.md` and `docs/scenarios.md`.
+  The median is 1.00 κ: the typical error is what one rounding of one input causes. Some ratios exceed 10, up to 69 at extreme flight times; every error above 10κ is below 1.1e-15,
+  so these are tiny errors on problems with a tiny κ.
+- **Speed is not measured here:** [results_v2_1.md](results_v2_1.md) and [scenarios.md](scenarios.md).
 
 ## 4. Targeted search for defects
-The sets above sample the problem space; they do not aim at the solver's weak points.
-`validation/hunt.py` does: both sides of every hand-picked threshold in the solver (offsets
-1e-13 to 1e-1), combinations of hard features, retrograde transfers, and an adversarial search
-that moves problems towards larger err/κ. Every problem is graded against a 50-digit
-universal-variable reference. Run on 29 November 2026 (415,978 problems,
-`results/hunt/hunt_summary_20261129.txt`), it found 8 unsolved problems, all in one corner, from
-one defect. That defect is now fixed (`docs/failure_analysis.md` §4,
-`results/hunt/hunt_fix_verification_20261129.txt`). Rerun on the fixed code with the same seed
-(369,708 problems, `results/hunt/hunt_summary_fixed_20261129.txt`), it finds 0 failures. Its
-threshold, combination and retrograde problems are the same as in the first run; the adversarial
-phase is time-limited. One problem keeps an err/κ of 101 (multi-rev, σ = 0.03, error 1.6e-11),
-as before (`docs/limitations.md` §3).
 
-For 2.0 the search was extended and run again on new problems, last on the final code: 336,784 problems, 0 failures
-([version_2.md](version_2.md) §8, `results/hunt/hunt_summary_v2_final_20261228.txt`).
+The sets above sample the problem space; they do not aim at the solver's weak points. `validation/hunt.py` does: both sides of every hand-picked threshold in the solver, combinations of
+hard features, retrograde transfers, and an adversarial search that moves problems towards larger errors. Suspects are graded again with 150 digits or more.
+
+| version | problems | result |
+|---|---|---|
+| before 1.0 | 415,978 | one defect, 8 unsolved problems; fixed |
+| 2.0, during development | several hundred thousand | seven defects, one of them a wrong answer reported as solved; all fixed before release |
+| 2.0, final | 336,784 | no failure |
+| 2.1 | 11,087 | no failure; the short version of the search |
+
+For 2.1 there is a wider net: 55 million random problems, ordinary and extreme, solved by 2.1 and 2.0. They agree to rounding (`validation/v21/against_v2.py`). What was found, and how it was
+fixed: [failure_analysis.md](failure_analysis.md) §3.
 
 ## 5. Reproduce
 
@@ -162,6 +131,7 @@ For 2.0 the search was extended and run again on new problems, last on the final
 pip install ".[test]"
 python -m geelam.validate --n 20000                  # a quick version of all five families
 PY=python zsh validation/run_construct.sh          # the full 2.6 million (~1.5-3 h on 8 cores)
-zsh validation/run_accuracy_all.sh                 # every solver on every set -> results/accuracy_all_m2.csv
+zsh validation/v21/compare.sh acc                  # g-lam 2.1 and EXCALI on every set; the other solvers: validation/v2/campaign_accuracy.sh
+python tools/doc_tables.py                         # the tables of this page
 python validation/hunt.py --out DIR               # the targeted search (about 30 min on 8 cores)
 ```

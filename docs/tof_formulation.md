@@ -302,7 +302,7 @@ any reader can reproduce those.
   T itself. The solver tightens its stopping test in that zone. Large ones can
   stop convergence altogether: for λ → 1 the term 2 − 2λ³x/y of dT/dx (≈ 3σ²)
   had no correct digits, until it was rewritten as 2(η + σ²λx)/y
-  (`docs/failure_analysis.md` §4).
+  (`docs/failure_analysis.md` §3, B).
 - **Region switching:** the fixed branch thresholds (0.35, 0.6, −0.7) are
   tuned for accuracy. They give continuity only to rounding level, not
   exactly. This is harmless for a root finder that is safeguarded by a bracket.

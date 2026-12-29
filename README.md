@@ -128,21 +128,20 @@ Version 2.1, C library, on one Apple M2 core. Every set and solver: [docs/result
 | worst error, 2 M constructed multi-rev solutions | **7.3e-13** | 7.3e-13 | 5.4e-10 Izzo |
 | worst error, 163,849 near-singular zero-rev problems | **1.7e-13** | 1.7e-13 | 1.8e-5 Fastlambert |
 
-Charts: [docs/figures.md](docs/figures.md). Some documents below still discuss the 1.0 and 2.0 campaigns; they say so at the top.
+Charts: [docs/figures.md](docs/figures.md). The current tables in the documents below are written from the result files by a program (`tools/doc_tables.py`), so that they stay current.
 
 - **What is new in 2.1, and what its checks found:** [docs/version_2_1.md](docs/version_2_1.md).
 - **What changed in 2.0, what was rejected, whose ideas:** [docs/version_2.md](docs/version_2.md).
 - **Validation:** [docs/validation.md](docs/validation.md). 2.6 million problems constructed from
   known orbits, with independent 50-digit references and per-problem conditioning floors.
-- **Why it is faster and more robust:** [docs/ablation.md](docs/ablation.md). Each of the
-  eight design components is switched off in turn.
+- **What each part buys:** [docs/ablation.md](docs/ablation.md). The library is built without one part at a time.
 - **Fair comparison:** [docs/benchmark_fairness.md](docs/benchmark_fairness.md).
-  - Same harness, same compiler (also an all-GCC build), interleaved timing.
+  - Same harness, same compiler, interleaved timing.
   - Fidelity checks of every port.
 - **Against the published solvers, paper by paper:** [docs/literature_check.md](docs/literature_check.md).
   What each paper claims, what was measured here, and where g-lam is behind.
 - **Why the other solvers fail:** [docs/failure_analysis.md](docs/failure_analysis.md).
-- **Outside the fitted tables:** [docs/generalisation.md](docs/generalisation.md).
+- **Where the tables end:** [docs/generalisation.md](docs/generalisation.md).
 - **Mission scenarios:** [docs/scenarios.md](docs/scenarios.md). Porkchops, NEA and comet
   rendezvous, the 'Oumuamua intercept, moon tours, cislunar, LEO debris, GEO.
 - **Independence of the references:** [docs/reference_independence.md](docs/reference_independence.md).

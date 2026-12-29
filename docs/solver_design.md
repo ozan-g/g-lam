@@ -4,7 +4,8 @@ This is a companion to `tof_formulation.md`, which covers the time-of-flight eva
 document covers everything else in the solver: geometry, initial guesses, iteration,
 existence and branch logic for multiple revolutions, and velocity reconstruction. For each
 component it states where the idea comes from and how it was validated. All references to
-code are to `include/glam/glam.hpp` unless noted otherwise. What changed between 1.0 and 2.0, and the
+code are to `include/glam/glam.hpp` unless noted otherwise. The sections up to 6 describe the solver of 2.0, which the C++ headers and MATLAB use;
+in the C library and Python the tables of §7 (2.1) come first. What changed between 1.0 and 2.0, and the
 measurements: [version_2.md](version_2.md).
 
 ## 1. Problem and outputs
@@ -71,7 +72,7 @@ fused multiply-add.
 - **Householder step.** The quartic-order step of Izzo (2015), Sec. 4.1, using T, T', T''
   and T'''. The derivatives come from Izzo's recursions (Eq. 22), with σ² supplied exactly and
   the first one rewritten without cancellation: 2 − 2λ³x/y = 2(η + σ²λx)/y, η = y − λx (the plain
-  form has no correct digits for λ → 1; `docs/failure_analysis.md` §4).
+  form has no correct digits for λ → 1; `docs/failure_analysis.md` §3, B).
 - **Fast path.** The first step runs as straight-line code: one quartic step with no bracket
   bookkeeping. It is accepted if it meets the stopping test, which happens in about 99.9% of
   typical cases. Otherwise the safeguarded loop below continues from the guess.
@@ -98,7 +99,7 @@ fused multiply-add.
 **Validated.** Sweeping the tolerance from 1e-4 to 1e-12 does not change the maximum error
 on the main and hyperbolic sets. The loose tolerance is therefore
 not a source of error there. For nearly coincident endpoints it was, until the ρ test was added
-([failure_analysis.md](failure_analysis.md) §5, item 4).
+([failure_analysis.md](failure_analysis.md) §3, C4).
 
 ## 4b. The kernel (`kernel.hpp`, `simd.hpp`)
 
@@ -188,20 +189,36 @@ jets throughout.
 
 **Radial terms.** With radii of very different size the terms λy ∓ x and ρ(λy ± x) nearly cancel. For c > 0.05(R1 + R2)
 and |ρ| > 0.5 the jets use a form without that cancellation; on shorter chords the plain form is the more accurate
-one ([failure_analysis.md](failure_analysis.md) §5). The returned velocities come from `velocities` (§6), as in `solve`.
+one ([failure_analysis.md](failure_analysis.md) §3, C3). The returned velocities come from `velocities` (§6), as in `solve`.
 
 **Transverse coefficient.** In both paths vt/|h| is computed in a form where |h| cancels
 analytically when r1·r2 > 0: γ (y + λx) sqrt(2/(R1R2 + r1·r2))/c. Near θ = 0 this took the
 second-derivative error from 2e-11 to 4e-15.
 
-## 7. Validation summary
+## 7. The direct solver of 2.1 (`src/glam_direct.cpp`)
 
-Current figures: [version_2.md](version_2.md) and `results/v2/`. The larger 1.0 campaign:
-`docs/validation.md`, `docs/benchmark_fairness.md` and `results/`.
+Only in the C library, and so in Python. It reads x from a table to full precision and never evaluates T(x). The idea of reading the solution from a table is
+Russell's (ivLam). What it does, step by step:
 
-## 8. Known limitations
+| step | zero revolutions | M ≥ 1 |
+|---|---|---|
+| geometry | λ, σ², T and the exact r1 × r2, as in §2 | the same |
+| existence | always | T against T_min(λ), from a table of its own |
+| coordinates | λ and T; the unknown is T·x, less σ² for λ > 0 | λ and h = tan(φ/2) with cos φ = (T_min/T)^(1/3), in which both branches are one smooth curve |
+| cell | from the exponent bits of T and σ²/λ²; no logarithm, no division | from λ and h |
+| polynomial | 96 coefficients, 1,693 cells | tables for M = 1 and 2; one series in 1/M for every M ≥ 3, reduced to a table per M when that M is used often |
+| velocities | linear in x and y = √(σ² + λ²x²), as in §6 | the same |
 
+- **Each cell was checked by its generator** against 80-bit values and is used only if it met the tolerance (2e-16 in x). A cell that did not is marked, and its problems go to the solver of §4–5.
+- **Handed to the 2.0 solver:** \|λ\| above about 0.985 with M ≥ 1, times within 1e-5 of the minimum, extreme times, `plane_normal`, and derivatives.
+- **Same bits everywhere.** Alone, in a batch, on any number of threads: the same operations in the same order.
+
+More, with the numbers: [version_2_1.md](version_2_1.md) §1. What it gains over §4: [ablation.md](ablation.md) §2.
+
+## 8. Validation and limits
+
+- Accuracy: [validation.md](validation.md), [generalisation.md](generalisation.md). Which part does what: [ablation.md](ablation.md).
 - **Compared with other solvers on one machine (Apple M2).** On x86-64 only 1.0 and 2.0 were timed ([version_2.md](version_2.md) §3).
 - **Hand-tuned constants.** The kernel's thresholds (0.02 around the parabola, 5e-4 for the inverse
-  series, 0.03 for σ, 1e-6 for double-double) and the table tolerance were chosen by experiment. All
+  series, 0.03 for σ, 1e-6 for double-double) and the table tolerances were chosen by experiment. All
   are visible in the generators and the solver.

@@ -91,7 +91,7 @@ separately for each of the six blocks (v1, v2 by r1, r2, tof), and the worst one
 | 1e12 | 9.1e-1 / 4.0e2 | 8.1e-16 / 6.8e-15 | 7.7e-5 / 3.5e-4 | 6.0e-16 / 1.4e-14 |
 | 1e18 | 6.6e5 / 2.3e9 | 7.0e-16 / 1.8e-14 | 8.4e1 / 2.9e2 | 5.6e-16 / 7.2e-15 |
 
-1.0 lost accuracy here ([failure_analysis.md](failure_analysis.md) §5). Second derivatives (whole tensor, 16 problems per row) are
+1.0 lost accuracy here ([failure_analysis.md](failure_analysis.md) §3, C3). Second derivatives (whole tensor, 16 problems per row) are
 accurate to 8e-15 in 2.0 on all these rows.
 
 ### Which large errors are the problem's and which are g-lam's (`validation/sens_condition.py`)
@@ -103,23 +103,23 @@ floor for the derivatives:
 - κ_H is the same for H.
 
 They are computed for the 40 worst g-lam cases and 40 random cases of each family
-(`results/sens_conditioning.txt`, measured with 1.0). Each cell gives the largest ratio of error to floor.
+(`results/v21/sens_conditioning.txt`). Each cell gives the largest ratio of error to floor.
 
 | family | worst 40: err_J/κ_J | worst 40: err_H/κ_H | random 40: err_J/κ_J | random 40: err_H/κ_H |
 |---|---|---|---|---|
-| zero-rev | 480 | 3,536 | 20 | 84 |
-| multi-rev | 4.2 | 4.2 | 8.5 | 55 |
-| near-singular | 0.4 | 2.3 | 5.3 | 4e11 (see below) |
-| extreme hyperbolic | 67 | 4,473 | 15 | 25 |
+| zero-rev | 463 | 3,915 | 20 | 69 |
+| multi-rev | 4.1 | 4.1 | 8.0 | 55 |
+| near-singular | below 0.1 | 2.3 | 5.3 | 4e11 (see below) |
+| extreme hyperbolic | 51 | 4,471 | 15 | 40 |
 | extreme TOF | 7.5 | 109,224 | 6.5 | 44 |
 
 What this shows:
 - **The headline multi-revolution and near-singular maxima are the problems' own sensitivity.**
-  The 1.9e-7 (1.0; 2.0 has 1.7e-10) and 0.42 belong to problems whose exact derivatives change that much under a 1-ulp
-  change of the inputs. g-lam is within 0.4–4.2 times that floor.
+  Errors of 5.1e-10 (multi-rev) and 0.42 (near-singular) in H belong to problems whose exact derivatives change about that much under a 1-ulp
+  change of the inputs. g-lam is within 4.1 times that floor.
 - **Elsewhere g-lam's H is not at the floor, but small in absolute terms.** On zero-revolution
   and hyperbolic problems it is at most 1.5e-12 relative. At extreme times of flight it is at
-  most 1.2e-9 (2.0: 3.7e-10).
+  most 3.7e-10.
 - **Short chords are a genuine precision limit of g-lam's second derivatives.** This is the
   near-singular random-sample outlier. When r2 nearly coincides with r1 (chord c ≪ |r|, a
   multi-revolution transfer returning to its start), the generic 7-variable jets carry factors
@@ -159,10 +159,9 @@ How to read this:
 
 | ns per call | plain solve | + first order | + first and second order |
 |---|---|---|---|
-| g-lam 2.0 | 86 | 263 | 862 |
-| g-lam 1.0 | 107 | 258 | 854 |
+| g-lam (C++ headers) | 86 | 263 | 862 |
 | ivLam2 | — | 288 | 1,339 |
 
-The derivative code became more accurate in 2.0, not faster: the time on typical problems is the same, and within 5% near 0° and 180°. A central finite-difference Jacobian costs
+Measured with 2.0; 2.1 has the same derivative code. A central finite-difference Jacobian costs
 14 extra solves (about 1,200 ns with g-lam) and is accurate to about 1e-8. On 8 threads, first-order sensitivities run
-at 15.5 M/s (1.0: 16.0).
+at 15.5 M/s.

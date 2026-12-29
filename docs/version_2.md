@@ -176,7 +176,7 @@ rounding inside the solver acts like a relative change of a few eps in the input
   and on 3,000 flat, axis-aligned problems made for the purpose. The closest came to 0.67 of it
   (0.64 in the targeted search, §8).
 - **Two gaps found and closed before the release.** Both came from a later search for defects
-  ([failure_analysis.md](failure_analysis.md) §5):
+  ([failure_analysis.md](failure_analysis.md) §3):
   - *Velocities returned by `sensitivities`* near 0° and 180° with radii of very different size could be far above the
     estimate. They now come from the same formulas as those of `solve`. On 3,240 problems at radius ratios up to 1e18 the
     largest is 0.30 of the estimate ([`sens_extreme.txt`](../results/v2/sens_extreme.txt)).
@@ -235,7 +235,7 @@ grids, use the ordinary batch call.
 - **Targeted search for defects** (`validation/hunt.py`, extended to the switch points of the new core,
   existence at the minimum time, single against batch, and the error estimate). It found two defects, one of them a wrong
   answer reported as solved; both were fixed and are in the unit tests
-  ([failure_analysis.md](failure_analysis.md) §5). On the final code, with new random problems: 336,784 problems (212,464 with the
+  ([failure_analysis.md](failure_analysis.md) §3). On the final code, with new random problems: 336,784 problems (212,464 with the
   library as shipped, 124,320 with a build that uses only the safeguarded solver), no failure, no difference between single
   and batch calls, no error above its estimate (largest 0.64 of it), largest error 15 κ (101 κ in the same search on 1.0).
   50 digits were not enough for the reference on some extremely short flights; those were graded again with 150 or more

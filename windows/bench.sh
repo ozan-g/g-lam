@@ -1,11 +1,11 @@
 #!/bin/sh
 # One step of the g-lam Windows campaign (windows/README.md). Runs inside w64devkit's shell; windows/kit.ps1 calls it
 # once per step, with a time limit per step. It mirrors the M2 campaign scripts
-# (validation/run_timing_same.sh, run_accuracy_all.sh, run_ablation.sh, tools/run_survey*.sh,
+# (validation/run_timing_same.sh, run_accuracy_all.sh, tools/run_survey*.sh,
 # validation/sens_validate.py grade, ctest), with every C++ part built by both GCC and Clang.
 #
 #   sh bench.sh <step>      steps: build unittest acc sens time_same_gcc time_same_clang
-#                                   time_survey_gcc time_survey_clang abl_gcc abl_clang extra_gcc extra_clang
+#                                   time_survey_gcc time_survey_clang extra_gcc extra_clang
 # Environment: GLAM_W   working folder (C:/glam_bench): w64devkit/, llvm-mingw/, baselines/, repo/
 #              GLAM_QUICK=1  small sets and one repetition (quick check of the scripts)
 #              GLAM_JOBS     parallel jobs for the accuracy step (default: number of cores)
@@ -157,13 +157,6 @@ build)
     cxx $c -DGLAM_STATIC -c "$R/src/bench/bench_threads.cpp" -o bench_threads.o
     cxx $c -DGLAM_STATIC -c "$R/src/bench/sens_grade.cpp" -o sens_grade.o
     cxx $c -DGLAM_STATIC -c "$R/src/glam_c.cpp" -o glam_c.o
-    cxx $c -c "$R/src/bench/bench_abl.cpp" -o bench_abl.o
-    for v in base tof guess geom fast none3 bracket stop domain tmin; do
-      case $v in base) D_="";; tof) D_="-DGLAM_ABL_TOF";; guess) D_="-DGLAM_ABL_GUESS";; geom) D_="-DGLAM_ABL_GEOM";;
-        fast) D_="-DGLAM_ABL_FAST";; none3) D_="-DGLAM_ABL_TOF -DGLAM_ABL_GUESS -DGLAM_ABL_GEOM -DGLAM_ABL_FAST";;
-        bracket) D_="-DGLAM_ABL_BRACKET";; stop) D_="-DGLAM_ABL_STOP";; domain) D_="-DGLAM_ABL_DOMAIN";; tmin) D_="-DGLAM_ABL_TMIN";; esac
-      cxx $c -DVAR=$v $D_ -c "$R/src/bench/abl_variant.cpp" -o v_$v.o
-    done
     # linking: GCC's driver for both builds (one C++ runtime, libstdc++, and GCC's Fortran runtime)
     g++ bench_same.o kernels.o $FOBJ $FLIBS -o "$B/same_$c.exe"
     g++ bench_same1.o kernels.o "$F/iv1/ivlam1.o" "$F/iv1/fwrap_ivlam1.o" $FLIBS -o "$B/same1_$c.exe"
@@ -171,7 +164,6 @@ build)
     g++ bench_sens.o $FOBJ $FLIBS -o "$B/sens_$c.exe"
     g++ bench_threads.o glam_c.o -o "$B/threads_$c.exe"
     g++ sens_grade.o glam_c.o -o "$B/sens_grade_$c.exe"
-    g++ bench_abl.o v_*.o -o "$B/abl_$c.exe"
   done
   cd "$B"
   g++ -std=gnu++20 -O3 -march=native "$R/src/bench/sens_dump_ivlam.cpp" $FOBJ $FLIBS -o sens_dump_ivlam.exe
@@ -276,16 +268,6 @@ time_survey_*)  # timing of the survey solvers (tools/run_survey.sh), one build
   c=${STEP#time_survey_}; out=$O/survey_time_$c.csv; : > "$out"
   for s in $ZERO; do echo "time $s $(date +%T)"; lim "$B/survey_$c.exe" time $T/time_$s.bin $REPS 2>/dev/null | grep -E '^(gcc|clang)' >> "$out"; done
   for s in $MTIME; do echo "mtime $s $(date +%T)"; lim "$B/survey_$c.exe" mtime $T/time_$s.bin $REPS 2>/dev/null | grep -E '^(gcc|clang)' >> "$out"; done
-  ;;
-
-abl_*)  # ablation: what each part of g-lam contributes (validation/run_ablation.sh), one build
-  c=${STEP#abl_}; out=$O/ablation_$c.csv; A=$B/abl_$c.exe; AR=9; [ "$QUICK" = 1 ] && AR=1
-  echo "set,variant,kind,a,b,c,d,e,f,g" > "$out"
-  for s in $ZERO; do lim "$A" acc data/acc_$s.bin data/acc_$s.ref.bin >> "$out"; done
-  for s in mrev1 mrev5 mrev100 mrev10000 mrev_nearmin1 mrev_far1 mrev_nearsame1; do lim "$A" macc data/acc_$s.bin data/acc_$s.ref.bin >> "$out"; done
-  for s in $ZERO; do echo "time $s $(date +%T)"; lim "$A" time $T/time_$s.bin $AR >> "$out"; done
-  for s in mrev1 mrev5 mrev100 mrev100000; do echo "mtime $s $(date +%T)"; lim "$A" mtime $T/time_$s.bin $AR >> "$out"; done
-  for M in 10 100 1000; do lim "$A" all data/acc_main.bin $M 5 | sed "s|^data/acc_main.bin|solve_all_M$M|" >> "$out"; done
   ;;
 
 extra_*)  # derivative timing (g-lam vs ivLam2) and multi-thread throughput, one build

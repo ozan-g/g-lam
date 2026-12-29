@@ -82,8 +82,12 @@ template <class V> GLAM_AI bool all(const typename Tr<V>::M& m) { return Tr<V>::
 
 // a b - c d to ~1 ulp
 template <class V> GLAM_AI V diff_prod(const V& a, const V& b, const V& c, const V& d) {
+#ifdef GLAM_ABL_CROSS
+    return a * b - c * d;
+#else
     const V w = c * d;
     return fma_(a, b, -w) + fnma_(c, d, w);
+#endif
 }
 
 template <class V> GLAM_AI V poly20(const double* c, const V& z) {  // Estrin
@@ -181,7 +185,11 @@ template <class V> GLAM_AI V zero_guess(const Geo<V>& g) {
     double aS[N], aT[N], aG[N];
     const float* cp[N];
     Tr<V>::store(aS, g.sig2); Tr<V>::store(aT, g.T); Tr<V>::store(aG, g.sgn);
+#ifdef GLAM_ABL_GUESS
+    bool out = true;
+#else
     bool out = false;
+#endif
     for (int i = 0; i < N; ++i) {
         std::int64_t w, h;
         std::memcpy(&w, &aT[i], 8); std::memcpy(&h, &aG[i], 8);

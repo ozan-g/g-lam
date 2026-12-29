@@ -45,7 +45,6 @@ licences (`LICENSES/`).
 ```bash
 ./build.sh bench bench_mrev bench_sens gencases gencases_mrev gencases_extreme gencases_scenarios sens_dump_ivlam diag_fail
 ./build_same.sh        # one harness, every solver: build/same_clang, same_gcc (all-GCC), same1_* (with ivLam1)
-./build_abl.sh         # ablation harness: all g-lam variants in one binary
 pip install ".[test]"  # the g-lam Python package (used by the validation scripts)
 ```
 
@@ -93,15 +92,15 @@ PY=python zsh validation/run_heavy.sh  # conditioning floors, real-body scenario
 
 | study | command | output | document |
 |---|---|---|---|
-| accuracy, every solver, every set | `zsh validation/run_accuracy_all.sh` | `results/accuracy_all_m2.csv` | `docs/validation.md` |
+| accuracy, every solver, every set | §5b (other solvers) and §5c (g-lam, EXCALI) | `results/v2/`, `results/v21/` | `docs/validation.md`, `docs/scenarios.md`, `docs/generalisation.md` |
 | failure categories | `build/same_clang why ...` (see the script header) | `results/failure_categories_m2.txt` | `docs/failure_analysis.md` |
-| ablation | `zsh validation/run_ablation.sh` | `results/ablation_m2.csv` | `docs/ablation.md` |
-| out-of-domain | `zsh validation/run_extreme_refs.sh`, then accuracy | `results/generalisation_m2.txt` | `docs/generalisation.md` |
+| ablation | `bash validation/ablation/run.sh build`, then `acc`, `time` (about 1 minute each) | `results/v21/ablation_*.csv` | `docs/ablation.md` |
+| references of the out-of-domain sets | `zsh validation/run_extreme_refs.sh` | `data/acc_x_*` | `docs/generalisation.md` |
 | derivatives | `python validation/sens_validate.py ...` | `results/v2/sensitivities.txt` (1.0: `results/sensitivities_validation.txt`) | `docs/sensitivities.md` |
 | derivatives with radii of very different size, short chords | `python validation/sens_extreme.py --n 120 --seed 11` (1 minute) | `results/v2/sens_extreme.txt` | `docs/sensitivities.md` |
 | safeguarded solver against its error estimate | `validation/v2/backup_solver.cpp` (command in its header; seconds) | `results/v2/backup_solver.txt` | `docs/version_2.md` §5 |
-| timing, clang and all-GCC, natural and shuffled order | `zsh validation/run_timing_same.sh` (2 h on an M2; waits for a quiet machine) | `results/timing_same_m2.csv` | `docs/benchmark_fairness.md`, `docs/scenarios.md` |
-| solver survey (ten more open solvers) | `validation/fetch_baselines.sh && ./build_survey.sh && tools/run_survey.sh`, then `tools/run_survey_val.sh` (2.6 M sets) | `results/survey/` | `docs/solver_survey.md` |
+| timing, clang and all-GCC, natural and shuffled order | `zsh validation/run_timing_same.sh` (2 h on an M2; waits for a quiet machine) | `results/timing_same_m2.csv` | 1.0 only; 2.0: §5b, 2.1: §5c |
+| solver survey as run for 1.0 (current: §5b, §5c) | `validation/fetch_baselines.sh && ./build_survey.sh && tools/run_survey.sh`, then `tools/run_survey_val.sh` (2.6 M sets) | `results/survey/` | `docs/solver_survey.md` |
 | T_min bound | `python validation/verify_tmin.py` | console | `docs/tmin_bound.md` |
 | fidelity of the ports | `python validation/fidelity_lamberthub.py ...` | console | `docs/benchmark_fairness.md` §3 |
 | pip-installable solvers | `python validation/crosscheck_pip.py` | console | `docs/independent_validation.md` |
@@ -131,8 +130,9 @@ The remaining files in `results/v2/` came from development harnesses that are no
 ```bash
 bash validation/v21/run.sh       # accuracy.txt; about a minute once built
 # against the other solvers; needs their builds (§1-2). Quiet machine; `time` takes an hour
-for step in build acc time porkchop kappa; do zsh validation/v21/compare.sh $step; done
-python tools/report_v21.py       # docs/results_v2_1.md
+for step in build acc time porkchop scenarios scenarios_ivlam1 kappa; do zsh validation/v21/compare.sh $step; done
+for step in build acc time; do bash validation/ablation/run.sh $step; done   # docs/ablation.md
+python tools/doc_tables.py       # docs/results_v2_1.md, and the tables of every other page; --check compares only
 python tools/make_figures.py     # docs/figures/
 ```
 
@@ -143,7 +143,7 @@ Its header shows the timing command. `validation/v21/against_v2.py` and `validat
 
 `windows/README.md`: `RUN_ME.bat` fetches portable GCC 16.2 and Clang (LLVM 23) toolchains and
 the third-party solvers, builds everything with both compilers and repeats the M2 campaign: unit
-tests, same-harness timing, survey, ablation, accuracy on all 2.6 M problems, derivatives. The
+tests, same-harness timing, survey, accuracy on all 2.6 M problems, derivatives. The
 hand-started workflow **Windows accuracy (2.6 M)** runs its accuracy steps on a GitHub Windows
 machine: `results/windows_github/`. The timing steps have not been run on a quiet Windows PC
 (`docs/limitations.md` §3).

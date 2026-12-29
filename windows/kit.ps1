@@ -301,8 +301,6 @@ $steps = @(
     @("time_same_clang",   "Timing all solvers on one core (Clang build)",            300,  60, $true,  $false),
     @("time_survey_gcc",   "Timing the newer solvers, EXCALI among them (GCC)",        90,   7, $true,  $false),
     @("time_survey_clang", "Timing the newer solvers, EXCALI among them (Clang)",      90,   7, $true,  $false),
-    @("abl_gcc",           "Measuring what each part of g-lam contributes (GCC)",     150,  15, $true,  $false),
-    @("abl_clang",         "Measuring what each part of g-lam contributes (Clang)",   150,  15, $true,  $false),
     @("extra_gcc",         "Timing derivatives and multi-core throughput (GCC)",       45,   4, $true,  $false),
     @("extra_clang",       "Timing derivatives and multi-core throughput (Clang)",     45,   4, $true,  $false),
     @("acc",               "Checking accuracy on 2.6 million problems (all cores)",   480,  30, $false, $true),

@@ -1,29 +1,23 @@
-# Do the lookup tables generalise? Tests far outside the training domain
+# What happens outside the tables?
 
-> **Measured with g-lam 1.0 or earlier.** Version 2.0 changed the solver core; the same
-> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
+**Question a reviewer will ask:** "g-lam's speed comes from tables. What happens where they end?"
 
-**Question a reviewer will ask:** "g-lam's speed comes from fitted tables. What happens outside
-the region they were fitted on?"
+**Short answer:** another part of the solver takes over, and the accuracy stays the same. Only the speed drops to that of 2.0.
 
-## 1. Why there is no unbounded "outside"
-Lambert's problem reduces **exactly** to three non-dimensional quantities:
-- λ ∈ (−1, 1);
-- T ∈ (0, ∞);
-- M ∈ {0, 1, 2, …}.
+## 1. Where the tables end
 
-The physical scale (μ, |r1|, |r2|) and the orientation drop out (`docs/tof_formulation.md` §1). g-lam's tables
-are written in coordinates that map this whole space onto a bounded box:
+Lambert's problem reduces **exactly** to three numbers: λ ∈ (−1, 1) for the geometry, T ∈ (0, ∞) for the time of flight, and M ∈ {0, 1, 2, …}. Units and orientation drop out
+([tof_formulation.md](tof_formulation.md) §1), so "outside" can only mean extreme T, λ close to ±1, times close to the minimum, or huge M.
 
-| table | coordinates | fitted on | outside the fitted range |
-|---|---|---|---|
-| zero-rev guess | t = λ/(1+σ) (\|λ\| ≤ 0.8), σ (\|λ\| > 0.8); c = T/T1 (T ≤ T1), c = (T1/T)^(1/3) (T > T1) | σ ≥ 0.03; T/T1 ∈ [1e-3, 1] and [1, 1e12] | σ < 0.03: Izzo's analytic starters; T/T1 > 1e12: c clamped, while the target sqrt(1+x)/c tends to its asymptotic constant; T/T1 < 1e-3: k-coordinate clamped |
-| x_M | λ or σ; μ = 1/M ∈ (0, 1] | M ≤ 1e7 sampled; x_M·Mπ → 2/3 as M → ∞ | the M → ∞ limit is built into the target |
-| branches | λ or σ; 1/M; v = sqrt(1 − T_min/T*) | \|λ\| ≤ 0.99, 1/M ≥ 1e-6, v ≤ v_max | analytic fallback starters (Izzo Eq. 31, or the quadratic expansion about the minimum) |
+| table | covers | beyond it |
+|---|---|---|
+| solutions, M = 0 (C library, Python) | every λ; extreme T excepted | the 2.0 kernel |
+| solutions, M ≥ 1 (C library, Python) | \|λ\| up to about 0.985, every M, times more than 1e-5 (relative) above the minimum | the 2.0 kernel |
+| guesses, M = 0 (2.0 kernel) | every λ; T from 2^−12 to 2^41 | formulas for very short and very long flights |
+| guesses, M ≥ 1 (2.0 kernel) | σ ≥ 0.03, i.e. endpoints not too close together | an expansion about the minimum, or Izzo's formulas |
 
-So "outside the training domain" means the extremes of T, λ → ±1 and huge M. Those are the
-regimes tested below. Every guess is then refined by the safeguarded iteration, so a poor guess
-costs iterations, not correctness.
+A solution table is only used where its generator has compared it with exact values ([version_2_1.md](version_2_1.md) §1, §3). A guess is always refined until a step meets an acceptance test, and
+otherwise handed to an iteration inside a bracket. So a poor guess costs time, not correctness.
 
 ## 2. Out-of-domain sets
 Generator: `src/bench/gencases_extreme.cpp`. References: 60-digit (A) **and** the independent
@@ -32,88 +26,38 @@ existence decision (`results/ref_independence_extreme.txt`).
 
 | set | what lies outside | n |
 |---|---|---|
-| ultralong | TOF / T_parabolic ∈ [1e12, 1e18]; the table ends at 1e12 | 3000 |
-| ultrafast | TOF / T_parabolic ∈ [1e-9, 1e-3]; the table starts at 1e-3 | 3000 |
+| ultralong | TOF / T_parabolic ∈ [1e12, 1e18]; beyond the guess table | 3000 |
+| ultrafast | TOF / T_parabolic ∈ [1e-9, 1e-3] | 3000 |
 | ratio | \|r2\|/\|r1\| ∈ [1e-6, 1e6]; all other sets use [0.2, 5] | 3000 |
-| sigma_tiny | σ = sqrt(c/s) ∈ [1e-6, 0.03], below the zero-rev table | 3000 |
-| mrev_hugeM | M ∈ [1e6, 1e8]; x_M sampled to 1e7, branch table to 1e6 | 1500 |
-| mrev_edge | x within 1e-12 … 1e-6 of ±1, i.e. T*/T_min up to ~1e17; beyond the branch table | 1500 |
+| sigma_tiny | σ = sqrt(c/s) ∈ [1e-6, 0.03] | 3000 |
+| mrev_hugeM | M ∈ [1e6, 1e8] | 1500 |
+| mrev_edge | x within 1e-12 … 1e-6 of ±1, i.e. T*/T_min up to ~1e17 | 1500 |
 | mrev_tight | T* within ~1e-16 relative of T_min (x = x_M ± 1e-9 … 1e-7) | 1500 |
 
 ## 3. Results
-Max relative velocity error, with failures (> 1e-8, or no solution where one exists) in
-brackets. All solvers run in the same harness (`build/same_clang`). g-lam figures are after
-the two fixes described in §4.
 
-| set | g-lam | Izzo | Gooding | ivLam2 | ivLam1 | McElreath |
-|---|---|---|---|---|---|---|
-| ultralong | **1.6e-14 (0)** | 588 fail (510 NaN) | 3.7e-14 (0) | 5.2e-13 (0) | all refused | 2498 fail |
-| ultrafast | **1.1e-15 (0)** | 118 NaN | 1.7e-15 (0) | all refused | 2270 refused | 2685 fail |
-| ratio | **4.6e-14 (0)** (2.1e-12 before the 1.0 fix) | 2.8e-8 (2) | 1.6e-12 (0) | 4.1e-11 (0) | 4.1e-11 (0) | 1.1e-10 (0) |
-| sigma_tiny | 2.5e-5 (at the conditioning floor, see below) | 1295 fail | 8.8e-5 (same) | all refused | all refused | 2800 fail |
-| mrev_hugeM | **6.6e-13 (0)** | 1.8e-10 (0) | 1448 wrong | 1.4e-10 (0) | — | 304 fail |
-| mrev_edge | **6.4e-13 (0)**, p99.9 1.8e-15 | 1.8e-10 (0) | 7.1e-13 (0) | 1 fail | — | 1094 refused |
-| mrev_tight | 325 fail | 298 fail | 640 fail | 1053 fail | — | 984 fail |
-| *sigma_tiny, beyond 10κ* | **0** | 710 | **0** | 3000 | 3000 | 2800 |
-| *mrev_tight, beyond 10κ* | 117 | **91** | 441 | 951 | — | 589 |
+g-lam is version 2.1 through its C library. Largest relative velocity error, then (errors above 1e-8 or no answer / of these, not explained by rounding of the inputs):
 
-Iterations of g-lam (mean / max):
-- ultralong 1.0 / 1;
-- ultrafast 1.96 / 2 (19 before the fix);
-- ratio 1.0 / 1;
-- mrev_hugeM 3.0 / 5 (sum over x_M and both branches);
-- mrev_edge 3.3 / 4 (62 before the fix).
+<!-- table generalisation -->
+| set | n | g-lam 2.1 | EXCALI | ConfluentContour | Fastlambert (portable) | Izzo | ivLam2 | ivLam1 | Gooding | Arora (toolkit) | McElreath | Vallado | Battin | Avanzini | Gauss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| x_ultralong | 3,000 | 7.8e-16 | 7.9e-15 | 7.3e-15 | 2.2e-15 | (588 / 588) | 5.2e-13 | (3,000 / 3,000) | 3.7e-14 | (3,000 / 3,000) | (2,498 / 2,498) | (3,000 / 3,000) | (912 / 912) | (1,019 / 1,019) | (3,000 / 3,000) |
+| x_ultrafast | 3,000 | 1.2e-15 | 4.0e-04 (697 / 697) | (1,287 / 1,287) | 2.9e-15 | (118 / 118) | (3,000 / 3,000) | (2,270 / 2,270) | 1.7e-15 | (2,414 / 2,414) | (2,685 / 2,685) | (3,000 / 3,000) | (2,723 / 2,723) | (1,381 / 1,381) | (3,000 / 3,000) |
+| x_ratio | 3,000 | 2.6e-14 | 6.2e-14 | 9.7e-14 | 1.4e-14 | 2.8e-08 (2 / 2) | 4.1e-11 | 4.1e-11 | 1.6e-12 | 1.5e-10 | 1.1e-10 | (554 / 554) | 2.0e+00 (475 / 475) | (367 / 367) | (2,986 / 2,986) |
+| x_sigma_tiny | 3,000 | 1.8e-13 | 2.3e-05 (612 / 0) | (948 / 326) | (6 / 6) | (1,295 / 710) | (3,000 / 3,000) | (3,000 / 3,000) | 8.8e-05 (930 / 0) | (2,018 / 2,018) | (2,800 / 2,800) | (2,322 / 2,322) | (2,952 / 2,705) | (1,820 / 1,201) | (2,854 / 2,854) |
+| x_mrev_hugeM | 1,448 | 8.2e-14 | 7.5e-14 | 6.5e-08 (34 / 34) | — | 1.8e-10 | 1.4e-10 | — | (1,448 / 1,448) | — | (304 / 304) | — | — | — | — |
+| x_mrev_edge | 1,500 | 8.0e-16 | 4.2e-15 | 5.0e-12 | — | 1.8e-10 | (1 / 1) | — | 7.1e-13 | — | (1,094 / 1,094) | — | — | — | — |
+| x_mrev_tight | 1,053 | 9.5e-16 | 5.9e-06 (849 / 586) | 2.6e-06 (746 / 462) | — | (298 / 91) | (1,053 / 951) | — | (640 / 441) | — | (984 / 589) | — | — | — | — |
+<!-- end -->
 
-**sigma_tiny and mrev_tight are ill-conditioned in double precision.**
-- **sigma_tiny.** The exact solution moves by up to 1.1e-4 (p99 7.9e-5) under a 1-ulp change
-  of the inputs (`validation/condition.py`, `results/conditioning.txt`). g-lam (2.5e-5) and
-  Gooding (8.8e-5) are at that floor; the solvers that refuse or diverge are not.
-- **mrev_tight.** T* − T_min is about 1e-16 relative, below the resolution of the input, so
-  whether a solution exists is not determined by the double inputs. Every solver "fails" a
-  similar share. Counting only failures beyond 10× the conditioning floor κ, and excluding the
-  340 cases whose existence is undetermined, g-lam has 117 and Izzo 91: Izzo is marginally
-  better on this set. Gooding has 441. Every g-lam existence decision that differs from the
-  reference has |T*/T_min − 1| ≤ 4.4e-16 (`results/tight_existence.txt`).
-- On sigma_tiny, beyond 10κ: g-lam 0, Gooding 0, Izzo 710.
-- These counts use the corrected one-input-at-a-time κ (`geelam.validate.conditioning`) and the
-  1.0 solver. An earlier κ perturbed all inputs at once, which can cancel in the chord and
-  understate κ; with it, the counts were g-lam 9 / Gooding 22 on sigma_tiny and g-lam 192 /
-  Izzo 177 on mrev_tight.
+- **g-lam has no error above 2e-13 on any of these sets**, and every decision on whether a solution exists agrees with the reference.
+- **sigma_tiny and mrev_tight are ill-conditioned.** On sigma_tiny one rounding of the inputs moves the exact answer by up to 1.1e-4. On mrev_tight the time of flight is within about 1e-16 of the minimum, so
+  rounding decides whether a solution exists at all. g-lam solves the problem exactly as given; that does not make such inputs trustworthy.
+- **Other solvers with tables** (ivLam1, ivLam2) report an error at the ends of their tables, by design. Izzo's returns NaN on some very long flights.
+- EXCALI's errors on ultrafast: [results_v2_1.md](results_v2_1.md) §2.
 
-## 4. What the study found in g-lam (fixed)
-1. **ultrafast** (x ~ 1e8–1e9). cosh ψ = xy − λE cancelled, so log() returned NaN on 16
-   cases. Fixed with the exact identity cosh ψ = xη + λ. Now 0 failures and 2.1e-15.
-2. **mrev_edge.** The zero-rev parabola derivative shift was wrongly active at the multi-rev
-   pole x = 1, giving 60 iterations and about 1e-9 error. Fixed: 2 iterations, 1.8e-15
-   (p99.9).
+These sets found two defects in g-lam before 1.0. They are described in [failure_analysis.md](failure_analysis.md) §3.
 
-Neither fix changed any regular-set figure beyond rounding level. The regression covered all
-21 accuracy sets, the Python and Octave test suites and the 60-digit sensitivity check.
+## 4. What the tables are worth out here
 
-## 5. Ablation outside the domain (bench_abl)
-
-| set | effect of removing… |
-|---|---|
-| ultralong | **R3 compact domain:** iterations 1.0 → 12.9 (max 15), still correct. **S2 tables:** 12.4 iterations, max error 9e-12 |
-| mrev_edge | **S2 tables:** iterations 3.3 → 20.3 (max 62) |
-| all sets, after the fixes | **R1 bracket and R2 stop scale:** no change in accuracy or failures |
-
-**On the bracket (R1).** *Before* the two fixes, the bracket was what contained the defects:
-- ultrafast: without it, 16 → 72 failures;
-- mrev_edge: without it, 1072 of 1500 wrong.
-
-After the fixes, removing it changes nothing on any set. The bracket is therefore an
-insurance policy that has demonstrably limited the damage of real bugs, not a component that
-the fixed solver needs on any measured input.
-
-## 6. Conclusion
-- Within double-precision conditioning, g-lam has **zero failures on every out-of-domain set**:
-  - T/T1 from 1e-9 to 1e18;
-  - radius ratios from 1e-6 to 1e6;
-  - σ down to 1e-6;
-  - M up to 1e8;
-  - x within 1e-12 of ±1.
-- The tables never cause a failure, because their coordinates cover the whole space and
-  every guess is refined under a bracket.
-- Two competitors with fitted tables (ivLam1, ivLam2) refuse at their domain edges; Izzo
-  returns NaN on 36% of long-TOF problems.
+[ablation.md](ablation.md) §3: without the guess table, or without the solution tables, there is still no failure on any set.

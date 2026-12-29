@@ -388,65 +388,6 @@ def fig_scale(tot, tim):
     save(fig, "at_a_glance")
 
 
-def fig_vs_excali(tim):
-    """g-lam against EXCALI, the other solver with no failures: speed on every timing set, and the
-    worst error on every constructed family (2.6 M problems)."""
-    order = ["main", "hyperbolic", "nearpara", "longtof", "near0", "near180", "near360", "nearsame",
-             "mrev1", "mrev5", "mrev20", "mrev100", "mrev1000", "mrev100000"]
-    label = {"main": "typical (zero-rev)", "hyperbolic": "hyperbolic", "nearpara": "near-parabolic",
-             "longtof": "very long TOF", "near0": "angle ≈ 0°", "near180": "≈ 180°", "near360": "≈ 360°",
-             "nearsame": "r2 ≈ r1", "mrev1": "multi-rev, M = 1", "mrev5": "M = 5", "mrev20": "M = 20",
-             "mrev100": "M = 100", "mrev1000": "M = 1,000", "mrev100000": "M = 100,000"}
-    err = {}
-    for r in csv.reader(open(os.path.join(R21, "compare_accuracy.csv"))):
-        if len(r) >= 11 and r[2] in ("g-lam", "excali"):
-            err.setdefault(short(r[1]), {})[r[2]] = (float(r[5]), float(r[6]))  # p99.9, max
-    fams = [("zero", "zero-rev (1 M)"), ("hyperbolic", "hyperbolic (200 k)"), ("tof_zero", "extreme TOF, zero-rev"),
-            ("mrev", "multi-rev (1 M)"), ("tof_mrev", "extreme TOF, multi-rev"),
-            ("near_singular_zero", "near-singular, zero-rev"), ("near_singular_mrev", "near-singular, multi-rev")]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.62})
-    rows = [o for o in order if o in tim and "excali" in tim[o]]
-    for i, o in enumerate(rows):
-        y = len(rows) - 1 - i
-        g, e = tim[o]["g-lam"], tim[o]["excali"]
-        a.plot([g, e], [y, y], color=OTHER_LIGHT, lw=2, zorder=1)
-        a.scatter(g, y, s=70, color=GLAM, zorder=3, edgecolor=SURFACE, linewidth=1.5)
-        a.scatter(e, y, s=70, color=EXC, zorder=3, edgecolor=SURFACE, linewidth=1.5)
-        lab = f"{e / g:.2f}×"
-        if "g-lam_two_calls" in tim[o]:
-            g2 = tim[o]["g-lam_two_calls"]
-            a.scatter(g2, y, s=55, facecolor=SURFACE, edgecolor=GLAM, linewidth=1.8, zorder=3)
-            lab = f"{e / g2:.2f}×  ({lab} with one call)"
-        a.text(max(g, e) + 10, y, lab, va="center", fontsize=9.5, color=INK2)
-    a.set_yticks(range(len(rows))[::-1], [label[o] for o in rows])
-    a.axhline(len(rows) - 8.5, color=GRID, lw=1)
-    a.set_xlim(0, 540); a.grid(axis="y", visible=False)
-    a.set_xlabel("median ns; multi-rev: both solutions\n(hollow: g-lam2 with two calls, as EXCALI needs)")
-    a.set_title("Speed: EXCALI's time ÷ g-lam2's", pad=10)
-    n = len(fams)
-    for i, (k, lab) in enumerate(fams):
-        y = n - 1 - i
-        for s2, dy in (("g-lam", 0.17), ("excali", -0.17)):
-            p999, mx = err[k][s2]
-            b.plot([p999, mx], [y + dy, y + dy], color=colour(s2), lw=2, alpha=0.35, zorder=1)
-            b.scatter([p999], [y + dy], s=30, color=colour(s2), marker="|", linewidth=2.2, zorder=3)
-            b.scatter([mx], [y + dy], s=44, color=colour(s2), marker="D", zorder=3, edgecolor=SURFACE, linewidth=1)
-            b.text(mx * 1.6, y + dy, f"{mx:.1e}".replace("e-0", "e-"), va="center", fontsize=8.5, color=ink(s2))
-    b.axvline(1e-8, color="#d03b3b", lw=1.1, ls=(0, (4, 3)), zorder=0)
-    b.text(1.25e-8, n - 0.45, "1e-8", fontsize=8.5, color="#a62f2f", va="center")
-    b.set_xscale("log"); b.set_xlim(1e-15, 1e-2); b.set_ylim(-0.6, n - 0.2)
-    b.set_yticks(range(n)[::-1], [lab for _, lab in fams]); b.grid(axis="y", visible=False); b.minorticks_off()
-    b.set_xlabel("relative velocity error (bar: 99.9th percentile, diamond: worst case)")
-    b.set_title("Accuracy on the 2.6 M constructed problems", pad=10)
-    fig.text(0.55, -0.02, "Near-singular sets are ill-conditioned by construction; both solvers stay inside 10 × κ there.",
-             fontsize=9, color=MUTED, va="top")
-    fig.suptitle("g-lam2 (blue) and EXCALI (orange), the two solvers with no failure on all 2.6 M constructed problems", x=0.07, ha="left",
-                 fontsize=13, fontweight="bold", y=1.05)
-    fig.text(0.07, 1.0, "EXCALI: Abdelkhalik lab, version of 22 December 2026 (5eea3af), under active development. Apple M2, one core. On the stress sets EXCALI has failures\n"
-             "in 3 of 29, one of them ill-posed by design; g-lam2 has none (docs/results_v2_1.md).", fontsize=10, color=INK2, va="top")
-    save(fig, "vs_excali")
-
-
 if __name__ == "__main__":
     acc = load_accuracy()
     tim = load_timing()
@@ -460,4 +401,3 @@ if __name__ == "__main__":
     fig_multirev(tim)
     fig_derivatives()
     fig_error_vs_floor()
-    fig_vs_excali(tim)

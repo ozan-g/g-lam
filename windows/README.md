@@ -39,11 +39,10 @@ The source archives are identical to the checkouts used for the M2 results.
 
 | step | what | as on the M2 |
 |---|---|---|
-| `build` | Fortran solvers (gfortran); every C++ harness and solver twice, by GCC and by Clang (Clang compiles against GCC's libstdc++, so one runtime links both with the Fortran objects) | `build.sh`, `build_same.sh`, `build_survey.sh`, `build_abl.sh` |
+| `build` | Fortran solvers (gfortran); every C++ harness and solver twice, by GCC and by Clang (Clang compiles against GCC's libstdc++, so one runtime links both with the Fortran objects) | `build.sh`, `build_same.sh`, `build_survey.sh` |
 | `unittest` | CMake + CTest suites, GCC and Clang builds | `ctest` |
 | `time_same_<c>` | every solver, same harness, 8 zero-rev + 6 multi-rev sets, 7 repetitions; real-body scenario slices (natural and shuffled order), 5 repetitions | `validation/run_timing_same.sh` |
 | `time_survey_<c>` | EXCALI, ConfluentContour, Exact-Solution-Comparison, FEX-Lambert, lamberthub ports | `tools/run_survey.sh` |
-| `abl_<c>` | ablation (what each part of g-lam contributes) | `validation/run_ablation.sh` |
 | `extra_<c>` | derivative timing vs ivLam2; multi-thread throughput (8 threads, and all) | `timing_extra` |
 | `acc` | accuracy and failures of every solver on the stress sets and mission scenarios, and on the 2.6 M constructed problems when `data/val/` is present, both builds, on all cores | `validation/run_accuracy_all.sh`, `tools/run_survey_val.sh` |
 | `sens` | only with `data/val/`: J and H against the 60-digit references (`src/bench/sens_grade.cpp`, a C++ port of `validation/sens_validate.py grade` that reproduces the M2 summary to every printed digit) | `validation/sens_validate.py grade` |
@@ -67,7 +66,7 @@ module files exist (rebuilding in a second folder if not). `events.log` records 
 `C:\glam_bench\out` is zipped to the Desktop as `g-lam-results-<PC>-<date>.zip`. The file names
 follow the M2 results:
 
-- `timing_same_<c>.csv`, `survey_time_<c>.csv`, `ablation_<c>.csv`, `timing_extra_<c>.txt`;
+- `timing_same_<c>.csv`, `survey_time_<c>.csv`, `timing_extra_<c>.txt`;
 - `accuracy_all_<c>.csv`, `survey_acc_<c>.csv`, `sensitivities.txt`, `unittest_<c>.txt`;
 - `sysinfo.txt`, `summary.txt`, `events.log` (time limits, busy-machine waits, build retries), and `logs/`.
 

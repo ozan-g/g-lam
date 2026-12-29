@@ -1,18 +1,13 @@
 # Comparison with published Lambert solvers
 
-> **Measured with g-lam 1.0.** Version 2.0 changed the solver core; the same
-> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
-
 This page sets g-lam against the published work it is closest to. For each source it gives
 what the authors claim, what could be measured independently of those claims, and where g-lam
 stands. §1–4 cover the papers that the project was benchmarked against from the start. §5
 covers a wider survey of open solvers (full tables in [solver_survey.md](solver_survey.md)).
 The summary table at the end reflects all of it.
 
-All timings are ns per solve on an Apple M2, using the same cases and harness for every solver.
-The §1–2 timings were taken on 2026-11-26. Current g-lam figures are in
-[validation.md](validation.md) and agree with them to within about 2%. The survey was done on
-2026-11-27.
+Timings are median ns per solve on one Apple M2 core, for g-lam 2.1 through its C library, with the rules of [benchmark_fairness.md](benchmark_fairness.md). All current tables:
+[results_v2_1.md](results_v2_1.md).
 
 ## 1. Russell 2019, "On the Solution to Every Lambert Problem", CMDA 131:50 (ivLam v1)
 
@@ -31,29 +26,22 @@ Source: the author's post-peer-review preprint (utexas.box.com/v/ivLamPreprint).
 - **Measured here.** v1.06, hi-res ID#7 set, default 1 fixed iteration, compiled with
   gfortran -O3. Fastest per set in bold:
 
-| set | g-lam | ivLam1 | Izzo | Gooding |
+| set | g-lam 2.1 | ivLam1 | Izzo | Gooding |
 |---|---|---|---|---|
-| main | **110** | 124 | 145 | 291 |
-| hyperbolic | **93** | 130 | 98 | 243 |
-| nearpara | 106 | **95** | 152 | 323 |
-| near180 | 109 | **108** | 135 | 264 |
-| near0 | 116 | **106** | 145 | 282 |
-| near360 | **96** | 103 | 147 | 282 |
-| longtof | 102 | fails on 65% | NaN on 36% | 281 |
-| nearsame | 177 | fails on 69% | 8% fail | 257 |
+| main | **59** | 115 | 146 | 292 |
+| hyperbolic | **59** | 126 | 99 | 247 |
+| nearpara | **52** | 96 | 153 | 326 |
+| near180 | **53** | 109 | 137 | 267 |
+| near0 | **54** | 106 | 147 | 285 |
+| near360 | **58** | 104 | 148 | 283 |
+| longtof | **54** | fails on 65% | fails on 36% | 280 |
+| nearsame | **59** | fails on 69% | fails on 8% | 254 |
 
-  Accuracy where ivLam1 returns a solution: max 4e-13 on main, against g-lam's 5.6e-15.
+  Accuracy where ivLam1 returns a solution: max 4e-13 on main, against g-lam's 7e-15.
 
 - **Result.**
-  - On speed, ivLam1 is g-lam's closest competitor. On the regular sets it is ahead on three
-    (by up to 10 ns) and behind on three (by up to 37 ns).
-  - Where g-lam is ahead:
-    - it covers the full domain with zero failures;
-    - its tables total about 140 KB for all M, against ivLam1's 68 MB to 7.5 GB;
-    - it is up to 70× more accurate in the worst case.
-  - g-lam is therefore **not** faster than every solver on every set. What the measurements
-    support is narrower: it is the fastest full-domain solver, and it matches the speed of an
-    interpolation solver that uses about 500× more memory.
+  - ivLam1 is the next fastest solver on most regular sets. It shares g-lam 2.1's main idea, reading the solution from a table, and had it first.
+  - g-lam 2.1 takes about half its time, covers the whole domain, and needs 8.8 MB of tables for every M against 68 MB for M = 0 alone.
 
 ## 2. Russell 2022, "Complete Lambert Solver Including Second-Order Sensitivities", JGCD 45(2) (ivLam2)
 
@@ -73,13 +61,11 @@ Source: the author's post-peer-review preprint (utexas.box.com/v/ivLamPreprint).
   - its accuracy is identical to v2.41;
   - its speed is the same or slightly slower (172–207 ns, against 164–193 ns for v2.41).
 - **Measured here.**
-  - **Zero revolutions:** g-lam is 1.5–1.9× faster on 7 of 8 sets. On nearsame, ivLam2 is
-    faster (96 against 177 ns) only because it returns "no solution" for 69% of those cases.
-  - **Multiple revolutions:** g-lam is 1.5× faster for M = 1–100.
-  - **Accuracy:** g-lam is more accurate on every set. On main, g-lam's worst error is 5.6e-15
-    and ivLam2's is 2.8e-13.
+  - **Zero revolutions:** g-lam takes a third of its time (2.9–3.5 times faster on 7 of 8 sets). On nearsame ivLam2 declines 69% of the problems.
+  - **Multiple revolutions,** both solutions: 380–407 ns against g-lam's 85–86, or 186–188 with two calls.
+  - **Accuracy:** on main, g-lam's worst error is 7.0e-15 and ivLam2's 2.8e-13.
 - **Sensitivities.** g-lam also returns exact first and second derivatives. It computes them
-  faster than ivLam2, and they match 60-digit references on all 55,000 checks
+  faster than ivLam2 (263 against 288 ns, 862 against 1,339 with second order), and they match 60-digit references
   ([sensitivities.md](sensitivities.md)).
 - **Compiler caveat.** ivLam is developed with Intel Fortran, and every ivLam figure here uses
   gfortran. Results with Intel's compiler may differ.
@@ -106,19 +92,19 @@ Source: the Research Square preprint (CC-BY 4.0, rs-6279141/v1).
 - **Measured here.** What was run is a C++ port of [lamberthub](https://github.com/jorgepiloto/lamberthub)'s Python
   version of the method (`mcelreath2025`, commit 5010709), in the same harness. The authors' own MATLAB code
   (File Exchange #181322) was **not** run, so these numbers may not represent it. Changes and checks of the port:
-  [benchmark_fairness.md](benchmark_fairness.md) §2–3. Times are for g-lam 1.0.
-  - **Typical zero-revolution solve:** 810 ns per solve, against g-lam's 111 ns.
-  - **Multi-revolution call:** about 2,040–2,080 ns at every M from 1 to 100,000, against
-    g-lam's 246–287 ns. The cost is indeed flat in M, as the paper says, but about 8× g-lam's.
+  [benchmark_fairness.md](benchmark_fairness.md) §2–3.
+  - **Typical zero-revolution solve:** 814 ns per solve, against g-lam's 59 ns.
+  - **Multi-revolution call:** about 2,050–2,090 ns at every M from 1 to 100,000, against
+    g-lam's 85–86 ns for the same two solutions. The cost is indeed flat in M, as the paper says.
   - **Failures:** 303,209 of the 2.6 M constructed problems (11.7%):
     - 161,932 in the near-singular families;
     - 89,049 among the 1 M typical zero-revolution problems;
     - 47,827 at extreme flight times.
   - **Very high revolution counts.** This is the paper's main strength, so g-lam was tested
     there directly:
-    - g-lam had zero failures at M = 1,000, 10,000 and 100,000, with worst errors of 1.6e-14
+    - g-lam had zero failures at M = 1,000, 10,000 and 100,000, with worst errors of 4e-14
       or better;
-    - at M = 100,000 it takes 243 ns per call, faster than Izzo (1.5×) and ivLam2 (1.7×);
+    - its time does not depend on M;
     - the Gooding port used here fails on essentially every case at these M, which agrees
       with the paper's observation.
 
@@ -153,18 +139,17 @@ The survey searched:
 - lamberthub, Lambert.jl, Orekit, Basilisk, nyx-space and Tudat;
 - the Rust and Julia package registries.
 
-Everything worth testing was run in the same harness on the stress sets (74,584 problems). The
-compiled solvers were also run on the 2.6 M constructed problems. Full tables are in
-[solver_survey.md](solver_survey.md).
+Everything worth testing was run in the same harness on the stress sets and on the 2.6 million constructed problems. All
+numbers are in [solver_survey.md](solver_survey.md).
 
 | source | what it is | where it lands |
 |---|---|---|
-| **EXCALI**, Abdelkhalik lab (Iowa State), 2026, v0.1, Fortran, no licence yet | Zero-height rectangular contour quadrature on the Negrete–Abdelkhalik formulation; compiled-in starter tables, one quadrature step, no iteration | **0 failures** on the stress sets and on all 2.6 M, as g-lam. Takes 1.15–2.1× g-lam's time (1.6–2.1× on most zero-rev sets, 1.15× with r2 ≈ r1, 1.3–1.7× multi-rev). Larger worst errors: 5.7e-9 vs 5.0e-14 (1 M typical zero-rev), 1.8e-9 vs 7.3e-10 (1 M multi-rev). No derivatives. The only solver that matches g-lam's robustness. |
-| ConfluentContour, same lab, 2026 | Confluent (zero-radius) contour step, 66 KB tables | 1,874 stress-set failures; 9,629 of 2.6 M. 1.3–2.8× g-lam's time |
+| **EXCALI**, Abdelkhalik lab (Iowa State), 2026, Fortran, no licence yet | Zero-height rectangular contour quadrature on the Negrete–Abdelkhalik formulation; compiled-in starter tables, one quadrature step, no iteration | No failure on the 2.6 M constructed problems, 1,329 on three of the 29 stress sets. Takes 2.0–2.5× g-lam's time without revolutions and 1.7× with them. No derivatives. The closest to g-lam in robustness. |
+| ConfluentContour, same lab, 2026 | Confluent (zero-radius) contour step, 66 KB tables | 2,382 stress-set failures; 9,629 of 2.6 M. 2.8–8× g-lam's time |
 | Negrete & Abdelkhalik, JGCD 48(4), 2025 (paper code, "Exact v2.2") | Ratio of two complex contour integrals | Elliptic zero-rev only by design: 720,083 of the 1.46 M zero-rev problems unsolved or wrong |
-| Oldenhuis, FEX-Lambert (MATLAB File Exchange #26348) | Izzo 2006 secant + Lancaster–Blanchard–Gooding fallback; the most used MATLAB solver | 17,110 stress-set failures; 249,029 of 2.6 M. 6–7× g-lam's time |
-| Thorne 2004 (lamberthub's version) | Brent's method on a in Lagrange's equation (the paper's series not used) | 1,530 of 52,000 zero-rev stress problems; 7,644 of 1.46 M. 7–14× g-lam's time |
-| Der 2011 (lamberthub's version) | Laguerre on Sun's equation with Brent fallbacks | 6,779 stress-set failures; 224,705 of 2.6 M. 9–130× g-lam's time |
+| Oldenhuis, FEX-Lambert (MATLAB File Exchange #26348) | Izzo 2006 secant + Lancaster–Blanchard–Gooding fallback; the most used MATLAB solver | 18,369 stress-set failures; 249,029 of 2.6 M. 12–21× g-lam's time |
+| Thorne 2004 (lamberthub's version) | Brent's method on a in Lagrange's equation (the paper's series not used) | 1,565 stress-set failures, nearly all on extremely fast arcs; 7,644 of 1.46 M. 14–28× g-lam's time |
+| Der 2011 (lamberthub's version) | Laguerre on Sun's equation with Brent fallbacks | 7,974 stress-set failures; 224,705 of 2.6 M. 18–220× g-lam's time |
 | de la Torre et al. 2018, Negrete 2024, Jiang 2016, Pan 2016 (lamberthub's versions) | Various | Python triage only: each fails more than 350 of 4,000 zero-rev problems; Jiang hangs on one, Pan takes ~17 ms per solve. Not ported |
 | Ekelund & Markidis 2026, Front. Space Technol. 7:1772629 | Neural-network surrogates for elliptic transfers | Approximate by design (up to about 1 km/s error) at about 1.15× ivLam2's speed; a different problem from exact solution, not a competitor on accuracy |
 | Orekit, Basilisk, nyx-space, Tudat, poliastro/hapsira, pykep, Rust and Julia packages, lambert-bate, Russell's vercosine in Lambert.jl | Ports of Izzo, Gooding, Vallado/Bate or ivLam's formulation | Covered by the solvers already benchmarked; not run separately |
@@ -184,15 +169,16 @@ paper's series), so those rows measure lamberthub's code, not the papers.
 - **Error estimate per solution:** no Lambert solver offering one was found in the same short search. The
   method, condition number times rounding unit, is textbook.
 
-## Summary (as of 2026-11-27, g-lam 1.0)
+## Summary (g-lam 2.1, December 2026, one Apple M2)
 
 | claim | status |
 |---|---|
-| Fastest full-domain solver (zero rev) | **Supported.** g-lam is faster than every solver with no failures: EXCALI (by 1.6–2.1×), Izzo, ivLam2, Gooding, McElreath and the survey solvers. Under clang, ivLam1 is 2–10% faster on three sets, but it is not full-domain: it fails or declines 65–69% of long-TOF and r2 ≈ r1 problems, and needs 68 MB–7.5 GB of tables. |
-| Fastest multi-rev solver | **Supported** at every M tested (1 to 100,000): g-lam takes 246–287 ns, against Izzo 358–379, EXCALI 372–413, ivLam2 380–408, McElreath about 2,040 and Gooding 650 to 87,000 (at large M mostly the loop that recovers M from the angle; `benchmark_fairness.md` §7). ivLam1's multi-rev tables (920 MB for N ≤ 10) were not benchmarked. |
-| Most accurate | **Not on every set.** g-lam has the smallest worst-case error on most sets, but Gooding, Izzo or ivLam has a slightly smaller one on 12 of them, never by more than about 3× ([limitations.md](limitations.md) §5). At the median, EXCALI is slightly lower on the hyperbolic set (2.6e-16 against 3.4e-16). |
-| Most robust | **Tied with EXCALI.** Both have zero failures on the 74,584 stress-set problems and on all 2.6 M constructed problems. g-lam has fewer failures on the ill-posed mrev_tight set (117 against EXCALI's 586; Izzo has 91), and smaller worst-case errors. |
-| Sensitivities | **Supported.** g-lam gives exact first- and second-order sensitivities, faster than ivLam2 ([sensitivities.md](sensitivities.md)). No other surveyed solver provides them. |
+| Fastest, one problem per call, no revolutions | **Supported.** On all eight timing sets g-lam is faster than every solver that solves the set: by 1.7–2.5× against the next one (ivLam1, Izzo or EXCALI). Only ivLam1 on nearsame is faster, leaving 69% of it unsolved. |
+| Fastest with several revolutions | **Supported** at every M tested, 1 to 100,000: 85–86 ns for both solutions. The next is EXCALI, 313–319 ns with two calls, against g-lam's 186–188 with two. ivLam1's multi-revolution tables (930 MB) were not tested. |
+| Fastest in batches | **Not claimed.** Batch functions of the other solvers were not compared. |
+| Most accurate | **Not on every set.** g-lam has the smallest largest error on 46 of 57 sets and the smallest median on 42. The others, all at rounding level: [results_v2_1.md](results_v2_1.md) §3. |
+| Most robust | **Supported on these sets:** no failure on 2.6 million constructed problems, 29 stress sets and 21 mission sets. EXCALI shares this on the constructed and the mission sets. Some of the stress sets were made while testing g-lam, which favours it. |
+| Sensitivities | **Supported.** Exact first and second derivatives, faster than ivLam2's. No other surveyed solver provides them. |
 
 All of these results come from this project's own harness. None has been reproduced
 independently yet (see [limitations.md](limitations.md)).

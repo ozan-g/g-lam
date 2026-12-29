@@ -8,6 +8,16 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
+## Unreleased
+
+Documentation and benchmarks only; the solver is that of 2.1.0.
+
+- **The documents describe 2.1.** Validation, ablation, scenarios, generalisation, failure analysis, fairness, survey, literature, design and the claims ledger still had measurements of 1.0 or
+  earlier. Their tables are now written from the result files by `tools/doc_tables.py`.
+- **New ablation study** of the library as shipped, replacing one made before 1.0 (`validation/ablation/`, [docs/ablation.md](docs/ablation.md)).
+- **Mission scenarios timed again** with 2.1 and the current versions of the other solvers.
+- The chart that compared g-lam with EXCALI alone is gone; every chart shows the next best solver, whichever it is.
+
 ## 2.1.0 — 29 December 2026
 
 A second, faster solver in the C library and the Python package. Nothing was removed and no interface changed. Full account:
@@ -96,7 +106,7 @@ record.
   exact identity y − λ³x = η + σ²λx. Found by a targeted search (`validation/hunt.py`), not by
   the constructed sets; regression set `data/acc_hunt_nearpar*.bin` (also in the unit tests). Results
   elsewhere change only within the conditioning floor; the largest change is the worst multi-rev
-  error, 7.8e-11 → 7.3e-10 at κ = 5.4e-10 (`docs/failure_analysis.md` §4). Zero-rev solves are 2–6%
+  error, 7.8e-11 → 7.3e-10 at κ = 5.4e-10 (`docs/failure_analysis.md` §3, B). Zero-rev solves are 2–6%
   faster under clang and within ±2% under GCC. The published timings, the ablation and the
   Windows accuracy run (`results/windows_github/`) predate this change.
 

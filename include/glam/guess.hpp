@@ -13,7 +13,11 @@
 namespace glam {
 
 // Does the guess table cover T?
+#ifdef GLAM_ABL_GUESS
+static inline bool in_table(double) { return false; }
+#else
 static inline bool in_table(double T) { return T >= 0x1p-12 && T < 0x1p+41; }
+#endif
 static_assert(glam_table::E0 == -12 && glam_table::E1 == 40, "in_table and the table agree");
 
 // Starting guess x for a T in the table (tools/tablegen/gen_table.py; scalar form of kernel.hpp's zero_guess).

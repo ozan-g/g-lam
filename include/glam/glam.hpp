@@ -38,6 +38,10 @@
 //                    no tightened tolerance in the edge zones)
 //   GLAM_ABL_DOMAIN  guess table used as if it had a hard domain edge at T = 100 T1 (coordinate clamped)
 //   GLAM_ABL_TMIN    solve_all without the T_min(M) > M pi bound: every M up to Mmax is attempted
+//   GLAM_ABL_KERNEL  no straight-line kernel (kernel.hpp): the safeguarded solver answers everything
+//   GLAM_ABL_LANES   batches one problem at a time instead of in vector registers
+//   GLAM_ABL_CROSS   r1 x r2 by the plain formula in the kernel, without compensated products
+//   GLAM_ABL_NEARMIN no double-double arithmetic next to the minimum time
 #ifdef GLAM_ABL_TOF
 #include "../../src/baselines/izzo_lean.hpp"
 #endif
@@ -560,7 +564,11 @@ inline double branch_A(const float (*coef)[60], double lambda, double sigma, int
 struct MrevStats { int it_min, it_long, it_short; };
 
 // Problems with |T - T_min| below kNearMin T_min take the double-double route of nearmin.hpp.
+#ifdef GLAM_ABL_NEARMIN
+constexpr double kNearMin = 0;
+#else
 constexpr double kNearMin = 1e-6;
+#endif
 
 // T_min(M) and both roots next to the minimum; xm: x_M to double precision. Returns 2, 0 when the time of
 // flight is below the minimum, or -2 if a root did not converge. The gap T - T_min is known to ~1e-30 T, so
@@ -614,7 +622,11 @@ GLAM_NOINLINE inline int solve_near_min(const Geom& g, const LamCtx& k, int M, d
 inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st = nullptr,
                     double step_tol = 1e-4, int max_iter = 60) {
     // T_min(M) > M pi (docs/tmin_bound.md): below that bound there is certainly no solution
+#ifdef GLAM_ABL_TMIN
+    if (false) {
+#else
     if (g.T <= M * kPi) {
+#endif
         if (st) *st = MrevStats{0, 0, 0};
         return 0;
     }

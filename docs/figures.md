@@ -19,16 +19,7 @@ zero-revolution problems. Source: `results/v2/accuracy_all_m2.csv`. ConfluentCon
 EXCALI (orange, Abdelkhalik lab, version of 22 December 2026): `results/v21/compare_accuracy.csv`. Where the label says port, the program tested is a translation, not the
 authors' own ([benchmark_fairness.md](benchmark_fairness.md)); why each solver fails: [failure_analysis.md](failure_analysis.md).
 
-## g-lam and EXCALI
-
-![g-lam and EXCALI on the constructed problems](figures/vs_excali.png)
-
-The two solvers with no failure on all 2.6 M constructed problems, head to head. (Fastlambert has none either, on the 1.46 M
-zero-revolution problems it can solve.) On the stress sets EXCALI fails some problems in 3 of 29
-([results_v2_1.md](results_v2_1.md) §2). Left: time on every timing set
-(EXCALI's time divided by g-lam's). For multiple revolutions EXCALI needs one call per solution; the first ratio is against g-lam called the same way (hollow), the
-one in brackets against its single call for both. Right: the 99.9th percentile and worst velocity error on each
-constructed family. Sources: `results/v21/compare_time_*.csv`, `results/v21/compare_accuracy.csv`.
+On the stress sets, which are not in this chart, EXCALI fails some problems in 3 of 29 and g-lam none ([results_v2_1.md](results_v2_1.md) §2).
 
 ![Speed against robustness](figures/speed_vs_failures.png)
 

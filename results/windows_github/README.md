@@ -3,7 +3,7 @@
 - **Workflow:** *Windows accuracy (2.6 M)* (`.github/workflows/windows-accuracy.yml`), run
   on 29 November 2026 in the development repository, 46 minutes, steps `build`, `acc`, `sens`.
 - **Code:** commit 7d5de29, before the near-parabolic derivative fix (`docs/failure_analysis.md`
-  §4). See "Code version" below.
+  §3, B). See "Code version" below.
 - **Machine:** AMD EPYC 7763, GitHub `windows-latest` (Windows Server 2025), 2 logical
   processors (`sysinfo.txt`).
 - **Compilers:** GCC 16.2.0 (w64devkit 2.11.0) and Clang 23.1.5 (llvm-mingw 20261104).

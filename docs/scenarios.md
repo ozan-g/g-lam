@@ -1,8 +1,5 @@
 # Realistic mission scenarios
 
-> **Measured with g-lam 1.0 or earlier.** Version 2.0 changed the solver core; the same
-> tables for 2.0, next to 1.0 and every other solver, are in [results_v2.md](results_v2.md).
-
 **Question a reviewer will ask:** "Do the results hold on realistic mission-design workloads,
 not just random test sets?"
 
@@ -41,101 +38,96 @@ statistics; GEO a, e, i ranges) and two-body motion. Precise orbits are not need
 benchmark only needs representative geometry. **[O]** Rerun with real catalogue elements.
 
 ## 1. Accuracy
-All scenarios, graded in the same harness against 50-digit references with per-problem
-conditioning floors (`results/accuracy_all_m2.csv`, from `validation/run_accuracy_all.sh`).
 
-3,000 zero-revolution legs per scenario, and every multi-revolution leg of a 3,000-leg sample
-for which a solution exists (n). Each cell gives the max relative velocity error, then (failures
-> 1e-8 or unsolved / failures beyond max(1e-8, 10κ)).
+g-lam is version 2.1 through its C library. 3,000 zero-revolution legs per scenario, and every multi-revolution leg of a 3,000-leg sample for which a solution exists (n), against 50-digit references. Each
+cell: largest relative velocity error, then (errors above 1e-8 or no answer / of these, not explained by rounding of the inputs).
 
-| set | n | g-lam | Izzo | Gooding | ivLam2 | ivLam1 | McElreath | Arora (toolkit) | Avanzini | Vallado | Battin | Gauss |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cislunar_zero | 3000 | 7.4e-15 (0 / 0) | 2.6e-13 (0 / 0) | 7.3e-15 (0 / 0) | 7.7e-14 (0 / 0) | 7.7e-14 (0 / 0) | (3 / 3) | 3.0e-13 (0 / 0) | (6 / 6) | 3.7e-12 (0 / 0) | 4.3e-08 (3 / 3) | (3000 / 3000) |
-| earth_comet_zero | 3000 | 2.5e-14 (0 / 0) | 4.8e-13 (0 / 0) | 1.3e-14 (0 / 0) | 3.0e-14 (0 / 0) | 3.0e-14 (0 / 0) | (3 / 3) | 8.3e-13 (0 / 0) | (2 / 2) | (2 / 2) | 4.7e-09 (0 / 0) | (2984 / 2984) |
-| earth_jupiter_zero | 3000 | 4.8e-15 (0 / 0) | 2.1e-13 (0 / 0) | 6.9e-15 (0 / 0) | 9.4e-14 (0 / 0) | 9.4e-14 (0 / 0) | (4 / 4) | 3.0e-12 (0 / 0) | (7 / 7) | (1 / 1) | 3.5e-08 (3 / 3) | (2978 / 2978) |
-| earth_mars_zero | 3000 | 7.6e-15 (0 / 0) | 1.6e-13 (0 / 0) | 6.7e-15 (0 / 0) | 1.2e-13 (0 / 0) | 1.2e-13 (0 / 0) | (1 / 1) | 3.5e-12 (0 / 0) | (3 / 3) | (2 / 2) | 2.3e-09 (0 / 0) | (2883 / 2883) |
-| earth_neo_zero | 3000 | 2.7e-15 (0 / 0) | 2.2e-14 (0 / 0) | 7.9e-15 (0 / 0) | 4.8e-13 (0 / 0) | 4.0e-13 (0 / 0) | (1 / 1) | 3.6e-12 (0 / 0) | 1.3e-10 (0 / 0) | (9 / 9) | 1.1e-08 (2 / 2) | (2948 / 2948) |
-| earth_venus_zero | 3000 | 5.3e-15 (0 / 0) | 2.9e-14 (0 / 0) | 7.4e-15 (0 / 0) | 3.4e-14 (0 / 0) | 3.4e-14 (0 / 0) | 2.2e-13 (0 / 0) | 7.9e-13 (0 / 0) | 1.0e-11 (0 / 0) | (56 / 56) | 2.2e-09 (0 / 0) | (2916 / 2916) |
-| geo_iod_zero | 3000 | 1.0e-14 (0 / 0) | 2.4e-11 (0 / 0) | 5.1e-14 (0 / 0) | 1.2e-14 (0 / 0) | 1.2e-14 (0 / 0) | (21 / 21) | 6.7e-12 (0 / 0) | 1.2e-13 (0 / 0) | (163 / 163) | 2.1e-06 (34 / 34) | 1.2e-11 (0 / 0) |
-| geo_reloc_zero | 3000 | 9.3e-15 (0 / 0) | 5.7e-13 (0 / 0) | 5.4e-14 (0 / 0) | (2 / 2) | (2 / 2) | 4.1e-09 (0 / 0) | 8.4e-09 (0 / 0) | 3.9e-04 (2 / 2) | (33 / 33) | (6 / 6) | (3000 / 3000) |
-| gto_geo_zero | 3000 | 5.1e-15 (0 / 0) | 1.5e-14 (0 / 0) | 3.4e-15 (0 / 0) | 3.6e-13 (0 / 0) | 2.4e-13 (0 / 0) | (4 / 4) | 4.1e-13 (0 / 0) | 8.2e-12 (0 / 0) | (99 / 99) | 9.5e-09 (0 / 0) | (2899 / 2899) |
-| jupiter_moons_zero | 3000 | 1.3e-14 (0 / 0) | 1.9e-13 (0 / 0) | 2.2e-14 (0 / 0) | 4.4e-13 (0 / 0) | 1.5e-13 (0 / 0) | (7 / 7) | 5.1e-11 (0 / 0) | (4 / 4) | (344 / 344) | 9.2e-07 (34 / 34) | (2847 / 2847) |
-| leo_debris_zero | 3000 | 5.8e-15 (0 / 0) | 1.8e-13 (0 / 0) | 2.7e-14 (0 / 0) | 3.9e-12 (0 / 0) | 3.1e-12 (0 / 0) | (1 / 1) | 1.1e-11 (0 / 0) | (1 / 1) | (16 / 16) | 9.5e-09 (0 / 0) | (2847 / 2847) |
-| oumuamua_zero | 3000 | 4.5e-15 (0 / 0) | 1.1e-13 (0 / 0) | 4.1e-15 (0 / 0) | 6.0e-14 (0 / 0) | 3.8e-14 (0 / 0) | (11 / 11) | 2.3e-13 (0 / 0) | 6.4e-11 (0 / 0) | (208 / 208) | 6.5e-07 (19 / 19) | (2980 / 2980) |
-| saturn_moons_zero | 3000 | 3.9e-15 (0 / 0) | 1.9e-13 (0 / 0) | 2.8e-15 (0 / 0) | 8.5e-14 (0 / 0) | 8.5e-14 (0 / 0) | (2 / 2) | 4.1e-12 (0 / 0) | (1 / 1) | (391 / 391) | 2.0e+00 (2 / 2) | (2976 / 2976) |
-| earth_comet_mrev | 2083 | 3.7e-14 (0 / 0) | 1.1e-13 (0 / 0) | 6.2e-14 (0 / 0) | 1.6e-13 (0 / 0) | — | 1.5e-13 (0 / 0) | — | — | — | — | — |
-| earth_neo_mrev | 1993 | 1.3e-14 (0 / 0) | 2.3e-14 (0 / 0) | 3.7e-14 (0 / 0) | 1.9e-12 (0 / 0) | — | 1.3e-12 (0 / 0) | — | — | — | — | — |
-| geo_reloc_mrev | 2598 | 1.6e-13 (0 / 0) | 1.7e-12 (0 / 0) | 2.2e-12 (0 / 0) | (1 / 1) | — | (6 / 6) | — | — | — | — | — |
-| gto_geo_mrev | 1071 | 1.8e-14 (0 / 0) | 2.2e-14 (0 / 0) | 3.1e-14 (0 / 0) | 3.6e-13 (0 / 0) | — | 4.5e-13 (0 / 0) | — | — | — | — | — |
-| jupiter_moons_mrev | 1841 | 1.6e-13 (0 / 0) | 1.8e-12 (0 / 0) | 4.1e-13 (0 / 0) | 2.4e-13 (0 / 0) | — | 9.0e-13 (0 / 0) | — | — | — | — | — |
-| leo_debris_mrev | 2727 | 2.6e-14 (0 / 0) | 1.3e-13 (0 / 0) | 5.2e-12 (0 / 0) | 1.6e-11 (0 / 0) | — | 2.7e-11 (0 / 0) | — | — | — | — | — |
-| oumuamua_mrev | 475 | 7.2e-14 (0 / 0) | 5.9e-14 (0 / 0) | 1.2e-13 (0 / 0) | 2.1e-13 (0 / 0) | — | 3.4e-13 (0 / 0) | — | — | — | — | — |
-| saturn_moons_mrev | 2603 | 4.0e-14 (0 / 0) | 4.1e-14 (0 / 0) | 5.3e-13 (0 / 0) | 1.2e-13 (0 / 0) | — | 6.2e-13 (0 / 0) | — | — | — | — | — |
+<!-- table scenarios-accuracy -->
+| set | n | g-lam 2.1 | EXCALI | ConfluentContour | Fastlambert (portable) | Izzo | ivLam2 | ivLam1 | Gooding | Arora (toolkit) | McElreath | Vallado | Battin | Avanzini | Gauss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cislunar_zero | 3,000 | 5.6e-15 | 1.6e-14 | 3.7e-14 | 6.8e-15 | 2.6e-13 | 7.7e-14 | 7.7e-14 | 7.3e-15 | 3.0e-13 | (3 / 3) | 3.7e-12 | 4.3e-08 (3 / 3) | (6 / 6) | (3,000 / 3,000) |
+| earth_comet_zero | 3,000 | 1.5e-14 | 1.2e-14 | 9.6e-15 | 6.3e-15 | 4.8e-13 | 3.0e-14 | 3.0e-14 | 1.3e-14 | 8.3e-13 | (3 / 3) | (2 / 2) | 4.7e-09 | (2 / 2) | (2,984 / 2,984) |
+| earth_jupiter_zero | 3,000 | 1.5e-14 | 2.9e-14 | 2.3e-14 | 1.4e-14 | 2.1e-13 | 9.4e-14 | 9.4e-14 | 6.9e-15 | 3.0e-12 | (4 / 4) | (1 / 1) | 3.5e-08 (3 / 3) | (7 / 7) | (2,978 / 2,978) |
+| earth_mars_zero | 3,000 | 9.8e-15 | 6.6e-15 | 5.6e-15 | 6.3e-15 | 1.6e-13 | 1.2e-13 | 1.2e-13 | 6.7e-15 | 3.5e-12 | (1 / 1) | (2 / 2) | 2.3e-09 | (3 / 3) | (2,883 / 2,883) |
+| earth_neo_zero | 3,000 | 2.3e-15 | 7.1e-15 | 7.2e-15 | 3.1e-15 | 2.2e-14 | 4.8e-13 | 4.0e-13 | 7.9e-15 | 3.6e-12 | (1 / 1) | (9 / 9) | 1.1e-08 (2 / 2) | 1.3e-10 | (2,948 / 2,948) |
+| earth_venus_zero | 3,000 | 4.2e-15 | 1.8e-14 | 2.1e-14 | 8.7e-15 | 2.9e-14 | 3.4e-14 | 3.4e-14 | 7.4e-15 | 7.9e-13 | 2.2e-13 | (56 / 56) | 2.2e-09 | 1.0e-11 | (2,916 / 2,916) |
+| geo_iod_zero | 3,000 | 1.1e-15 | 2.3e-14 | 6.0e-14 | 2.3e-15 | 2.4e-11 | 1.2e-14 | 1.2e-14 | 5.1e-14 | 6.7e-12 | (21 / 21) | (163 / 163) | 2.1e-06 (34 / 34) | 1.2e-13 | 1.2e-11 |
+| geo_reloc_zero | 3,000 | 9.1e-16 | 1.8e-14 | 2.6e-14 | 1.1e-15 | 5.7e-13 | (2 / 2) | (2 / 2) | 5.4e-14 | 8.4e-09 | 4.1e-09 | (33 / 33) | (6 / 6) | 3.9e-04 (2 / 2) | (3,000 / 3,000) |
+| gto_geo_zero | 3,000 | 2.4e-15 | 3.5e-15 | 9.0e-15 | 2.5e-15 | 1.5e-14 | 3.6e-13 | 2.4e-13 | 3.4e-15 | 4.1e-13 | (4 / 4) | (99 / 99) | 9.5e-09 | 8.2e-12 | (2,899 / 2,899) |
+| jupiter_moons_zero | 3,000 | 2.9e-15 | 2.2e-14 | 3.5e-13 | 1.4e-14 | 1.9e-13 | 4.4e-13 | 1.5e-13 | 2.2e-14 | 5.1e-11 | (7 / 7) | (344 / 344) | 9.2e-07 (34 / 34) | (4 / 4) | (2,847 / 2,847) |
+| leo_debris_zero | 3,000 | 2.0e-15 | 7.4e-15 | 1.0e-14 | 2.5e-15 | 1.8e-13 | 3.9e-12 | 3.1e-12 | 2.7e-14 | 1.1e-11 | (1 / 1) | (16 / 16) | 9.5e-09 | (1 / 1) | (2,847 / 2,847) |
+| oumuamua_zero | 3,000 | 2.4e-15 | 5.0e-15 | 8.0e-13 | 6.1e-15 | 1.1e-13 | 6.0e-14 | 3.8e-14 | 4.1e-15 | 2.3e-13 | (11 / 11) | (208 / 208) | 6.5e-07 (19 / 19) | 6.4e-11 | (2,980 / 2,980) |
+| saturn_moons_zero | 3,000 | 3.0e-15 | 8.5e-15 | 7.9e-15 | 2.9e-15 | 1.9e-13 | 8.5e-14 | 8.5e-14 | 2.8e-15 | 4.1e-12 | (2 / 2) | (391 / 391) | 2.0e+00 (2 / 2) | (1 / 1) | (2,976 / 2,976) |
+| earth_comet_mrev | 2,083 | 2.1e-14 | 1.1e-13 | 6.6e-14 | — | 1.1e-13 | 1.6e-13 | — | 6.2e-14 | — | 1.5e-13 | — | — | — | — |
+| earth_neo_mrev | 1,993 | 1.4e-14 | 5.5e-14 | 2.7e-14 | — | 2.3e-14 | 1.9e-12 | — | 3.7e-14 | — | 1.3e-12 | — | — | — | — |
+| geo_reloc_mrev | 2,598 | 1.5e-14 | 8.2e-13 | 1.5e-13 | — | 1.7e-12 | (1 / 1) | — | 2.2e-12 | — | (6 / 6) | — | — | — | — |
+| gto_geo_mrev | 1,071 | 1.2e-14 | 6.5e-14 | 2.7e-14 | — | 2.2e-14 | 3.6e-13 | — | 3.1e-14 | — | 4.5e-13 | — | — | — | — |
+| jupiter_moons_mrev | 1,841 | 7.8e-14 | 1.6e-13 | 2.7e-13 | — | 1.8e-12 | 2.4e-13 | — | 4.1e-13 | — | 9.0e-13 | — | — | — | — |
+| leo_debris_mrev | 2,727 | 4.1e-14 | 6.4e-14 | 3.6e-14 | — | 1.3e-13 | 1.6e-11 | — | 5.2e-12 | — | 2.7e-11 | — | — | — | — |
+| oumuamua_mrev | 475 | 6.0e-14 | 9.2e-14 | 2.3e-13 | — | 5.9e-14 | 2.1e-13 | — | 1.2e-13 | — | 3.4e-13 | — | — | — | — |
+| saturn_moons_mrev | 2,603 | 1.4e-14 | 6.5e-14 | 7.3e-14 | — | 4.1e-14 | 1.2e-13 | — | 5.3e-13 | — | 6.2e-13 | — | — | — | — |
+<!-- end -->
 
-What the table shows:
-- g-lam has no failures on any of the 22 sets, and no existence-decision mismatch. Gauss's
-  method fails all but the short-arc GEO IOD case, the case it was designed for.
-- Its maximum error is the lowest, or within rounding level of the lowest, on every set.
-  Gooding's maximum is slightly lower on six zero-revolution sets: cislunar, Earth–comet,
-  Earth–Mars, ʻOumuamua, Saturn moons and GTO–GEO (all ≤ 2.5e-14). Izzo's is lower on the
-  ʻOumuamua multi-revolution set (5.9e-14 against 7.2e-14).
-- The cislunar multi-revolution sample (596 legs) has no solutions (see the scenario table
-  above). All five multi-revolution solvers correctly report none, so it is omitted.
+- **g-lam has no error above 1e-8 on any of the 21 sets**, and every existence decision is right.
+- **On ordinary mission geometry most solvers are accurate.** The best ones differ only at rounding level; where another solver has a smaller largest error is listed in
+  [results_v2_1.md](results_v2_1.md) §3. Gauss's method was made for short arcs, and GEO IOD, the short-arc case, is where it works.
+- The cislunar multi-revolution sample (596 legs) has no solutions and is left out. g-lam, EXCALI, Izzo, Gooding, ivLam2 and McElreath all report none.
 
 ## 2. Speed
-Median ns per call, clang 21, one M2 performance core (`results/timing_same_m2.csv`; GCC
-rows are in the same file). Each scenario is timed on a contiguous slice in natural grid order
-(`_zero`, `_mrev`) and on a shuffled copy (`_shuf`); the shuffled order defeats branch
-prediction and cache effects from neighbouring problems. The fastest solver per row is in bold.
-Slices have 100,000 problems, or the whole set where smaller (geo_iod, geo_reloc, jupiter_moons,
-leo_debris zero-revolution: 20,000; multi-revolution sets: 5,105–100,000).
 
-| set | g-lam | Izzo | Gooding | ivLam2 | ivLam1 | Arora (toolkit) | McElreath |
-|---|---|---|---|---|---|---|---|
-| earth_mars_zero | **92** | 135 | 263 | 158 | 92 | 173 | 690 |
-| earth_mars_zero_shuf | **106** | 156 | 290 | 182 | 119 | 193 | 711 |
-| earth_venus_zero | **92** | 143 | 262 | 151 | 93 | 171 | 685 |
-| earth_venus_zero_shuf | **104** | 164 | 289 | 174 | 124 | 186 | 703 |
-| earth_jupiter_zero | 91 | 134 | 261 | 147 | **91** | 179 | 674 |
-| earth_jupiter_zero_shuf | **103** | 156 | 292 | 169 | 117 | 195 | 697 |
-| jupiter_moons_zero | **104** | 131 | 277 | 174 | 167 | 199 | 855 |
-| jupiter_moons_zero_shuf | **105** | 132 | 276 | 175 | 178 | 197 | 866 |
-| leo_debris_zero | **111** | 158 | 291 | 174 | 170 | 219 | 737 |
-| leo_debris_zero_shuf | **111** | 159 | 295 | 174 | 156 | 220 | 737 |
-| geo_iod_zero | 90 | 157 | 264 | 169 | **86** | 177 | 504 |
-| geo_iod_zero_shuf | 90 | 157 | 257 | 169 | **86** | 177 | 504 |
-| geo_reloc_zero | **107** | 160 | 276 | 164 | 113 | 203 | 654 |
-| geo_reloc_zero_shuf | **108** | 161 | 282 | 165 | 117 | 205 | 654 |
-| earth_neo_zero | **105** | 162 | 285 | 166 | 126 | 198 | 703 |
-| earth_neo_zero_shuf | **106** | 162 | 291 | 166 | 121 | 199 | 703 |
-| earth_comet_zero | **109** | 160 | 292 | 163 | 124 | 208 | 700 |
-| earth_comet_zero_shuf | **109** | 160 | 292 | 163 | 126 | 208 | 702 |
-| oumuamua_zero | **103** | 124 | 280 | 175 | 131 | 231 | 899 |
-| oumuamua_zero_shuf | **103** | 124 | 278 | 175 | 128 | 231 | 898 |
-| saturn_moons_zero | **110** | 165 | 292 | 162 | 127 | 200 | 708 |
-| saturn_moons_zero_shuf | **110** | 162 | 295 | 161 | 130 | 197 | 708 |
-| cislunar_zero | **104** | 149 | 287 | 173 | 107 | 222 | 710 |
-| cislunar_zero_shuf | **104** | 146 | 285 | 173 | 105 | 220 | 710 |
-| gto_geo_zero | **106** | 161 | 290 | 170 | 124 | 186 | 706 |
-| gto_geo_zero_shuf | **106** | 162 | 292 | 170 | 126 | 188 | 706 |
-| jupiter_moons_mrev | **224** | 307 | 528 | 277 | — | — | 1578 |
-| jupiter_moons_mrev_shuf | **236** | 316 | 541 | 287 | — | — | 1613 |
-| leo_debris_mrev | **250** | 357 | 654 | 369 | — | — | 2027 |
-| leo_debris_mrev_shuf | **264** | 368 | 662 | 373 | — | — | 2052 |
-| geo_reloc_mrev | **256** | 362 | 618 | 357 | — | — | 1917 |
-| geo_reloc_mrev_shuf | **268** | 369 | 627 | 361 | — | — | 1929 |
-| earth_neo_mrev | **236** | 318 | 545 | 298 | — | — | 1633 |
-| earth_neo_mrev_shuf | **244** | 323 | 551 | 302 | — | — | 1638 |
-| earth_comet_mrev | **229** | 321 | 566 | 305 | — | — | 1741 |
-| earth_comet_mrev_shuf | **239** | 328 | 571 | 309 | — | — | 1753 |
-| saturn_moons_mrev | **247** | 347 | 631 | 356 | — | — | 1885 |
-| saturn_moons_mrev_shuf | **259** | 356 | 636 | 356 | — | — | 1902 |
-| gto_geo_mrev | **215** | 297 | 489 | 257 | — | — | 1489 |
-| gto_geo_mrev_shuf | **219** | 301 | 492 | 257 | — | — | 1492 |
+Median ns per problem, one Apple M2 core; both solutions for `_mrev`. All in one run on 29 December 2026, with the rules of [results_v2_1.md](results_v2_1.md): every solver gets the best of its
+program layouts. Problems in natural order (a porkchop grid is swept date by date), and shuffled (`_shuf`), which defeats branch prediction. 100,000 problems, or the whole set where smaller.
 
-g-lam is the fastest on 37 of the 40 slices. ivLam1, which solves every problem in these
-scenarios, is faster on three:
-- both GEO IOD slices, 86 vs 90 ns;
-- Earth–Jupiter in natural order, 90.6 vs 91.2 ns (0.7%, within run-to-run noise).
+<!-- table scenarios-speed -->
+| set | g-lam 2.1 | g-lam 2.1, two calls | g-lam C++ headers | EXCALI | ConfluentContour | Fastlambert (portable) | Izzo | ivLam2 | ivLam1 | Gooding | Arora (toolkit) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| cislunar_zero | 53 | — | 86 | 131 | 200 | 198 | 154 | 177 | 105 | 294 | 225 |
+| cislunar_zero_shuf | 54 | — | 87 | 133 | 200 | 197 | 153 | 175 | 103 | 295 | 226 |
+| earth_comet_zero | 57 | — | 82 | 125 | 191 | 191 | 166 | 165 | 114 | 300 | 213 |
+| earth_comet_zero_shuf | 57 | — | 82 | 125 | 191 | 191 | 165 | 165 | 119 | 299 | 212 |
+| earth_jupiter_zero | 53 | — | 78 | 112 | 172 | 177 | 138 | 148 | 90 | 268 | 182 |
+| earth_jupiter_zero_shuf | 54 | — | 85 | 122 | 197 | 189 | 161 | 170 | 109 | 295 | 198 |
+| earth_mars_zero | 53 | — | 78 | 112 | 172 | 177 | 140 | 160 | 91 | 269 | 176 |
+| earth_mars_zero_shuf | 56 | — | 86 | 127 | 188 | 190 | 160 | 184 | 119 | 295 | 195 |
+| earth_neo_zero | 58 | — | 82 | 123 | 190 | 189 | 168 | 168 | 113 | 295 | 202 |
+| earth_neo_zero_shuf | 58 | — | 82 | 123 | 191 | 189 | 168 | 168 | 115 | 294 | 202 |
+| earth_venus_zero | 54 | — | 78 | 110 | 171 | 178 | 144 | 152 | 93 | 269 | 173 |
+| earth_venus_zero_shuf | 57 | — | 84 | 119 | 192 | 190 | 166 | 175 | 111 | 293 | 188 |
+| geo_iod_zero | 52 | — | 77 | 95 | 218 | 100 | 162 | 169 | 88 | 265 | 182 |
+| geo_iod_zero_shuf | 53 | — | 78 | 94 | 220 | 100 | 163 | 170 | 88 | 267 | 183 |
+| geo_reloc_zero | 53 | — | 78 | 114 | 187 | 188 | 166 | 166 | 106 | 285 | 206 |
+| geo_reloc_zero_shuf | 56 | — | 79 | 115 | 190 | 188 | 167 | 168 | 106 | 286 | 207 |
+| gto_geo_zero | 61 | — | 87 | 123 | 204 | 197 | 174 | 180 | 114 | 313 | 197 |
+| gto_geo_zero_shuf | 61 | — | 86 | 122 | 203 | 197 | 173 | 178 | 116 | 309 | 197 |
+| jupiter_moons_zero | 69 | — | 97 | 141 | 221 | 205 | 147 | 190 | 113 | 308 | 219 |
+| jupiter_moons_zero_shuf | 60 | — | 92 | 132 | 206 | 191 | 137 | 179 | 113 | 287 | 205 |
+| leo_debris_zero | 61 | — | 84 | 120 | 190 | 191 | 163 | 175 | 112 | 299 | 224 |
+| leo_debris_zero_shuf | 62 | — | 85 | 119 | 190 | 191 | 165 | 176 | 112 | 300 | 224 |
+| oumuamua_zero | 58 | — | 91 | 127 | 214 | 192 | 128 | 178 | 116 | 286 | 235 |
+| oumuamua_zero_shuf | 58 | — | 90 | 127 | 213 | 191 | 128 | 176 | 115 | 285 | 233 |
+| saturn_moons_zero | 58 | — | 81 | 118 | 186 | 189 | 167 | 164 | 135 | 298 | 204 |
+| saturn_moons_zero_shuf | 58 | — | 81 | 119 | 189 | 189 | 167 | 163 | 121 | 300 | 204 |
+| earth_comet_mrev | 94 | 192 | 176 | 309 | 322 | — | 330 | 312 | — | 583 | — |
+| earth_comet_mrev_shuf | 92 | 191 | 172 | 311 | 321 | — | 333 | 312 | — | 581 | — |
+| earth_neo_mrev | 86 | 183 | 182 | 299 | 306 | — | 322 | 301 | — | 556 | — |
+| earth_neo_mrev_shuf | 87 | 184 | 185 | 304 | 306 | — | 328 | 305 | — | 560 | — |
+| geo_reloc_mrev | 112 | 209 | 189 | 319 | 373 | — | 367 | 362 | — | 624 | — |
+| geo_reloc_mrev_shuf | 115 | 212 | 189 | 322 | 374 | — | 374 | 366 | — | 636 | — |
+| gto_geo_mrev | 76 | 165 | 165 | 286 | 270 | — | 304 | 261 | — | 509 | — |
+| gto_geo_mrev_shuf | 80 | 173 | 173 | 300 | 280 | — | 317 | 271 | — | 520 | — |
+| jupiter_moons_mrev | 102 | 203 | 172 | 307 | 295 | — | 326 | 295 | — | 560 | — |
+| jupiter_moons_mrev_shuf | 102 | 215 | 181 | 305 | 301 | — | 330 | 293 | — | 577 | — |
+| leo_debris_mrev | 135 | 229 | 180 | 313 | 423 | — | 362 | 373 | — | 667 | — |
+| leo_debris_mrev_shuf | 141 | 232 | 180 | 320 | 424 | — | 374 | 379 | — | 677 | — |
+| saturn_moons_mrev | 105 | 210 | 179 | 308 | 377 | — | 356 | 361 | — | 644 | — |
+| saturn_moons_mrev_shuf | 107 | 209 | 182 | 321 | 380 | — | 364 | 367 | — | 654 | — |
+<!-- end -->
 
-Under GCC, g-lam is 1–12% faster again (same file).
+- **g-lam is the fastest on all 40 slices.** Without revolutions it is 1.6–2.1 times faster than the next solver: ivLam1 on 24 of 26, EXCALI on the other two.
+- **With revolutions,** both solutions: 2.3–3.5 times faster than the next in one call, and 1.4–1.7 times with two calls, like EXCALI and ConfluentContour.
+- **LEO debris and GEO relocation are g-lam's slowest rows.** About 2% of those problems have nearly coincident endpoints and go to the 2.0 solver, and the revolution counts
+  are the most mixed (up to 39 different ones), each with its own table.
+- **On porkchop grids in natural order** the other solvers gain 7–25%, because neighbouring problems take the same path through the code. g-lam gains at most 6%: its path hardly depends on the problem.
+- A solver can look fast by declining problems. ivLam2 and ivLam1 have failures on one or two mission sets ([results_v2_1.md](results_v2_1.md) §2).
+
+Reproduce: `zsh validation/v21/compare.sh scenarios` and `scenarios_ivlam1` (a few minutes each, after the builds of [reproducing.md](reproducing.md)), then `python tools/doc_tables.py`.

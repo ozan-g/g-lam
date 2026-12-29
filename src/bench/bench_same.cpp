@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <cstring>
 #include <random>
 #include <vector>
@@ -127,8 +128,10 @@ static void report_acc(const char* set, const char* name, std::vector<double>& e
 template <class Run>
 static void timing(const char* set, size_t ns, const char* const* names, int reps, bool csv, Run run) {
     std::vector<std::vector<double>> t(ns);
-    std::vector<size_t> order(ns);
-    for (size_t i = 0; i < ns; ++i) order[i] = i;
+    // SKIP=name1,name2 leaves those solvers out of the timing
+    const std::string skip = std::string(",") + (std::getenv("SKIP") ? std::getenv("SKIP") : "") + ",";
+    std::vector<size_t> order;
+    for (size_t i = 0; i < ns; ++i) if (skip.find(std::string(",") + names[i] + ",") == std::string::npos) order.push_back(i);
     std::mt19937 rng(12345);
     for (int r = 0; r <= reps; ++r) {
         std::shuffle(order.begin(), order.end(), rng);
@@ -140,6 +143,7 @@ static void timing(const char* set, size_t ns, const char* const* names, int rep
     if (!csv) std::printf("%-13s %9s %9s %9s %9s   (ns per call; compiler: %s)\n", "solver", "min", "median", "q25", "q75", k_compiler());
     for (size_t s = 0; s < ns; ++s) {
         auto& v = t[s]; std::sort(v.begin(), v.end());
+        if (v.empty()) continue;
         const double q25 = v[v.size() / 4], q75 = v[(3 * v.size()) / 4], med = v[v.size() / 2];
         if (csv) std::printf("%s,%s,%s,%.2f,%.2f,%.2f,%.2f\n", k_compiler(), set, names[s], v.front(), med, q25, q75);
         else std::printf("%-13s %9.1f %9.1f %9.1f %9.1f\n", names[s], v.front(), med, q25, q75);

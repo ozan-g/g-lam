@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <cstring>
 
-#if !defined(GLAM_NO_HW_FMA) && (defined(__FMA__) || defined(__aarch64__) || defined(_M_ARM64) || \
+#if !defined(GLAM_NO_HW_FMA) && !defined(GLAM_ABL_KERNEL) && (defined(__FMA__) || defined(__aarch64__) || defined(_M_ARM64) || \
                                  (defined(_MSC_VER) && defined(__AVX2__)))
 #define GLAM_KERNEL 1
 #endif
@@ -323,7 +323,10 @@ template <class B, int K> struct Tr<Pack<B, K>> {
 #undef GLAM_PK
 
 // the widest batch type of this build
-#if defined(GLAM_SIMD_AVX512)
+#if defined(GLAM_ABL_LANES)  // ablation: batches one problem at a time
+using Wide = D1;
+using Duo = Pack<D1, 2>;
+#elif defined(GLAM_SIMD_AVX512)
 using Wide = Pack<D8, 2>;
 using Duo = D4;
 #elif defined(GLAM_SIMD_AVX2)

@@ -376,7 +376,11 @@ inline SolutionSet solve_all(const Vec3& r1, const Vec3& r2, double tof, double 
     Geom g;
     if (!make_geom(sc.r1, sc.r2, sc.tof, sc.mu, dir == Direction::retrograde, g, sc.nref())) { out.status = Status::degenerate_geometry; return out; }
     // T_min(M) > M pi: no M above floor(T/pi) can have a solution. Capped so that 2 M + 1 fits an int.
+#ifdef GLAM_ABL_TMIN
+    const double f = max_revs;
+#else
     const double f = std::floor(g.T / kPi);
+#endif
     const int Mcap = (int)std::min<double>(max_revs, std::min(f, 1073741823.0));
     std::vector<Solution> buf(2 * (std::size_t)Mcap + 1);
     Options o;

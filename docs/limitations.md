@@ -15,7 +15,7 @@ should be read together with this page.
 | **Second derivatives at very short chords** | When r2 nearly coincides with r1 (chord c ≪ R), H loses accuracy as about 5·ε·R/c: 2e-7 at c/R = 1e-9, 3e-4 at c/R = 1e-12. J and the velocities are not affected (J at most 5e-13 at every chord). Above c/R = 1e-7, H is better than 3e-9. Measured in `docs/sensitivities.md` (short chords). |
 | **GPU batches** | Batches use vector registers and threads of the CPU: 2 lanes on ARM, 4 on x86-64 with AVX2 and FMA. x86-64 processors without them, and C++ code compiled without `-mavx2 -mfma` (or `-march=native`), use the scalar solver. AVX-512 code exists but is off by default and has never been run. |
 | **Special treatment of grids** | A porkchop grid is solved as an ordinary batch. Warm starts from neighbouring dates were tried and rejected ([version_2.md](version_2.md) §6). |
-| **A guaranteed error bound** | `error_estimate` held on all 1.4 million solutions of the reference sets, and on 5.3 million answers of the safeguarded solver, but it is an estimate, not a proof. Cases above it were found, and fixed, shortly before the release ([version_2.md](version_2.md) §5). |
+| **A guaranteed error bound** | `error_estimate` held on all 3.9 million solutions of the reference sets, and on 5.3 million answers of the safeguarded solver, but it is an estimate, not a proof. Cases above it were found, and fixed, shortly before the release ([version_2.md](version_2.md) §5). |
 | **Flight-software qualification** | Not developed or verified to DO-178C, ECSS-E-ST-40C or NASA-STD-8739.8. There is no MC/DC coverage analysis. |
 | **Rectilinear (radial) transfers** | r1 and r2 on the same ray (0°) return `degenerate_geometry`; antipodal endpoints (180°) need a plane normal; see §2.1. |
 | **Plane normal in MATLAB and batches** | The plane-normal option is in the C++, C and single-problem Python interfaces only. |
@@ -75,14 +75,14 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 | **Fortran competitors compiled with gfortran only.** ivLam was designed with Intel Fortran. | ivLam with Intel ifx is untested. Its speed relative to g-lam may change. |
 | **Arora–Russell (2013)** is benchmarked through the Fortran Astrodynamics Toolkit port, not the authors' code. | That code is not public. Its errors may come from the port. |
 | **Real-world scenarios** use approximate published orbital elements and JPL's approximate planetary ephemeris, with randomised phases where an epoch is not essential. The LEO/GEO populations are synthetic. | Geometry is representative; these are not reconstructions of flown missions. |
-| **Coverage of the problem space.** The constructed sets missed one defect (fixed; `docs/failure_analysis.md` §4), found only by a search aimed at the solver's thresholds (`validation/hunt.py`). | Other corners may exist that neither the sets nor that search reached. With 1.0 the search also flagged one multi-revolution problem at σ = 0.03 with error 101 κ (1.6e-11, below 1e-8), whose cause was not analysed. With 2.0 the largest is 15 κ, on 336,784 other problems. |
+| **Coverage of the problem space.** The constructed sets missed one defect (fixed; `docs/failure_analysis.md` §3, B), found only by a search aimed at the solver's thresholds (`validation/hunt.py`). | Other corners may exist that neither the sets nor that search reached. With 1.0 the search also flagged one multi-revolution problem at σ = 0.03 with error 101 κ (1.6e-11, below 1e-8), whose cause was not analysed. With 2.0 the largest is 15 κ, on 336,784 other problems. |
 | **Competitor failure counts** depend on our thresholds (1e-8, or 10κ) and on our wrappers. | Each wrapper's fidelity was checked against the original code (`docs/benchmark_fairness.md`). |
 
 ### Added by 2.0
 
 | gap | status |
 |---|---|
-| **Parts of the 1.0 campaign not repeated on 2.0:** ablation, survey of Python solvers, Windows accuracy on the 2.6 M problems. | Everything else has ([version_2.md](version_2.md) §8–9). |
+| **Parts of the 1.0 campaign not repeated since:** the survey of Python solvers, and Windows accuracy on the 2.6 M problems. | Everything else has been ([code_versions.md](code_versions.md)). |
 | **Running an x86-64 build on Apple Silicon** can give wrong derivatives. | This is not a fault of g-lam. Apple's Rosetta translation gets some AVX sequences wrong: the derivative tests failed there until harmless jumps were inserted between instructions, and the same code passes natively on ARM. C++ programs compiled for x86-64 with AVX and run under Rosetta may therefore return wrong derivatives, in 1.0 too. The C library and Python package compute derivatives without AVX. On Apple Silicon, build for ARM. |
 | **Fastlambert's vector mode** has not been compared. | It needs AVX-512 on Linux. |
 | **McElreath's method was tested through lamberthub's Python version**, ported to C++. The authors' own MATLAB code was not run. | Its failure counts may not represent the authors' code ([benchmark_fairness.md](benchmark_fairness.md) §3). |
@@ -94,7 +94,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 |---|---|
 | **The direct solver has been timed on one computer,** an Apple M2. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
 | **Batch speed was not compared with other solvers.** | EXCALI, ConfluentContour, ivLam and Fastlambert have batch modes; only single calls were compared ([results_v2_1.md](results_v2_1.md)). |
-| **GCC builds and most mission scenarios were not timed again.** | Those comparisons are of 2.0, whose kernel the C++ headers and MATLAB still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
+| **GCC builds were not timed again.** | That comparison is of 2.0, whose kernel the C++ headers and MATLAB still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
 | **`solve` and `sensitivities` take different paths in the C library and Python.** | Their velocities can differ in the last digits. The derivatives, and the velocities returned with them, are those of 2.0. |
 | **9 of the 200,000 problems in the timing set `nearsame` have a flight time of 0,** from cancellation in the generator. | Every solver refuses them at once. The effect on a mean over 200,000 problems is below 0.01%. The accuracy sets have none. |
 
@@ -136,20 +136,19 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 ## 5. Where another solver is better
 
-Reported so that nobody has to find them. For 2.1, through the C library, the current list is in [results_v2_1.md](results_v2_1.md) §3. The one below was measured with 2.0 (the C++ headers), unless marked 1.0,
-and with EXCALI's version of 27 November 2026; every table is in [results_v2.md](results_v2.md). The accuracy differences are small in absolute terms: wherever another solver has a
-smaller largest error, g-lam's is at most 8.3e-13, more than 10,000 times below the failure limit of 1e-8.
+Reported so that nobody has to find them.
 
-Solvers that skip much of a set are not listed as faster. With nearly coincident endpoints ivLam1 and ivLam2 take 185 and 325
-cycles against g-lam's 366, but decline 69% of the problems. On long flights ivLam1 is level (265–268 against 264) and
-declines 65%. g-lam solves all of them.
+**The C library and Python (2.1).** The list is in [results_v2_1.md](results_v2_1.md) §3, written from the measurements: one timing set, on which the faster solver leaves 69% of the problems unsolved, and the sets
+on which another solver has the smaller largest or median error, all at rounding level.
+
+**The C++ headers and MATLAB (2.0 solver)** are slower than the C library, by about half without revolutions; next to the other solvers they are the second column of [results_v2_1.md](results_v2_1.md) §1.
+Accuracy: [results_v2.md](results_v2.md) §4.
+
+**Everywhere:**
 
 | case | better solver | margin |
 |---|---|---|
-| Worst-case accuracy on 5 of the 19 sets compared | Fastlambert, ConfluentContour, Izzo, EXCALI | main 4.0e-15 vs 1.0e-14 and constructed zero 2.2e-14 vs 8.4e-14 (Fastlambert); near360 7.5e-13 vs 8.3e-13 (ConfluentContour); mrev100 1.5e-13 vs 2.3e-13 (Izzo); mrev1000 1.5e-14 vs 5.8e-14 (EXCALI). None is beyond 10κ. |
-| Median accuracy on 4 of the 19 | ivLam2, EXCALI | hyperbolic 2.6e-16 vs 2.9e-16, near0 2.2e-16 vs 2.4e-16, constructed hyperbolic 1.8e-16 vs 3.0e-16 (ivLam2); nearpara 3.1e-16 vs 3.3e-16 (EXCALI) |
-| Robustness on the 2.6 M constructed problems | tied with EXCALI | Neither has an error beyond max(1e-8, 10κ). EXCALI does have errors above 1e-8, up to 1.6e-4, on near-singular problems. |
-| Largest error on 14 of 21 mission scenarios | Fastlambert (5), Gooding (3), ConfluentContour (3), Izzo (2), EXCALI (1) | all at rounding level: g-lam's largest is 3.5e-13 (Jupiter moons, multi-rev; ConfluentContour 4.8e-14) |
-| First derivatives | 1.0 | 263 ns against 258; the derivative code became more accurate in 2.0, not faster |
-| Derivatives on well-conditioned problems (1.0) | ivLam2 (Russell 2022) | On 212 of 1,736 near-singular-family problems that both solve, ivLam2's J is more than 2× more accurate. g-lam's J error is at most 2.4e-15 on those, its H error at most 4e-13. ivLam2 by design declines chords c/R ≲ 1e-3, which g-lam solves (`docs/sensitivities.md`). |
-| Vector batches on AVX-512 servers | unknown | Fastlambert has a mode for them; g-lam's is untested there |
+| Derivatives on well-conditioned problems (measured with 1.0) | ivLam2 (Russell 2022) | On 212 of 1,736 near-singular-family problems that both solve, ivLam2's J is more than 2× more accurate. g-lam's J error is at most 2.4e-15 on those, its H error at most 4e-13. ivLam2 by design declines chords c/R ≲ 1e-3, which g-lam solves (`docs/sensitivities.md`). |
+| Memory | nearly all | g-lam 2.1's library is 8.8 MB, ivLam2's table 1 MB; most solvers need none. The C++ headers need about 0.1 MB. |
+| Robustness on the 2.6 million constructed problems | tied with EXCALI | Neither has an error beyond max(1e-8, 10κ). EXCALI does have errors above 1e-8, up to 1.2e-4, on near-singular problems. |
+| Batches, above all on AVX-512 servers | unknown | Not compared. Fastlambert has a mode for them; g-lam's is untested there. |
