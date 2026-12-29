@@ -56,7 +56,7 @@ Benchmark only; never linked into the g-lam library. Third-party sources are fet
 `validation/fetch_baselines.sh` and are not redistributed.
 
 - **EXCALI, ConfluentContour, Exact-Solution-Comparison** (Ossama Abdelkhalik's lab, Iowa State
-  University; github.com/Ossama-Abdelkhalik-Lab), commits 6e51944, 8b0194a, 1827e07. The
+  University; github.com/Ossama-Abdelkhalik-Lab), commits 6e51944 and 5eea3af (EXCALI, with g-lam 2.0 and 2.1), 8b0194a, 1827e07. The
   repositories carry **no licence file**, so all rights are reserved by their authors. They are
   compiled and run locally for benchmarking only. `src/survey/fwrap_survey.f90` is our own C shim.
 - **FEX-Lambert** (Rody Oldenhuis), BSD-2-Clause, github.com/rodyo/FEX-Lambert, commit f220826.

@@ -92,8 +92,9 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 | gap | status |
 |---|---|
-| **The direct solver has been timed on one computer,** an Apple M2, and only against 2.0. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
-| **No other solver was timed again.** | The comparisons with other solvers are those of 2.0, whose kernel is still what the C++ headers and MATLAB use. |
+| **The direct solver has been timed on one computer,** an Apple M2. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
+| **Batch speed was not compared with other solvers.** | EXCALI, ConfluentContour, ivLam and Fastlambert have batch modes; only single calls were compared ([results_v2_1.md](results_v2_1.md)). |
+| **GCC builds and most mission scenarios were not timed again.** | Those comparisons are of 2.0, whose kernel the C++ headers and MATLAB still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
 | **`solve` and `sensitivities` take different paths in the C library and Python.** | Their velocities can differ in the last digits. The derivatives, and the velocities returned with them, are those of 2.0. |
 | **9 of the 200,000 problems in the timing set `nearsame` have a flight time of 0,** from cancellation in the generator. | Every solver refuses them at once. The effect on a mean over 200,000 problems is below 0.01%. The accuracy sets have none. |
 
@@ -121,7 +122,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 - **Python overhead.** A single call from Python costs 3–4 µs on an M2 (5 µs with
   second-order sensitivities). Most of it is ctypes argument handling; the solve itself is
   about 0.1 µs. For many problems use the batch form (arrays of shape (n, 3)): it runs at C++
-  speed (39 ns per problem on one thread, 12 ns on four).
+  speed (26 ns per problem on one thread, 8 ns on four, on an M2).
 - **Lookup tables.** The starting-guess tables are fitted offline (`tools/tablegen`).
   - Correctness never depends on them: a guess is refined until a step meets the acceptance test, and
     otherwise by a bracketed, safeguarded iteration.
@@ -135,8 +136,8 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 ## 5. Where another solver is better
 
-Reported so that nobody has to find them. Measured with 2.0 unless marked 1.0;
-every table is in [results_v2.md](results_v2.md). The accuracy differences are small in absolute terms: wherever another solver has a
+Reported so that nobody has to find them. For 2.1, through the C library, the current list is in [results_v2_1.md](results_v2_1.md) §3. The one below was measured with 2.0 (the C++ headers), unless marked 1.0,
+and with EXCALI's version of 27 November 2026; every table is in [results_v2.md](results_v2.md). The accuracy differences are small in absolute terms: wherever another solver has a
 smaller largest error, g-lam's is at most 8.3e-13, more than 10,000 times below the failure limit of 1e-8.
 
 Solvers that skip much of a set are not listed as faster. With nearly coincident endpoints ivLam1 and ivLam2 take 185 and 325

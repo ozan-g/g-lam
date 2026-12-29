@@ -20,7 +20,10 @@ A second, faster solver in the C library and the Python package. Nothing was rem
 - Results differ from 2.0 in the last digits. No error above 1e-8 on any reference set.
 - The library file grows from 0.4 to 8.8 MB. `-DGLAM_DIRECT=OFF` leaves the tables out and gives the solver of 2.0.
 - Unchanged: the C++ headers, MATLAB, the derivatives, Windows, and processors without AVX2 and FMA. They use the solver of 2.0.
+- **Compared again with 13 other solvers**, all in one run: [docs/results_v2_1.md](docs/results_v2_1.md). EXCALI was rewritten in December and is up to a third
+  faster than in the tables of 2.0; the new comparison and all charts use its current version.
 - Credit: reading the solution from a table is R. P. Russell's idea (ivLam). Tables and code are our own.
+- **Corrected: the mission scenarios** with solutions to check are 21, not 22; one set has none.
 - **Corrected: a published figure.** The largest error of g-lam on the set hunt_nearpar was given as 2.3e-11. It is 1.3e-15: 17 of the 308
   reference answers were wrong, computed with too few digits. They have been recomputed.
 

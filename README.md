@@ -14,11 +14,11 @@ import geelam
 v1, v2 = geelam.solve([5000, 10000, 2100], [-14600, 2500, 7000], tof=3600, mu=398600)   # km, s
 ```
 
-![g-lam 2.0 at a glance](docs/figures/at_a_glance.png)
+![g-lam 2.1 at a glance](docs/figures/at_a_glance.png)
 
 **New in 2.1:** the C library and the Python package read the answer directly from a table instead of iterating. On an Apple M2, against 2.0, that is
 30–50% fewer CPU cycles per call and 1.5–2.7 times the batch throughput: [docs/version_2_1.md](docs/version_2_1.md). The C++ headers and the
-MATLAB interface still use the 2.0 solver, and so do all comparisons with other solvers below.
+MATLAB interface still use the 2.0 solver.
 
 ## What g-lam is, and what it is not
 
@@ -31,18 +31,17 @@ single conic arc. It covers:
 - an estimate of the error of each answer;
 - prograde and retrograde motion, and any consistent units (tested over magnitudes from 1e-100 to 1e100).
 
-**How it compares.** Version 2.0 was compared with 17 other solvers, for speed and accuracy, with
-the same inputs and compiler flags ([docs/results_v2.md](docs/results_v2.md)); how they were chosen:
-[docs/solver_survey.md](docs/solver_survey.md).
-- **Speed.** On one Apple M2 core, on all 54 timing sets, it is the fastest of the solvers timed that solve the whole set, built with
-  Clang or with GCC. With Clang the next fastest takes 1.12–2.15 times as long. Solvers that decline problems are not ranked: with nearly
-  coincident endpoints ivLam1 and ivLam2 return sooner, but they leave 69% of the problems unsolved.
-- **Accuracy.** It is the only solver tested with no error above 1e-8 on any set, including 2.6 million
-  problems constructed from known orbits. It has the smallest median error on 52 of 57 sets and the smallest largest error on 34.
-  On the other 23 sets its largest error is at most 8.3e-13, too small to matter in practice.
-- **Robustness.** Counting only errors that rounding of the inputs cannot explain, EXCALI
-  (Abdelkhalik lab, 2026) is level with it on the 2.6 million problems: neither has any. The measurements for both are
-  in [docs/results_v2.md](docs/results_v2.md).
+**How it compares.** Version 2.1 was compared with 13 other solvers in one run, on the same inputs ([docs/results_v2_1.md](docs/results_v2_1.md));
+how they were chosen: [docs/solver_survey.md](docs/solver_survey.md). Everything was timed on one Apple M2 core, one problem per call.
+- **Speed.** Through the C library it is the fastest of the solvers that solve the whole set, on all 14 timing sets. The next fastest takes 1.7–2.5 times as long
+  without complete revolutions. With them, for both solutions, EXCALI takes 3.6–3.7 times as long, or 1.7 times if g-lam too is called once per solution. The C++ headers are
+  slower than the library but keep the lead, by at least 1.1 times. With nearly coincident endpoints ivLam1 returns slightly sooner, but it leaves 69% of the problems unsolved.
+- **Accuracy.** It is the only solver tested with no error above 1e-8 on any set, including 2.6 million problems constructed from known
+  orbits. It has the smallest largest error on 46 of 57 sets and the smallest median error on 42; the differences on the others are at rounding level.
+- **Robustness.** Counting only errors that rounding of the inputs cannot explain, EXCALI (Abdelkhalik lab, 2026) is level with it on the 2.6 million problems:
+  neither has any. So is Fastlambert on the 1.46 million without complete revolutions, the kind it solves.
+- **Not compared:** batch speed. EXCALI, ConfluentContour, ivLam and Fastlambert have batch modes too, and Fastlambert's fastest needs AVX-512, which
+  this computer does not have. Several older methods were tested through ports, not their authors' own programs ([docs/benchmark_fairness.md](docs/benchmark_fairness.md)).
 
 Where another solver is better: [docs/limitations.md](docs/limitations.md) §5.
 
@@ -115,22 +114,21 @@ transfer optimisation with the exact derivatives.
 
 ## Evidence
 
-Version 2.0 on one Apple M2 core, Clang. Every set and solver: [docs/results_v2.md](docs/results_v2.md); raw results: [results/v2/](results/v2).
+Version 2.1, C library, on one Apple M2 core. Every set and solver: [docs/results_v2_1.md](docs/results_v2_1.md); raw results: [results/v21/](results/v21).
 
-| | g-lam 2.0 | g-lam 1.0 | best other solver |
+| | g-lam 2.1 | g-lam 2.0 (C++ headers today) | best other solver |
 |---|---|---|---|
-| zero-rev, typical problems, ns per solve | **89** | 111 | ivLam1 115 (68 MB table), Izzo 146 |
-| Earth–Mars porkchop, ns per solve | **78** | 92 | ivLam1 89, Izzo 136 |
-| both multi-rev solutions, M = 1 / 20 / 1000, ns | **202 / 171 / 169** | 287 / 248 / 246 | 369 ConfluentContour / 365 Izzo / 362 Izzo |
-| batch, typical problems, million per second, 1 / 8 threads | **27.7 / 122.6** | 8.6 / 34.9 | no like-for-like measurement ([why](docs/version_2.md)) |
-| solve + first derivatives, ns | **263** | 258 | ivLam2 288 |
-| Python batch, ns per problem, one / four threads | 39 / 12 | 112 / 33 | |
-| worst error, 1 M constructed zero-rev problems | 8.4e-14 | 5.0e-14 | **2.2e-14** Fastlambert |
-| worst error, 2 M constructed multi-rev solutions | **7.3e-13** | 7.3e-10 | 5.4e-10 Izzo |
-| worst error, 163,849 near-singular zero-rev problems | **1.7e-13** | 4.8e-5 | 1.8e-5 Fastlambert |
+| zero-rev, typical problems, ns per solve | **59** | 89 | ivLam1 115 (68 MB table), EXCALI 130, Izzo 146 |
+| Earth–Mars porkchop, ns per solve | **52** | 77 | ivLam1 88, EXCALI 109, Izzo 135 |
+| both multi-rev solutions, M = 1 / 20 / 1000, ns | **85 / 86 / 86** (two calls: 186 / 188 / 188) | 202 / 171 / 168 | EXCALI 319 / 318 / 317 (two calls) |
+| batch, typical problems, million per second, 1 / 8 threads | **39 / 164** | 27 / 118 | no like-for-like measurement ([why](docs/results_v2_1.md)) |
+| solve + first derivatives, ns | **263** (as 2.0) | 263 | ivLam2 288 |
+| Python batch, ns per problem, one / four threads | **26 / 8** | 39 / 12 | |
+| worst error, 1 M constructed zero-rev problems | **1.2e-14** | 8.4e-14 | 2.2e-14 Fastlambert |
+| worst error, 2 M constructed multi-rev solutions | **7.3e-13** | 7.3e-13 | 5.4e-10 Izzo |
+| worst error, 163,849 near-singular zero-rev problems | **1.7e-13** | 1.7e-13 | 1.8e-5 Fastlambert |
 
-Charts: [docs/figures.md](docs/figures.md). Some documents below still discuss the 1.0 campaign; they say so at the top and
-point to the 2.0 tables.
+Charts: [docs/figures.md](docs/figures.md). Some documents below still discuss the 1.0 and 2.0 campaigns; they say so at the top.
 
 - **What is new in 2.1, and what its checks found:** [docs/version_2_1.md](docs/version_2_1.md).
 - **What changed in 2.0, what was rejected, whose ideas:** [docs/version_2.md](docs/version_2.md).

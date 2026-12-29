@@ -59,6 +59,8 @@ Further checks:
   ([`results/v21/tables.txt`](../results/v21/tables.txt), `validation/v21/tables.cpp`).
 - Address, undefined-behaviour and thread sanitizers.
 
+**Next to other solvers:** [results_v2_1.md](results_v2_1.md).
+
 ## 3. What the checks found before release
 
 - **Wrong answers near 180°.** The cell was selected with λ² computed as 1 − σ², which rounding can make negative when the endpoints are almost

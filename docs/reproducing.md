@@ -121,7 +121,6 @@ The first writes `results/v2/accuracy.txt` and `error_estimate.txt`. The compari
 validation/v2/campaign_accuracy.sh    # accuracy_all_m2.csv, survey_acc.csv; about 1.5 h
 validation/v2/campaign_timing.sh      # survey_time.csv, timing_same_m2.csv, timing_extra_m2.txt; about 2 h, quiet machine
 python tools/report_v2.py             # docs/results_v2.md from these files
-python tools/make_figures.py
 bash validation/v2/versions/run.sh old/include   # against another version of g-lam, on any machine; minutes
 ```
 
@@ -131,6 +130,10 @@ The remaining files in `results/v2/` came from development harnesses that are no
 
 ```bash
 bash validation/v21/run.sh       # accuracy.txt; about a minute once built
+# against the other solvers; needs their builds (§1-2). Quiet machine; `time` takes an hour
+for step in build acc time porkchop kappa; do zsh validation/v21/compare.sh $step; done
+python tools/report_v21.py       # docs/results_v2_1.md
+python tools/make_figures.py     # docs/figures/
 ```
 
 Its header shows the timing command. `validation/v21/against_v2.py` and `validation/v21/tables.cpp` say how to run them; the tables themselves:

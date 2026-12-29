@@ -1,0 +1,16 @@
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,ivlam1_hires,113.23,115.05,114.99,115.13
+clang 21.0.0 (clang-2100.1.1.101),data/time_main.bin,ivlam1_hires,112.75,115.04,114.68,115.14
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,ivlam1_hires,121.07,126.78,126.30,128.96
+clang 21.0.0 (clang-2100.1.1.101),data/time_hyperbolic.bin,ivlam1_hires,107.48,126.18,123.85,128.92
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,ivlam1_hires,95.49,95.81,95.72,96.15
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearpara.bin,ivlam1_hires,94.47,95.80,95.47,95.80
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,ivlam1_hires,70.31,78.80,78.65,81.16
+clang 21.0.0 (clang-2100.1.1.101),data/time_longtof.bin,ivlam1_hires,70.32,79.55,78.15,81.25
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,ivlam1_hires,107.64,108.95,108.76,109.69
+clang 21.0.0 (clang-2100.1.1.101),data/time_near180.bin,ivlam1_hires,108.36,109.23,108.86,109.28
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,ivlam1_hires,105.53,106.17,105.73,106.49
+clang 21.0.0 (clang-2100.1.1.101),data/time_near0.bin,ivlam1_hires,104.78,105.91,105.87,105.91
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,ivlam1_hires,101.14,105.44,104.21,105.46
+clang 21.0.0 (clang-2100.1.1.101),data/time_near360.bin,ivlam1_hires,101.65,104.39,102.69,104.80
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,ivlam1_hires,55.44,56.24,56.14,56.29
+clang 21.0.0 (clang-2100.1.1.101),data/time_nearsame.bin,ivlam1_hires,55.22,56.08,55.93,56.17

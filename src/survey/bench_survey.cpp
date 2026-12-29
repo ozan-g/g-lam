@@ -46,6 +46,18 @@ void excali_solve(const double*, const double*, double, double, int, int, int, d
 #ifdef WITH_FASTLAMBERT
 int k_fastlambert(const double*, const double*, double, double, double*, double*);
 #endif
+#ifdef WITH_ALL  // every solver of the main benchmark but ivLam1 too, and g-lam 2.1 (validation/v21/compare.sh)
+int k_mcelreath(const double*, const double*, double, double, double*, double*);
+int k_vallado(const double*, const double*, double, double, double*, double*);
+int k_battin(const double*, const double*, double, double, double*, double*);
+int k_avanzini(const double*, const double*, double, double, double*, double*);
+int k_gauss(const double*, const double*, double, double, double*, double*);
+int km_mcelreath(const double*, const double*, double, double, int, double*);
+void c_fat_arora(const double*, const double*, double, int, double*, double*);
+int k_glam21(const double*, const double*, double, double, double*, double*);
+int km_glam21(const double*, const double*, double, double, int, double*);
+int km_glam21_two(const double*, const double*, double, double, int, double*);
+#endif
 }
 #include "survey_ports.hpp"
 
@@ -73,9 +85,15 @@ static int km_excali(const double* a, const double* b, double t, double th, int 
     int s1, s2; excali_solve(a, b, t, 1.0, dir_of(th), M, -1, o, o + 3, &s1); excali_solve(a, b, t, 1.0, dir_of(th), M, 1, o + 6, o + 9, &s2); return okst(s1) && okst(s2);
 }
 
+#ifdef WITH_ALL
+static int k_arora(const double* a, const double* b, double t, double th, double* v1, double* v2) {
+    c_fat_arora(a, b, t, th > M_PI, v1, v2); return std::isfinite(v1[0] + v2[0]);
+}
+#endif
+
 struct S0 { const char* name; F0 fn; };
 struct SM { const char* name; FM fn; };
-// SKIP=name1,name2 leaves those solvers out of the accuracy loops (e.g. Gooding on M up to 1e8,
+// SKIP=name1,name2 leaves those solvers out (e.g. Gooding on M up to 1e8,
 // whose cost grows with M; its 2.6 M results come from the main campaign).
 static bool skipped(const char* name) {
     const char* e = std::getenv("SKIP");
@@ -85,7 +103,13 @@ static bool skipped(const char* name) {
 }
 
 static const S0 kZero[] = {
-    {"g-lam", k_glam}, {"izzo", k_izzo}, {"gooding", k_gooding}, {"ivlam2", k_ivlam2},
+#ifdef WITH_ALL
+    {"g-lam", k_glam21}, {"g-lam_headers", k_glam}, {"mcelreath", k_mcelreath}, {"vallado", k_vallado}, {"battin", k_battin},
+    {"avanzini", k_avanzini}, {"gauss", k_gauss}, {"arora_fat", k_arora},
+#else
+    {"g-lam", k_glam},
+#endif
+    {"izzo", k_izzo}, {"gooding", k_gooding}, {"ivlam2", k_ivlam2},
     {"ccs", k_ccs}, {"ccs_api", k_ccs_api}, {"excali", k_excali}, {"exact_v22", k_exact},
     SURVEY_ZERO
 #ifdef WITH_FASTLAMBERT
@@ -93,7 +117,12 @@ static const S0 kZero[] = {
 #endif
 };
 static const SM kMrev[] = {
-    {"g-lam", km_glam}, {"izzo", km_izzo}, {"gooding", km_gooding}, {"ivlam2", km_ivlam2},
+#ifdef WITH_ALL
+    {"g-lam", km_glam21}, {"g-lam_two_calls", km_glam21_two}, {"g-lam_headers", km_glam}, {"mcelreath", km_mcelreath},
+#else
+    {"g-lam", km_glam},
+#endif
+    {"izzo", km_izzo}, {"gooding", km_gooding}, {"ivlam2", km_ivlam2},
     {"ccs", km_ccs}, {"ccs_api", km_ccs_api}, {"excali", km_excali},
     SURVEY_MREV
 };
@@ -141,6 +170,7 @@ static void timing(const char* set, size_t ns, const char* const* names, int rep
     std::vector<std::vector<double>> t(ns);
     std::vector<size_t> order(ns);
     for (size_t i = 0; i < ns; ++i) order[i] = i;
+    order.erase(std::remove_if(order.begin(), order.end(), [&](size_t i) { return skipped(names[i]); }), order.end());
     std::mt19937 rng(12345);
     for (int r = 0; r <= reps; ++r) {
         std::shuffle(order.begin(), order.end(), rng);
@@ -151,6 +181,7 @@ static void timing(const char* set, size_t ns, const char* const* names, int rep
     }
     if (!csv) std::printf("%-13s %9s %9s %9s %9s   (ns per call; compiler: %s)\n", "solver", "min", "median", "q25", "q75", k_compiler());
     for (size_t s = 0; s < ns; ++s) {
+        if (t[s].empty()) continue;
         auto& v = t[s]; std::sort(v.begin(), v.end());
         const double q25 = v[v.size() / 4], q75 = v[(3 * v.size()) / 4], med = v[v.size() / 2];
         if (csv) std::printf("%s,%s,%s,%.2f,%.2f,%.2f,%.2f\n", k_compiler(), set, names[s], v.front(), med, q25, q75);

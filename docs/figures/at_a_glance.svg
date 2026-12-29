@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="869.76pt" height="365.208pt" viewBox="0 0 869.76 365.208" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="869.76pt" height="361.404562pt" viewBox="0 0 869.76 361.404562" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-28T18:34:23.670435</dc:date>
+    <dc:date>2026-12-29T04:30:48.299899</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -21,135 +21,135 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 365.208 
-L 869.76 365.208 
+   <path d="M 0 361.404562 
+L 869.76 361.404562 
 L 869.76 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="patch_2">
-   <path d="M 18 191.544 
-L 216.72 191.544 
-L 216.72 55.752 
-L 18 55.752 
+   <path d="M 18 187.740562 
+L 216.72 187.740562 
+L 216.72 51.948562 
+L 18 51.948562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_3">
-   <path d="M 229.68 191.544 
-L 428.4 191.544 
-L 428.4 55.752 
-L 229.68 55.752 
+   <path d="M 229.68 187.740562 
+L 428.4 187.740562 
+L 428.4 51.948562 
+L 229.68 51.948562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_4">
-   <path d="M 441.36 191.544 
-L 640.08 191.544 
-L 640.08 55.752 
-L 441.36 55.752 
+   <path d="M 441.36 187.740562 
+L 640.08 187.740562 
+L 640.08 51.948562 
+L 441.36 51.948562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_5">
-   <path d="M 653.04 191.544 
-L 851.76 191.544 
-L 851.76 55.752 
-L 653.04 55.752 
+   <path d="M 653.04 187.740562 
+L 851.76 187.740562 
+L 851.76 51.948562 
+L 653.04 51.948562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_6">
-   <path d="M 18 347.208 
-L 216.72 347.208 
-L 216.72 211.416 
-L 18 211.416 
+   <path d="M 18 343.404562 
+L 216.72 343.404562 
+L 216.72 207.612562 
+L 18 207.612562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_7">
-   <path d="M 229.68 347.208 
-L 428.4 347.208 
-L 428.4 211.416 
-L 229.68 211.416 
+   <path d="M 229.68 343.404562 
+L 428.4 343.404562 
+L 428.4 207.612562 
+L 229.68 207.612562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_8">
-   <path d="M 441.36 347.208 
-L 640.08 347.208 
-L 640.08 211.416 
-L 441.36 211.416 
+   <path d="M 441.36 343.404562 
+L 640.08 343.404562 
+L 640.08 207.612562 
+L 441.36 207.612562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="patch_9">
-   <path d="M 653.04 347.208 
-L 851.76 347.208 
-L 851.76 211.416 
-L 653.04 211.416 
+   <path d="M 653.04 343.404562 
+L 851.76 343.404562 
+L 851.76 207.612562 
+L 653.04 207.612562 
 z
 " style="fill: #f6f9fe; stroke: #d6e4f7; stroke-linejoin: miter"/>
   </g>
   <g id="text_1">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="120.114" transform="rotate(-0 33.552 120.114)">2.6 M</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="33.552" y="112.717125" transform="rotate(-0 33.552 112.717125)">2.6 M</text>
   </g>
   <g id="text_2">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 156.49725)">problems built from known orbits,</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 172.164594)">each with a 50-digit reference</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(33.552 154.612523)">problems built from known orbits,</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(33.552 166.427602)">each with a 50-digit reference</text>
   </g>
   <g id="text_3">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="245.232" y="120.114" transform="rotate(-0 245.232 120.114)">3.7 M</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="245.232" y="112.717125" transform="rotate(-0 245.232 112.717125)">3.7 M</text>
   </g>
   <g id="text_4">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(245.232 156.752719)">solutions checked, from zero</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(245.232 173.115375)">to 100 million revolutions</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(245.232 154.692445)">solutions checked, from zero</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(245.232 166.342992)">to 100 million revolutions</text>
   </g>
   <g id="text_5">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2a78d6" x="456.912" y="120.114" transform="rotate(-0 456.912 120.114)">0</text>
+   <text style="fill: #2a78d6; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="456.912" y="112.717125" transform="rotate(-0 456.912 112.717125)">0</text>
   </g>
   <g id="text_6">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 156.437094)">failures beyond the conditioning floor</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 172.184906)">on all 2.6 M problems</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(456.912 154.67475)">failures beyond the conditioning floor</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(456.912 166.482562)">on all 2.6 M problems</text>
   </g>
   <g id="text_7">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="120.114" transform="rotate(-0 668.592 120.114)">89 ns</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="668.592" y="112.717125" transform="rotate(-0 668.592 112.717125)">59 ns</text>
   </g>
   <g id="text_8">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 156.407406)">per solve on typical problems</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 172.269281)">(Apple M2, one core)</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(668.592 154.492992)">per solve on typical problems</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(668.592 166.425258)">(Apple M2, one core)</text>
   </g>
   <g id="text_9">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="33.552" y="275.778" transform="rotate(-0 33.552 275.778)">169–202 ns</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="33.552" y="268.381125" transform="rotate(-0 33.552 268.381125)">85–86 ns</text>
   </g>
   <g id="text_10">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 312.121406)">per multi-revolution call, both</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(33.552 328.104375)">solutions, M = 1 to 100,000</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(33.552 310.356445)">per multi-revolution call, both</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(33.552 322.006992)">solutions, M = 1 to 100,000</text>
   </g>
   <g id="text_11">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="245.232" y="275.778" transform="rotate(-0 245.232 275.778)">55,000</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="245.232" y="268.381125" transform="rotate(-0 245.232 268.381125)">55,000</text>
   </g>
   <g id="text_12">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(245.232 312.416719)">derivative checks, first and</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(245.232 328.819219)">second order: 0 failures</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(245.232 310.356445)">derivative checks, first and</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(245.232 322.006992)">second order: 0 failures</text>
   </g>
   <g id="text_13">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="456.912" y="275.778" transform="rotate(-0 456.912 275.778)">22</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="456.912" y="268.381125" transform="rotate(-0 456.912 268.381125)">21</text>
   </g>
   <g id="text_14">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 312.071406)">real-body mission scenario sets:</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(456.912 328.819219)">0 failures</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(456.912 310.297852)">real-body mission scenario sets:</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(456.912 322.065586)">0 failures</text>
   </g>
   <g id="text_15">
-   <text style="font-weight: 700; font-size: 30px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="668.592" y="275.778" transform="rotate(-0 668.592 275.778)">123 M/s</text>
+   <text style="fill: #0b0b0b; font: 700 30px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="668.592" y="268.381125" transform="rotate(-0 668.592 268.381125)">164 M/s</text>
   </g>
   <g id="text_16">
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 312.06125)">batch throughput</text>
-   <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #52514e" transform="translate(668.592 328.779375)">on 8 threads</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(668.592 310.297852)">zero-revolution batch throughput</text>
+   <text style="fill: #52514e; font: 10px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(668.592 322.065586)">on 8 threads</text>
   </g>
   <g id="text_17">
-   <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="18" y="32.625" transform="rotate(-0 18 32.625)">g-lam2 at a glance</text>
+   <text style="fill: #0b0b0b; font: 700 15px 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="18" y="28.919531" transform="rotate(-0 18 28.919531)">g-lam2 at a glance (version 2.1, C library and Python)</text>
   </g>
  </g>
 </svg>

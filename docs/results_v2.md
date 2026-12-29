@@ -1,5 +1,8 @@
 # Results of g-lam 2.0
 
+> **Older versions.** This page is about g-lam 2.0 and EXCALI as of 27 November 2026 (6e51944). EXCALI has been rewritten since and is up to a third
+> faster: the current comparison is in [results_v2_1.md](results_v2_1.md).
+
 Every table on this page is written by `tools/report_v2.py` from the raw files in [`results/v2/`](../results/v2) (2.0, December
 2026) and `results/` (1.0, November 2026). What changed and why: [version_2.md](version_2.md). How the solvers were chosen, configured
 and built: [benchmark_fairness.md](benchmark_fairness.md).

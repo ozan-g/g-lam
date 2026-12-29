@@ -1,0 +1,4 @@
+geelam.solve, version 2.1.0 on 1000000 typical problems, contiguous arrays, median of 15, Apple M2
+1 threads: 25.5 ns per problem
+4 threads: 7.6 ns per problem
+8 threads: 6.7 ns per problem

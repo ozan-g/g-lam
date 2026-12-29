@@ -110,7 +110,7 @@ Claims 1, 2, 5–8 and 13 were established with 1.0 or earlier. For 2.0:
 | 16 | On the 36 reference sets 2.0 has no error above 1e-8, no wrong existence decision, and returns the same bits for single and batch calls | [M] | `results/v2/accuracy.txt` | `bash validation/v2/run.sh` |
 | 17 | `error_estimate` is above the true error on all 1.4 million solutions of those sets | [M], not proved | `results/v2/error_estimate.txt` | `bash validation/v2/run.sh`; `ctest -R error_estimate` |
 | 18 | On one Apple M2 core, with Clang and with GCC, 2.0 is the fastest solver per call on 53 of 54 timing sets (with Clang level with ivLam1 on longtof). On the other, nearsame, only solvers that decline 69% of the problems are faster | [M] | `docs/results_v2.md` §1–2, `results/v2/timing_same_m2.csv`, `survey_time.csv` | `validation/v2/campaign_timing.sh` |
-| 19 | No failure (error above 1e-8, unsolved, or wrong existence) on 2.6 million constructed problems, 29 stress sets and 22 mission scenarios | [M] | `docs/results_v2.md` §4, `results/v2/accuracy_all_m2.csv` | `validation/v2/campaign_accuracy.sh` |
+| 19 | No failure (error above 1e-8, unsolved, or wrong existence) on 2.6 million constructed problems, 29 stress sets and 21 mission scenarios | [M] | `docs/results_v2.md` §4, `results/v2/accuracy_all_m2.csv` | `validation/v2/campaign_accuracy.sh` |
 | 20 | The targeted search on 336,784 new problems found no failure in the final code. An earlier run of it found two defects, now fixed | [M] | `results/hunt/hunt_summary_v2_final_20261228.txt`, `docs/failure_analysis.md` §5 | `validation/hunt.py` |
 | 21 | 2.0 is faster than 1.0 on x86-64: single calls 11–39%, batches 3.0–6.2 times, on three server processors | [M], shared cloud machines | `results/v2/x86_speed.txt` | `validation/v2/versions/run.sh` |
 | 22 | Jacobians near 0° and 180° (1e-7 to 0.05 rad) at radius ratios up to 1e18, and at chords down to 1e-9, are accurate to 1.3e-12 in every block (3,240 problems), and the velocities returned with them are within `error_estimate` | [M] | `results/v2/sens_extreme.txt` | `python validation/sens_extreme.py`; `ctest -R sens_extreme` |
@@ -123,6 +123,7 @@ For the direct solver of 2.1 ([version_2_1.md](version_2_1.md)):
 |---|---|---|---|---|
 | 25 | On 58 reference sets the C library has no error above 1e-8, no wrong existence decision, the same bits through all five kinds of call, and no error above `glam_error_estimate` | [M] | `results/v21/accuracy.txt` | `bash validation/v21/run.sh` |
 | 26 | Its tables give x within 7.2e-16 and the minimum time within 4.5e-16 (relative) | [M] at 0.78 million points | `results/v21/tables.txt` | `validation/v21/tables.cpp` (x86-64) |
+| 27 | On one Apple M2 core the C library is the fastest, per call, of 14 solvers on 13 of 14 timing sets; on the other, nearsame, only a solver that leaves 69% of the problems unsolved is faster. Single calls only | [M] | `docs/results_v2_1.md`, `results/v21/compare_time_*.csv` | `zsh validation/v21/compare.sh` |
 | 27 | It agrees with 2.0 within rounding on 55 million random problems | [M] | `results/v21/against_v2.txt` | `validation/v21/against_v2.py` |
 
 ## Where to look hardest

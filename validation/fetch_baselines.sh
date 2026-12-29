@@ -24,6 +24,8 @@ clone https://github.com/CelesTrak/fundamentals-of-astrodynamics.git vallado 860
 mkdir -p survey
 clone https://github.com/Ossama-Abdelkhalik-Lab/ConfluentContour.git survey/ConfluentContour 8b0194aea4e4
 clone https://github.com/Ossama-Abdelkhalik-Lab/EXCALI.git survey/EXCALI 6e519442c420
+# the version compared with g-lam 2.1 (validation/v21/compare.sh)
+clone https://github.com/Ossama-Abdelkhalik-Lab/EXCALI.git survey/EXCALI-5eea3af 5eea3af
 clone https://github.com/Ossama-Abdelkhalik-Lab/Exact-Solution-Comparison.git survey/Exact-Solution-Comparison 1827e073104b
 clone https://github.com/rodyo/FEX-Lambert.git survey/FEX-Lambert f220826e6ac6
 # added for g-lam 2.0 (December 2026): Fastlambert 0.2.0, MIT licence
