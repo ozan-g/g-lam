@@ -32,9 +32,12 @@
 #endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #define GLAM_AI static __forceinline
+// The large steps stay functions of their own: inlined into one, Microsoft's compiler needs minutes and makes slower code.
+#define GLAM_STEP static __declspec(noinline)
 #define GLAM_LAMBDA_AI
 #else
 #define GLAM_AI static inline __attribute__((always_inline))
+#define GLAM_STEP GLAM_AI
 #define GLAM_LAMBDA_AI __attribute__((always_inline))
 #endif
 
@@ -61,8 +64,16 @@ GLAM_AI D1 operator-(D1 a, D1 b) { return {a.v - b.v}; }
 GLAM_AI D1 operator*(D1 a, D1 b) { return {a.v * b.v}; }
 GLAM_AI D1 operator/(D1 a, D1 b) { return {a.v / b.v}; }
 GLAM_AI D1 operator-(D1 a) { return {-a.v}; }
-GLAM_AI D1 fma_(D1 a, D1 b, D1 c) { return {std::fma(a.v, b.v, c.v)}; }
-GLAM_AI D1 fnma_(D1 a, D1 b, D1 c) { return {std::fma(-a.v, b.v, c.v)}; }  // c - a b
+// Microsoft's compiler calls a function for std::fma, even with /arch:AVX2
+GLAM_AI double fma1(double a, double b, double c) {
+#if defined(_MSC_VER) && !defined(__clang__) && defined(GLAM_SIMD_AVX2)
+    return _mm_cvtsd_f64(_mm_fmadd_sd(_mm_set_sd(a), _mm_set_sd(b), _mm_set_sd(c)));
+#else
+    return std::fma(a, b, c);
+#endif
+}
+GLAM_AI D1 fma_(D1 a, D1 b, D1 c) { return {fma1(a.v, b.v, c.v)}; }
+GLAM_AI D1 fnma_(D1 a, D1 b, D1 c) { return {fma1(-a.v, b.v, c.v)}; }  // c - a b
 // Not std::sqrt: unless told otherwise, GCC and Clang on Linux follow it with a test and a library call for errno.
 #if defined(GLAM_SIMD_NEON)
 GLAM_AI D1 sqrt_(D1 a) { return {vget_lane_f64(vsqrt_f64(vdup_n_f64(a.v)), 0)}; }
@@ -113,7 +124,7 @@ template <> struct Tr<D1> {
     GLAM_AI D1 icbrt0(D1 q) {
         std::uint64_t b;
         std::memcpy(&b, &q.v, 8);
-        const double r = std::fma(-(double)(b >> 32), 1.0 / 3, kIcbrtC);
+        const double r = fma1(-(double)(b >> 32), 1.0 / 3, kIcbrtC);
         std::memcpy(&b, &r, 8);
         b <<= 32;
         std::memcpy(&q.v, &b, 8);

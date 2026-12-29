@@ -10,8 +10,11 @@ else()
 endif()
 add_executable(consumer_cpp main.cpp)
 target_link_libraries(consumer_cpp PRIVATE glam::glam)        # header-only C++ API
+add_executable(consumer_tables tables.cpp)
+target_link_libraries(consumer_tables PRIVATE glam::tables)   # the same API with the solution tables
 add_executable(consumer_c main.c)
 target_link_libraries(consumer_c PRIVATE glam::glam_c)        # C shared library
 enable_testing()
 add_test(NAME consumer_cpp COMMAND consumer_cpp)
 add_test(NAME consumer_c COMMAND consumer_c)
+add_test(NAME consumer_tables COMMAND consumer_tables)

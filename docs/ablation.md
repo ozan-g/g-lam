@@ -21,8 +21,8 @@ A problem goes through up to three solvers. Each is there for a reason, and each
 
 | layer | what it is | who uses it |
 |---|---|---|
-| **tables** (2.1) | the solution is read from a table; no iteration | the C library and Python, except on Windows and without AVX2 and FMA |
-| **kernel** (2.0) | a guess from a small table, then a step or two of an iteration written without branches | what the tables leave open; the C++ headers and MATLAB |
+| **tables** (2.1) | the solution is read from a table; no iteration | every interface (C++: when `glam::tables` is linked), except on x86-64 without AVX2 and FMA |
+| **kernel** (2.0) | a guess from a small table, then a step or two of an iteration written without branches | what the tables leave open; the C++ headers alone |
 | **safeguarded solver** | an iteration kept in a bracket | what the kernel leaves open; processors without fused multiply-add |
 
 ## 2. Speed

@@ -125,7 +125,7 @@ Areas where a solver is most likely to go wrong, and where independent eyes help
 - **The 1.0 additions:** the plane normal (antipodal and polar transfers) and extreme units
   (positions, times or mu far from 1, including subnormal mu).
 - **Platforms:** x86-64 Linux and Windows, where correctness has been checked only in CI (and
-  the 2.73 M accuracy run on a GitHub Windows machine, `results/windows_github/`) and speed only
+  accuracy runs on a GitHub Windows machine, `results/windows_github/`) and speed only
   against 1.0; Linux on ARM; the AVX-512 code, which nobody has run; Intel Macs, which only the release build covers; speed on your own hardware relative to the
   solvers you use.
 - **Derivatives:** first and second derivatives against your own finite differences, especially

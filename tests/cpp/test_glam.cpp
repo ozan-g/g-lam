@@ -519,10 +519,15 @@ void plane() {
     // non-degenerate geometry: normal +z gives the same bits as no normal; -z flips the direction
     const Vec3 q1{1.0, 0.2, -0.1}, q2{-0.4, 1.3, 0.25};
     const auto d0 = glam::solve(q1, q2, 2.7, 1.0), dz = glam::solve(q1, q2, 2.7, 1.0, oz);
-    CHECK(dz.ok() && d0.v1 == dz.v1 && d0.v2 == dz.v2, "normal +z == default");
+    // The tables leave problems with a normal to the kernel, so with them the two agree to rounding only.
+    const auto same = [](const Vec3& a, const Vec3& b) {
+        const double tol = glam::uses_tables() ? 1e-14 : 0.0;
+        return std::fabs(a[0] - b[0]) <= tol && std::fabs(a[1] - b[1]) <= tol && std::fabs(a[2] - b[2]) <= tol;
+    };
+    CHECK(dz.ok() && same(d0.v1, dz.v1) && same(d0.v2, dz.v2), "normal +z == default");
     glam::Options rd; rd.direction = glam::Direction::retrograde;
     const auto dr = glam::solve(q1, q2, 2.7, 1.0, rd), dm = glam::solve(q1, q2, 2.7, 1.0, omz);
-    CHECK(dr.ok() && dm.ok() && dr.v1 == dm.v1, "normal -z == retrograde");
+    CHECK(dr.ok() && dm.ok() && same(dr.v1, dm.v1), "normal -z == retrograde");
     // polar transfer (h_z = 0): the normal decides the direction
     glam::Options on; on.plane_normal = {0, -1, 0};
     const auto p1 = glam::solve({1, 0, 0}, {0, 0, 1}, 1.0, 1.0, on);

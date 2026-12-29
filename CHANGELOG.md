@@ -8,10 +8,17 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
-## Unreleased
+## 2.1.1 — 29 December 2026
 
-Documentation and benchmarks only; the solver is that of 2.1.0.
+The tables of 2.1 now reach everyone. In 2.1.0 only the C library and Python on Linux and macOS had them.
 
+- **Windows.** The C library and the Python package have the tables with Microsoft's compiler, Clang and GCC. All 58 reference sets pass with each of the
+  three (`results/windows_github/`).
+- **C++.** Link `glam::tables` instead of `glam::glam` and `solve`, `solve_batch` and `solve_all` read from the tables; the code stays the same.
+  `glam::uses_tables()` tells whether they are in use. On an Apple M2: 34–58% less time per call, 1.5–2.8 times the batch throughput. The headers alone still work, as before.
+- **MATLAB/Octave.** `glam_build` includes the tables, and `glam_solve` sends all problems of a call through the batch solver: about 4 times as fast without revolutions and 8 times with one (Octave, 200,000 problems per call).
+- **Fixed:** the Windows benchmark kit (`windows/`) did not build in 2.1.0. With Clang on Windows (clang-cl) the C library did not link.
+- **Faster to compile with Microsoft's compiler:** about a minute instead of several.
 - **The documents describe 2.1.** Validation, ablation, scenarios, generalisation, failure analysis, fairness, survey, literature, design and the claims ledger still had measurements of 1.0 or
   earlier. Their tables are now written from the result files by `tools/doc_tables.py`.
 - **New ablation study** of the library as shipped, replacing one made before 1.0 (`validation/ablation/`, [docs/ablation.md](docs/ablation.md)).
@@ -29,7 +36,7 @@ A second, faster solver in the C library and the Python package. Nothing was rem
 - **New: both multi-revolution solutions in one call.** `glam_solve_both`, `glam_solve_both_batch`, `geelam.solve_both`.
 - Results differ from 2.0 in the last digits. No error above 1e-8 on any reference set.
 - The library file grows from 0.4 to 8.8 MB. `-DGLAM_DIRECT=OFF` leaves the tables out and gives the solver of 2.0.
-- Unchanged: the C++ headers, MATLAB, the derivatives, Windows, and processors without AVX2 and FMA. They use the solver of 2.0.
+- Unchanged in 2.1.0: the C++ headers, MATLAB, the derivatives, Windows (tables for the first two and Windows came in 2.1.1), and processors without AVX2 and FMA. They use the solver of 2.0.
 - **Compared again with 13 other solvers**, all in one run: [docs/results_v2_1.md](docs/results_v2_1.md). EXCALI was rewritten in December and is up to a third
   faster than in the tables of 2.0; the new comparison and all charts use its current version.
 - Credit: reading the solution from a table is R. P. Russell's idea (ivLam). Tables and code are our own.

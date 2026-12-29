@@ -137,7 +137,7 @@ template <class V> struct Geo {
 
 // n: reference normal, or null for +z. Returns the lanes with a usable plane and tof > 0.
 template <class V>
-GLAM_AI typename Tr<V>::M geometry(const V r1[3], const V r2[3], const V& tof, const V& mu2, const V& cwsgn, const V* n, Geo<V>& g) {
+GLAM_STEP typename Tr<V>::M geometry(const V r1[3], const V r2[3], const V& tof, const V& mu2, const V& cwsgn, const V* n, Geo<V>& g) {
     const V O = S<V>(1.0), Z = S<V>(0.0), H = S<V>(0.5);
     g.q1 = fma_(r1[0], r1[0], fma_(r1[1], r1[1], r1[2] * r1[2])); g.R1 = sqrt_(g.q1);
     g.q2 = fma_(r2[0], r2[0], fma_(r2[1], r2[1], r2[2] * r2[2])); g.R2 = sqrt_(g.q2);
@@ -267,7 +267,7 @@ template <class V> GLAM_AI V householder(const V& f, const V& d1, const V& d2, c
     return f * fnma_(S<V>(0.5), fd, dd) / fma_(d3 * f, f * S<V>(opaque(kC)[c16]), d1 * (dd - fd));
 }
 
-template <class V> GLAM_AI typename Tr<V>::M zero_x(const Geo<V>& g, Root<V>& root) {
+template <class V> GLAM_STEP typename Tr<V>::M zero_x(const Geo<V>& g, Root<V>& root) {
     using M = typename Tr<V>::M;
     constexpr int N = Tr<V>::N;
     const V O = S<V>(1.0), Z = S<V>(0.0), TW = S<V>(2.0);
@@ -395,7 +395,7 @@ template <class V> GLAM_AI V xm_start(const Geo<V>& g, int rev) {
 }
 
 // Minimum of T(x) on the curve of rev revolutions. ok: converged (elsewhere the result is unusable).
-template <class V> GLAM_AI typename Tr<V>::M multi_min(const Geo<V>& g, int rev, const V& Mpi, Min<V>& m) {
+template <class V> GLAM_STEP typename Tr<V>::M multi_min(const Geo<V>& g, int rev, const V& Mpi, Min<V>& m) {
     using M = typename Tr<V>::M;
     const V O = S<V>(1.0), TW = S<V>(2.0), H = S<V>(0.5);
     const M table = le(S<V>(0.03), g.sig);
@@ -461,7 +461,7 @@ template <class V> GLAM_AI V branch_start(int branch, const Geo<V>& g, int rev, 
 // Root on one branch: branch < 0 short-period (x < x_M), > 0 long-period (x > x_M); 0: both, short-period in
 // the even lanes and long-period in the odd ones. Needs T >= m.T.
 template <class V>
-GLAM_AI typename Tr<V>::M multi_x(const Geo<V>& g, int rev, const V& Mpi, const Min<V>& m, int branch, Root<V>& root) {
+GLAM_STEP typename Tr<V>::M multi_x(const Geo<V>& g, int rev, const V& Mpi, const Min<V>& m, int branch, Root<V>& root) {
     using M = typename Tr<V>::M;
     const V O = S<V>(1.0), Z = S<V>(0.0);
     double sd[Tr<V>::N];
@@ -535,7 +535,7 @@ template <class V> GLAM_AI void velocity(const Geo<V>& g, const V r1[3], const V
     frame(-gam * i2 * q2, vt * i2 * ypl, g, r2, v2);
 }
 
-template <class V> GLAM_AI void finish(const Geo<V>& g, const V r1[3], const V r2[3], Root<V>& x, V v1[3], V v2[3]) {
+template <class V> GLAM_STEP void finish(const Geo<V>& g, const V r1[3], const V r2[3], Root<V>& x, V v1[3], V v2[3]) {
     // nearly coincident endpoints: y may be small, so no series
     const typename Tr<V>::M tiny = lt(g.sig, S<V>(0.03));
     if (any<V>(tiny)) x = pick<V>(tiny, root_at(g, x.x + x.d), x);
@@ -565,7 +565,7 @@ inline bool solve_pair(const Geo<D1>& g1, const D1 a1[3], const D1 a2[3], int re
 }
 
 // ------------------------------------------------------------------ drivers
-template <class V> GLAM_AI void solve_lanes(const Job& j, const std::size_t* idx) {
+template <class V> GLAM_STEP void solve_lanes(const Job& j, const std::size_t* idx) {
     using M = typename Tr<V>::M;
     constexpr int N = Tr<V>::N;
     const double *p1[N], *p2[N], *pt[N];

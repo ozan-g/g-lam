@@ -107,4 +107,4 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave octave-dev
       - name: Build MEX and run tests
         working-directory: matlab
-        run: octave-cli --eval "glam_build; exit(glam_test())"
+        run: octave-cli --eval "glam_build; exit(glam_test() + ~glam_mex('tables'))"

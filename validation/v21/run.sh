@@ -7,8 +7,12 @@ set -e
 cd "$(dirname "$0")/../.."
 B="${1:-build/v21}"; mkdir -p results/v21; CXX="${CXX:-c++}"
 cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release -DGLAM_BUILD_EXAMPLES=OFF > /dev/null
-cmake --build "$B" --parallel > /dev/null
+cmake --build "$B" --parallel --target glam_c glam_tables > /dev/null
 "$CXX" -std=c++17 -O2 -Iinclude validation/v21/accuracy.cpp -L"$B" -lglam -Wl,-rpath,"$(cd "$B" && pwd)" -o "$B/accuracy"
 for f in data/*.ref.bin data/val/*.ref.bin data/scenarios/*.ref.bin; do [ -f "${f%.ref.bin}.cond.bin" ] && echo "${f%.ref.bin}"; done \
   | xargs -P 5 -n 1 "$B/accuracy" | sort > results/v21/accuracy.txt
 cat results/v21/accuracy.txt
+# the C++ headers with the tables return the bits of the C library
+"$CXX" -std=c++17 -O2 -DGLAM_USE_TABLES -Iinclude validation/v21/headers.cpp "$B/libglam_tables.a" -L"$B" -lglam -Wl,-rpath,"$(cd "$B" && pwd)" -o "$B/headers"
+for f in data/*.ref.bin data/val/*.ref.bin data/scenarios/*.ref.bin; do [ -f "${f%.ref.bin}.cond.bin" ] && echo "${f%.ref.bin}"; done \
+  | xargs -P 5 -n 12 "$B/headers"

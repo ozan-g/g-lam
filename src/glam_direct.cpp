@@ -26,37 +26,62 @@
 
 #include "glam_direct.hpp"
 
-// GLAM_TABLE_DIR: folder of the table files (set by CMakeLists.txt), as a string
-#if defined(GLAM_KERNEL) && defined(GLAM_TABLE_DIR) && (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32)
+// The table files are part of the library. GLAM_TABLE_DIR, their folder as a string: the assembler includes them (GCC, Clang).
+// GLAM_TABLE_ARRAYS: they are linked in as arrays written by cmake/embed_table.cmake (Microsoft's compiler has no .incbin).
+#if defined(GLAM_KERNEL) && (defined(GLAM_TABLE_ARRAYS) || (defined(GLAM_TABLE_DIR) && (defined(__GNUC__) || defined(__clang__))))
 #define GLAM_DIRECT 1
 #endif
 
 #ifdef GLAM_DIRECT
 
 // ------------------------------------------------------------------ the table files, embedded in the library
+// skip: bytes that put the cells of the table, which follow a header and an index, on a 64-byte boundary
+#ifdef GLAM_TABLE_ARRAYS
+#include "glam_table_arrays.hpp"
+#define GLAM_FILE(name, skip) (reinterpret_cast<const unsigned char*>(name) + (skip))
+#else
 #if defined(__APPLE__)
 #define GLAM_RODATA ".section __TEXT,__const\n"
-#define GLAM_HIDDEN ".private_extern "
+#define GLAM_HIDDEN(n) ".private_extern _" #n "\n"
 #define GLAM_SYM(n) "_" #n
+#define GLAM_BACK ".text\n"
+#elif defined(_WIN32)
+#define GLAM_RODATA ".section .rdata,\"dr\"\n"
+#define GLAM_HIDDEN(n) ""
+#define GLAM_SYM(n) #n
 #define GLAM_BACK ".text\n"
 #else
 #define GLAM_RODATA ".pushsection .rodata\n"
-#define GLAM_HIDDEN ".hidden "
+#define GLAM_HIDDEN(n) ".hidden " #n "\n"
 #define GLAM_SYM(n) #n
 #define GLAM_BACK ".popsection\n"
 #endif
-// skip: bytes that put the cells of the table, which follow a header and an index, on a 64-byte boundary
+#ifdef _WIN32
+#define GLAM_LOCAL
+#else
+#define GLAM_LOCAL __attribute__((visibility("hidden")))
+#endif
 #define GLAM_EMBED(name, skip, file)                                                                                    \
-    __asm__(GLAM_RODATA ".balign 64\n.space " #skip "\n.globl " GLAM_SYM(name) "\n" GLAM_HIDDEN GLAM_SYM(name) "\n"      \
+    __asm__(GLAM_RODATA ".balign 64\n.space " #skip "\n.globl " GLAM_SYM(name) "\n" GLAM_HIDDEN(name)                     \
             GLAM_SYM(name) ":\n.incbin \"" GLAM_TABLE_DIR "/" file "\"\n.balign 64\n" GLAM_BACK);                       \
-    extern "C" __attribute__((visibility("hidden"))) const unsigned char name[]
+    extern "C" GLAM_LOCAL const unsigned char name[]
 GLAM_EMBED(glam_table_zero, 16, "zero.bin");
 GLAM_EMBED(glam_table_m1, 32, "m1.bin");
 GLAM_EMBED(glam_table_m2, 32, "m2.bin");
 GLAM_EMBED(glam_table_m3, 32, "m3up.bin");
 GLAM_EMBED(glam_table_half, 0, "half.bin");
+#define GLAM_FILE(name, skip) (name)
+#endif
 
+// What the compilers spell differently
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>
+#define GLAM_LIKELY(x) (!!(x))
+#define GLAM_NOINLINE __declspec(noinline)
+#else
 #define GLAM_LIKELY(x) __builtin_expect(!!(x), 1)
+#define GLAM_NOINLINE __attribute__((noinline))
+#endif
 
 namespace glam {
 namespace kernel {
@@ -78,6 +103,35 @@ static ZeroTab zero_tab;
 static MTab m_tab[2];
 static SharedTab mu_tab;
 static const double (*half_tab)[10];
+
+// Shared between threads. No std::atomic: its inline functions, compiled here for AVX2, could end up in other files.
+#if defined(_MSC_VER) && !defined(__clang__)
+GLAM_AI int load_int(int* p) { return *static_cast<volatile int*>(p); }
+GLAM_AI std::uint32_t load_count(std::uint32_t* p) { return *static_cast<volatile std::uint32_t*>(p); }
+GLAM_AI int claim(int* p, int v) { return (int)_InterlockedCompareExchange(reinterpret_cast<volatile long*>(p), v, 0); }  // the value found
+GLAM_AI std::uint32_t add_count(std::uint32_t* p, std::uint32_t v) { return (std::uint32_t)_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(p), (long)v); }
+template <class T> GLAM_AI T* load_ptr(T** p) {
+    T* v = *const_cast<T* volatile*>(p);
+#if defined(_M_ARM64)
+    __dmb(_ARM64_BARRIER_ISH);
+#else
+    _ReadWriteBarrier();
+#endif
+    return v;
+}
+template <class T> GLAM_AI void store_ptr(T** p, T* v) { _InterlockedExchangePointer((void* volatile*)p, (void*)v); }
+#else
+GLAM_AI int load_int(int* p) { return __atomic_load_n(p, __ATOMIC_RELAXED); }
+GLAM_AI std::uint32_t load_count(std::uint32_t* p) { return __atomic_load_n(p, __ATOMIC_RELAXED); }
+GLAM_AI int claim(int* p, int v) {  // v in place of 0; the value found
+    int m = 0;
+    __atomic_compare_exchange_n(p, &m, v, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+    return m;
+}
+GLAM_AI std::uint32_t add_count(std::uint32_t* p, std::uint32_t v) { return __atomic_fetch_add(p, v, __ATOMIC_RELAXED); }
+template <class T> GLAM_AI T* load_ptr(T** p) { return __atomic_load_n(p, __ATOMIC_ACQUIRE); }
+template <class T> GLAM_AI void store_ptr(T** p, T* v) { __atomic_store_n(p, v, __ATOMIC_RELEASE); }
+#endif
 
 GLAM_AI const int* ints(const unsigned char* p) { return static_cast<const int*>(static_cast<const void*>(p)); }
 GLAM_AI const double* dbls(const unsigned char* p) { return static_cast<const double*>(static_cast<const void*>(p)); }
@@ -111,10 +165,10 @@ GLAM_AI double cell_eval(const double* c, double lam, double u) {
     const Q4 r = cell_rows(c, lam, u, t, t2);
 #if defined(GLAM_SIMD_NEON)
     const float64x2_t e = vfmaq_n_f64(r.a[0].v, r.a[1].v, t2);
-    return __builtin_fma(vgetq_lane_f64(e, 1), t, vgetq_lane_f64(e, 0));
+    return fma1(vgetq_lane_f64(e, 1), t, vgetq_lane_f64(e, 0));
 #else
     const __m128d e = _mm_fmadd_pd(_mm256_extractf128_pd(r.v, 1), _mm_set1_pd(t2), _mm256_castpd256_pd128(r.v));
-    return __builtin_fma(_mm_cvtsd_f64(_mm_unpackhi_pd(e, e)), t, _mm_cvtsd_f64(e));
+    return fma1(_mm_cvtsd_f64(_mm_unpackhi_pd(e, e)), t, _mm_cvtsd_f64(e));
 #endif
 }
 template <class A, class B> struct Same { static constexpr bool value = false; };
@@ -147,7 +201,7 @@ GLAM_AI std::int64_t bits_of(double a) { std::int64_t w; std::memcpy(&w, &a, 8);
 // v1 = X1 x + Y1 y, v2 = X2 x + Y2 y
 template <class V> struct Lean { V X1[3], Y1[3], X2[3], Y2[3], lam, l2, s2, T, iT; typename Tr<V>::M ok; };
 
-template <class V> GLAM_AI void lean_geometry(const Job& j, const std::size_t* idx, Lean<V>& g, const double* mus = nullptr) {
+template <class V> GLAM_STEP void lean_geometry(const Job& j, const std::size_t* idx, Lean<V>& g, const double* mus = nullptr) {
     constexpr int N = Tr<V>::N;
     using M = typename Tr<V>::M;
     const V O = S<V>(1.0), Z = S<V>(0.0), H = S<V>(0.5), TW = S<V>(2.0);
@@ -233,9 +287,9 @@ GLAM_AI const double* find_zero(double lam, double l2, double s2, double T) {
 }
 // T x = P w + base sigma^2, w = 1 or T^2
 GLAM_AI double zero_num(const double* c, double lam, double s2, double T) {
-    return __builtin_fma(cell_eval(c, lam, T), __builtin_fma(T * T, c[5], c[6]), c[4] * s2);
+    return fma1(cell_eval(c, lam, T), fma1(T * T, c[5], c[6]), c[4] * s2);
 }
-template <class V> GLAM_AI V zero_x(const Lean<V>& g, unsigned& good) {
+template <class V> GLAM_STEP V zero_x(const Lean<V>& g, unsigned& good) {
     constexpr int N = Tr<V>::N;
     double aL[N], aL2[N], aS[N], aT[N], x[N];
     const double* cp[N];
@@ -255,13 +309,13 @@ struct MView { const std::uint16_t* idx; const double *tm, *cell; int M; double 
 GLAM_AI void mu_basis(int M, double* T) {  // Chebyshev polynomials of 1 / M on [0, 1/3]
     const double z = (2.0 * kM0 - M) / M;
     T[0] = 1; T[1] = z;
-    for (int k = 2; k < mu_tab.K; ++k) T[k] = __builtin_fma(2 * z, T[k - 1], -T[k - 2]);
+    for (int k = 2; k < mu_tab.K; ++k) T[k] = fma1(2 * z, T[k - 1], -T[k - 2]);
 }
 GLAM_AI void mu_tm(const double* T, int M, int q, double* o) {
     const int K = mu_tab.K;
     const double* s = mu_tab.tm + (std::size_t)q * (std::size_t)(2 + 10 * K);
     double a[10] = {};
-    for (int k = K - 1; k >= 0; --k) for (int i = 0; i < 10; ++i) a[i] = __builtin_fma(s[2 + 10 * k + i], T[k], a[i]);
+    for (int k = K - 1; k >= 0; --k) for (int i = 0; i < 10; ++i) a[i] = fma1(s[2 + 10 * k + i], T[k], a[i]);
     o[0] = s[0]; o[1] = s[1];
     for (int i = 0; i < 10; ++i) o[2 + i] = a[i] * M;
 }
@@ -277,7 +331,7 @@ GLAM_AI void mu_cell(const double* T, int q, double* o) {
         double* w = o + 8;
         for (int b = 0; b < 3; ++b) {
             const int c = 4 * len[3 * k + b];
-            for (int i = 0; i < c; ++i) w[i] = __builtin_fma(s[i], e, w[i]);
+            for (int i = 0; i < c; ++i) w[i] = fma1(s[i], e, w[i]);
             s += c; w += 4 * cnt[b];
         }
     }
@@ -290,7 +344,7 @@ constexpr int kSlots = 32;
 constexpr std::uint32_t kWarm = 2500;  // problems at one M before its tables are built
 static Slot slots[kSlots];
 
-static __attribute__((noinline)) const Hot* build_hot(int M) {  // null when there is no memory: M stays rare
+static GLAM_NOINLINE const Hot* build_hot(int M) {  // null when there is no memory: M stays rare
     const std::size_t nt = 2 * kMB * kTm, nc = (std::size_t)mu_tab.n * kCell;
     unsigned char* raw = static_cast<unsigned char*>(std::malloc(sizeof(Hot) + (nt + nc) * sizeof(double) + 128));
     if (!raw) return nullptr;
@@ -312,15 +366,15 @@ GLAM_AI void m_view(int M, std::size_t n, MView& v) {  // n: problems about to b
     v.idx = mu_tab.idx; v.tm = nullptr; v.cell = nullptr;
     for (unsigned p = 0; p < 4; ++p) {  // the first M to reach a slot owns it; with none free, M stays rare
         Slot& s = slots[((unsigned)M + 7 * p) % kSlots];
-        int m = __atomic_load_n(&s.M, __ATOMIC_RELAXED);
-        if (m == 0 && __atomic_compare_exchange_n(&s.M, &m, M, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) m = M;
+        int m = load_int(&s.M);
+        if (m == 0) { m = claim(&s.M, M); if (m == 0) m = M; }
         if (m != M) continue;
-        const Hot* h = __atomic_load_n(&s.hot, __ATOMIC_ACQUIRE);
-        if (!h && __atomic_load_n(&s.uses, __ATOMIC_RELAXED) < kWarm) {
-            const std::uint32_t add = (std::uint32_t)(n < kWarm ? n : kWarm), was = __atomic_fetch_add(&s.uses, add, __ATOMIC_RELAXED);
+        const Hot* h = load_ptr(&s.hot);
+        if (!h && load_count(&s.uses) < kWarm) {
+            const std::uint32_t add = (std::uint32_t)(n < kWarm ? n : kWarm), was = add_count(&s.uses, add);
             if (was < kWarm && was + add >= kWarm) {  // exactly one thread crosses the line
                 h = build_hot(M);
-                __atomic_store_n(&s.hot, h, __ATOMIC_RELEASE);
+                store_ptr(&s.hot, h);
             }
         }
         if (h) { v.tm = h->tm; v.cell = h->cell; return; }
@@ -345,7 +399,7 @@ template <class V> GLAM_AI V poly10(const double* const* cp, const V& a) {
 
 template <class V> struct Half { V h; unsigned good, none; int key[Tr<V>::N]; };
 // h = sqrt(d / ((1 + c)(1 + c + c^2))), d = 1 - Tm/T, c = (Tm/T)^(1/3); h / sqrt(d) comes from half.bin
-template <class V> GLAM_AI void half_angle(const Lean<V>& g, const MView& m, Half<V>& o) {
+template <class V> GLAM_STEP void half_angle(const Lean<V>& g, const MView& m, Half<V>& o) {
     constexpr int N = Tr<V>::N;
     double aL[N], aL2[N], aS[N], aq[N], cold[N][kTm];
     const double* cp[N];
@@ -372,7 +426,7 @@ template <class V> GLAM_AI void half_angle(const Lean<V>& g, const MView& m, Hal
     o.none = Tr<V>::bits(and_(g.ok, lt(d, S<V>(-1e-12))));
 }
 // x on one branch; cold: room for the reduced cells
-template <class V> GLAM_AI V multi_root(const Lean<V>& g, const MView& m, const Half<V>& w, bool longp, unsigned& good, double (*cold)[kCell]) {
+template <class V> GLAM_STEP V multi_root(const Lean<V>& g, const MView& m, const Half<V>& w, bool longp, unsigned& good, double (*cold)[kCell]) {
     constexpr int N = Tr<V>::N;
     double aL[N], ah[N];
     const double* cp[N];
@@ -474,13 +528,13 @@ static void rows_range(const Job& j, const double* mus, const std::uint32_t* lis
 }
 
 static bool open_tables() {
-    const unsigned char* z = glam_table_zero;
+    const unsigned char* z = GLAM_FILE(glam_table_zero, 16);
     const int* h = ints(z);  // n, W, E0, E1, R0, R1, blocks, 0, block sizes[4]
     if (h[1] != kCell || h[2] != kE0 || (h[3] - h[2]) * 8 != kNT || h[4] != kR0 || (h[5] - h[4]) * 8 != kNR || h[8] != C0 || h[9] != C1 || h[10] != C2) return false;
     zero_tab.idx = shorts(z + 48);
     zero_tab.cell = dbls(z + 48 + 2 * kNT * kNR);
     const std::size_t nidx = 4 * kMB * kMV;
-    const unsigned char* file[2] = {glam_table_m1, glam_table_m2};
+    const unsigned char* file[2] = {GLAM_FILE(glam_table_m1, 32), GLAM_FILE(glam_table_m2, 32)};
     for (int i = 0; i < 2; ++i) {
         h = ints(file[i]);  // n, W, R0, NB, NV, entries of Tm, M, block sizes
         if (h[1] != kCell || h[2] != kMR0 || h[3] != kMB || h[4] != kMV || h[5] != 2 * kMB || h[6] != i + 1 || h[7] != (C0 << 16 | C1 << 8 | C2)) return false;
@@ -488,7 +542,7 @@ static bool open_tables() {
         m_tab[i].tm = dbls(file[i] + 32 + 2 * nidx);
         m_tab[i].cell = m_tab[i].tm + 2 * kMB * kTm;
     }
-    const unsigned char* p = glam_table_m3;
+    const unsigned char* p = GLAM_FILE(glam_table_m3, 32);
     h = ints(p);  // n, blocks, R0, NB, NV, K, first M, 0
     if (h[1] != 3 || h[2] != kMR0 || h[3] != kMB || h[4] != kMV || h[5] < 2 || h[5] > kKMax || h[6] != kM0) return false;
     SharedTab& t = mu_tab;
@@ -515,7 +569,7 @@ static bool open_tables() {
             o += 4u * (std::uint32_t)c;
         }
     }
-    half_tab = static_cast<const double (*)[10]>(static_cast<const void*>(glam_table_half));
+    half_tab = static_cast<const double (*)[10]>(static_cast<const void*>(GLAM_FILE(glam_table_half, 0)));
     return true;
 }
 }  // inline namespace
@@ -568,7 +622,7 @@ void direct_rows(const Job& j, const double* mus, const std::uint32_t* list, std
 }  // namespace kernel
 }  // namespace glam
 
-#else  // no tables, or a compiler without .incbin and vector builtins: the C library uses glam_isa.cpp
+#else  // built without the tables (GLAM_DIRECT=OFF): the C library uses glam_isa.cpp
 
 namespace glam {
 namespace kernel {

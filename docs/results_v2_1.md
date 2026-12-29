@@ -6,8 +6,8 @@ Written by `tools/report_v21.py` from [`results/v21/`](../results/v21) and, for 
 ## How to read this page
 
 - **One computer.** One performance core of an Apple M2, otherwise idle. The order may be different on Intel and AMD processors, where none of this was timed.
-- **What g-lam 2.1 is here:** the C library, called one problem at a time through its public functions (Python uses the same library). The C++ headers
-  and MATLAB still use the slower 2.0 solver, which has its own column.
+- **What g-lam 2.1 is here:** the C library, called one problem at a time through its public functions (Python uses the same library). The column
+  "C++ headers" is the headers without the tables, that is, the slower 2.0 solver.
 - **Everyone is timed the same way:** in one program, on the same problems, in shuffled order, at `-O3 -mcpu=native` (Clang 21; Fortran by gfortran 16.2).
   In earlier runs, where the linker puts code moved one solver's time by up to 28%, so three programs were built with different layouts, one of them with exactly
   the authors' own flags for EXCALI, ConfluentContour and Fastlambert. Every solver, g-lam included, gets its best median of the three.

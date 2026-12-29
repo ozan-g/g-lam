@@ -1,7 +1,7 @@
 # Figures
 
 All figures show g-lam 2.1 (December 2026) called through its C library, labelled g-lam2. The numbers behind them, the versions of the other solvers
-and what was not tested: [results_v2_1.md](results_v2_1.md). The C++ headers and MATLAB still have the speed of 2.0, a separate column there.
+and what was not tested: [results_v2_1.md](results_v2_1.md). The C++ headers without the tables have the speed of 2.0, a separate column there.
 
 Every figure is drawn from the raw result files by `tools/make_figures.py`, so any reader can
 regenerate them (`python tools/make_figures.py`, needs matplotlib). The timing figures are from

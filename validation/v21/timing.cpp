@@ -4,7 +4,17 @@
 //   timing <repeats> <libglam A> <libglam B> <set.bin>...     B may be the same file as A
 // Every figure is the fastest of the repeats, per solution; A and B take turns. On macOS the figures
 // are CPU cycles of this process, which neither other programs nor the clock frequency change much; elsewhere nanoseconds. "both" counts two solutions per problem.
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+static void* dlopen(const char* p, int) { return (void*)LoadLibraryA(p); }
+static const char* dlerror() { return "cannot load the library"; }
+static void* dlsym(void* h, const char* n) { return (void*)GetProcAddress((HMODULE)h, n); }
+#define RTLD_NOW 0
+#define RTLD_LOCAL 0
+#else
 #include <dlfcn.h>
+#endif
 #ifdef __APPLE__
 #include <libproc.h>
 #include <unistd.h>

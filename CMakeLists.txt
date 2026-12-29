@@ -15,7 +15,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
 endif()
 
 option(GLAM_BUILD_C_LIBRARY "Build the C shared library (libglam)" ON)
-option(GLAM_DIRECT "Build the table-only solver into the C library (GCC or Clang, Linux or macOS)" ON)
+option(GLAM_DIRECT "Build the table-only solver into the C library (adds about 8 MB)" ON)
 option(GLAM_BUILD_TESTS "Build the unit tests" ${GLAM_IS_TOP_LEVEL})
 option(GLAM_BUILD_EXAMPLES "Build the C and C++ examples" ${GLAM_IS_TOP_LEVEL})
 option(GLAM_INSTALL "Generate install and package-config rules" ${GLAM_IS_TOP_LEVEL})
@@ -54,32 +54,72 @@ else()
   endif()
 endif()
 
+# ---------------------------------------------------------------------------- the solver behind the C library and glam::tables
+# These files are built for AVX2 + FMA on x86-64 and entered only after a run-time check. Without fused contraction by the
+# compiler, single and batch calls return the same bits on every platform.
+add_library(glam_solver OBJECT EXCLUDE_FROM_ALL src/glam_isa.cpp src/glam_direct.cpp)
+target_link_libraries(glam_solver PRIVATE glam)
+target_compile_options(glam_solver PRIVATE ${_glam_opt})
+set_target_properties(glam_solver PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+if(MSVC)
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64")
+    set(_glam_isa /arch:AVX2)
+  endif()
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")  # clang-cl
+    set(_glam_isa "${_glam_isa} /clang:-ffp-contract=off")
+    set_source_files_properties(src/glam_c.cpp PROPERTIES COMPILE_FLAGS /clang:-ffp-contract=off)
+  endif()
+else()
+  set(_glam_isa -ffp-contract=off)
+  if(APPLE)
+    set(_glam_isa "-ffp-contract=off -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma -Wno-unused-command-line-argument")
+  elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64|amd64")
+    set(_glam_isa "-ffp-contract=off -mavx2 -mfma")
+  endif()
+endif()
+set_source_files_properties(src/glam_isa.cpp src/glam_direct.cpp PROPERTIES COMPILE_FLAGS "${_glam_isa}")
+# The direct solver reads its solutions from tables that are embedded in the library (about 8 MB): by the assembler, or as
+# arrays with Microsoft's compiler, which cannot include a file. When switched off, the solver of glam_isa.cpp is used.
+option(GLAM_TABLE_ARRAYS "Embed the tables as C++ arrays (always so with Microsoft's compiler)" OFF)
+if(GLAM_DIRECT AND (MSVC OR GLAM_TABLE_ARRAYS))
+  foreach(_t "zero:zero:0x0,0x0," "m1:m1:0x0,0x0,0x0,0x0," "m2:m2:0x0,0x0,0x0,0x0," "m3:m3up:0x0,0x0,0x0,0x0," "half:half:")
+    string(REPLACE ":" ";" _t "${_t}")
+    list(GET _t 0 _name)
+    list(GET _t 1 _file)
+    list(GET _t 2 _skip)
+    set(_in ${CMAKE_CURRENT_SOURCE_DIR}/src/direct/${_file}.bin)
+    set(_out ${CMAKE_CURRENT_BINARY_DIR}/glam_table_${_name}.cpp)
+    add_custom_command(OUTPUT ${_out}
+      COMMAND ${CMAKE_COMMAND} -DIN=${_in} -DOUT=${_out} -DNAME=glam_table_${_name} -DSKIP=${_skip}
+              -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_table.cmake
+      DEPENDS ${_in} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_table.cmake VERBATIM)
+    target_sources(glam_solver PRIVATE ${_out})
+  endforeach()
+  target_include_directories(glam_solver PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  set_source_files_properties(src/glam_direct.cpp PROPERTIES COMPILE_DEFINITIONS GLAM_TABLE_ARRAYS)
+elseif(GLAM_DIRECT)
+  file(GLOB _glam_tables CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/direct/*.bin)
+  set_source_files_properties(src/glam_direct.cpp PROPERTIES
+    COMPILE_DEFINITIONS "GLAM_TABLE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/src/direct\""
+    OBJECT_DEPENDS "${_glam_tables}")
+endif()
+
+# ---------------------------------------------------------------------------- the tables for users of the C++ headers
+# A program that links glam::tables gets the table solver behind glam::solve, solve_batch and solve_all; nothing else changes.
+if(GLAM_INSTALL)
+  add_library(glam_tables STATIC src/glam_tables.cpp $<TARGET_OBJECTS:glam_solver>)
+else()
+  add_library(glam_tables STATIC EXCLUDE_FROM_ALL src/glam_tables.cpp $<TARGET_OBJECTS:glam_solver>)
+endif()
+add_library(glam::tables ALIAS glam_tables)
+target_link_libraries(glam_tables PUBLIC glam)
+target_compile_definitions(glam_tables PUBLIC GLAM_USE_TABLES)
+target_compile_options(glam_tables PRIVATE ${_glam_opt})
+set_target_properties(glam_tables PROPERTIES POSITION_INDEPENDENT_CODE ON EXPORT_NAME tables)
+
 # ---------------------------------------------------------------------------- C shared library
 if(GLAM_BUILD_C_LIBRARY)
-  add_library(glam_c SHARED src/glam_c.cpp src/glam_isa.cpp src/glam_direct.cpp)
-  # The kernel file is built for AVX2 + FMA on x86-64 and entered only after a run-time check. Without
-  # fused contraction by the compiler, single and batch calls return the same bits on every platform.
-  if(MSVC)
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64")
-      set(_glam_isa /arch:AVX2)
-    endif()
-  else()
-    set(_glam_isa -ffp-contract=off)
-    if(APPLE)
-      set(_glam_isa "-ffp-contract=off -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma -Wno-unused-command-line-argument")
-    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64|x64|amd64")
-      set(_glam_isa "-ffp-contract=off -mavx2 -mfma")
-    endif()
-  endif()
-  set_source_files_properties(src/glam_isa.cpp src/glam_direct.cpp PROPERTIES COMPILE_FLAGS "${_glam_isa}")
-  # The direct solver reads its solutions from tables that are embedded in the library (about 9 MB). It needs GCC or Clang on
-  # Linux or macOS; elsewhere, or when switched off, the library uses the solver of glam_isa.cpp.
-  if(GLAM_DIRECT AND NOT MSVC AND NOT WIN32)
-    file(GLOB _glam_tables CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/direct/*.bin)
-    set_source_files_properties(src/glam_direct.cpp PROPERTIES
-      COMPILE_DEFINITIONS "GLAM_TABLE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/src/direct\""
-      OBJECT_DEPENDS "${_glam_tables}")
-  endif()
+  add_library(glam_c SHARED src/glam_c.cpp $<TARGET_OBJECTS:glam_solver>)
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set_source_files_properties(src/glam_c.cpp PROPERTIES COMPILE_FLAGS -ffp-contract=off)
   endif()
@@ -123,7 +163,7 @@ endif()
 # ---------------------------------------------------------------------------- install / export
 if(GLAM_INSTALL)
   install(DIRECTORY include/glam DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-  set(_targets glam)
+  set(_targets glam glam_tables)
   if(GLAM_BUILD_C_LIBRARY)
     list(APPEND _targets glam_c)
   endif()

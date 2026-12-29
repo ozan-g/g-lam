@@ -4,8 +4,8 @@ This is a companion to `tof_formulation.md`, which covers the time-of-flight eva
 document covers everything else in the solver: geometry, initial guesses, iteration,
 existence and branch logic for multiple revolutions, and velocity reconstruction. For each
 component it states where the idea comes from and how it was validated. All references to
-code are to `include/glam/glam.hpp` unless noted otherwise. The sections up to 6 describe the solver of 2.0, which the C++ headers and MATLAB use;
-in the C library and Python the tables of §7 (2.1) come first. What changed between 1.0 and 2.0, and the
+code are to `include/glam/glam.hpp` unless noted otherwise. The sections up to 6 describe the solver of 2.0, which the C++ headers use on their own;
+in the C library, Python, MATLAB and C++ with `glam::tables` the tables of §7 (2.1) come first. What changed between 1.0 and 2.0, and the
 measurements: [version_2.md](version_2.md).
 
 ## 1. Problem and outputs
@@ -197,7 +197,7 @@ second-derivative error from 2e-11 to 4e-15.
 
 ## 7. The direct solver of 2.1 (`src/glam_direct.cpp`)
 
-Only in the C library, and so in Python. It reads x from a table to full precision and never evaluates T(x). The idea of reading the solution from a table is
+In the C library and Python; since 2.1.1 also in MATLAB and, with `glam::tables`, in C++. It reads x from a table to full precision and never evaluates T(x). The idea of reading the solution from a table is
 Russell's (ivLam). What it does, step by step:
 
 | step | zero revolutions | M ≥ 1 |

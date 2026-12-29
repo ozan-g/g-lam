@@ -61,8 +61,9 @@ cmake --install build --prefix /your/prefix
 ```
 
 ```cmake
-find_package(glam 2.0 CONFIG REQUIRED)
-target_link_libraries(your_target PRIVATE glam::glam)     # header-only C++ API
+find_package(glam 2.1.1 CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE glam::tables)   # C++ API with the solution tables (fastest; adds 8 MB)
+target_link_libraries(your_target PRIVATE glam::glam)     # or: C++ API, headers only
 target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 ```
 
@@ -70,10 +71,13 @@ target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.1.0)
+FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.1.1)
 FetchContent_MakeAvailable(glam)
-target_link_libraries(your_target PRIVATE glam::glam)
+target_link_libraries(your_target PRIVATE glam::tables)
 ```
+
+`glam::tables` is a static library with the definition `GLAM_USE_TABLES`. The code you write is the same; `glam::uses_tables()` tells whether
+the tables are in use. Link it to every part of a program that includes the headers, or to none: all files must agree on `GLAM_USE_TABLES`.
 
 When g-lam is a subproject, its tests and examples are not built.
 
@@ -82,7 +86,7 @@ When g-lam is a subproject, its tests and examples are not built.
 | option | default | meaning |
 |---|---|---|
 | `GLAM_BUILD_C_LIBRARY` | ON | build `libglam` (C API) |
-| `GLAM_DIRECT` | ON | build the table-only solver of 2.1 into `libglam` ([version_2_1.md](version_2_1.md)); adds about 8 MB. Used with GCC or Clang on Linux and macOS, ignored elsewhere |
+| `GLAM_DIRECT` | ON | build the tables of 2.1 into `libglam` and `glam::tables` ([version_2_1.md](version_2_1.md)); adds about 8 MB |
 | `GLAM_BUILD_TESTS` | ON at top level | unit tests (`ctest`) |
 | `GLAM_BUILD_EXAMPLES` | ON at top level | C and C++ examples |
 | `GLAM_INSTALL` | ON at top level | install rules, `glamConfig.cmake`, `glam.pc` |
@@ -92,7 +96,7 @@ A `glam.pc` file is installed for pkg-config users.
 
 ## C++ without CMake
 
-g-lam is header-only for C++:
+Headers only:
 
 ```bash
 c++ -std=c++17 -O2 -Ipath/to/g-lam/include your_code.cpp -pthread
@@ -100,14 +104,25 @@ c++ -std=c++17 -O2 -Ipath/to/g-lam/include your_code.cpp -pthread
 
 `-pthread` is only needed if you use `glam::solve_batch`.
 
+With the tables, compile three more files once and define `GLAM_USE_TABLES` for your own (GCC or Clang; on ARM leave out `-mavx2 -mfma`;
+with Microsoft's compiler use CMake):
+
+```bash
+G=path/to/g-lam
+c++ -std=c++17 -O2 -ffp-contract=off -mavx2 -mfma -DGLAM_TABLE_DIR="\"$G/src/direct\"" -c $G/src/glam_direct.cpp $G/src/glam_isa.cpp
+c++ -std=c++17 -O2 -DGLAM_USE_TABLES -I$G/include your_code.cpp $G/src/glam_tables.cpp glam_direct.o glam_isa.o -pthread
+```
+
+`-mavx2 -mfma` is for those two files only: they run after a check of the processor, so the program still works on older ones.
+
 **Compiler flags:**
 - **Do not use `-ffast-math` or `-Ofast`.** g-lam's cancellation-free formulas need IEEE
   arithmetic, and those flags allow the compiler to undo them. The headers stop the build with
   an `#error` if `__FAST_MATH__` is defined. You can override this with `GLAM_ALLOW_FAST_MATH`,
   but nothing is validated under that override.
 - `-O2` or `-O3` are both fine.
-- **On x86-64, use `-march=native` or `-mavx2 -mfma`.** The fast kernel needs AVX2 and FMA; without them
-  C++ code uses the slower scalar solver. The C library and the Python package choose at run time. ARM
+- **On x86-64, headers only: use `-march=native` or `-mavx2 -mfma`.** The fast kernel needs AVX2 and FMA; without them
+  C++ code uses the slower scalar solver. With the tables, and in the C library, Python and MATLAB, the choice is made at run time. ARM
   needs no flag.
 - **GCC: add `-ffp-contract=off`** if batch and single results must agree to the last bit. The C library
   is built with it. Accuracy is the same either way.
@@ -120,6 +135,8 @@ c++ -std=c++17 -O2 -Ipath/to/g-lam/include your_code.cpp -pthread
 >> glam_test       % runs the interface tests, including 3,248 high-precision reference cases
 >> [v1, v2] = glam_solve([5000; 10000; 2100], [-14600; 2500; 7000], 3600, 398600)
 ```
+
+`glam_build` includes the tables; `glam_mex('tables')` returns true when they are in use. `glam_build('notables')` leaves them out.
 
 For MATLAB, set up a supported compiler first with `mex -setup C++`. Add the `matlab` folder to
 your path with `addpath` to use g-lam from anywhere.

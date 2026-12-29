@@ -8,6 +8,7 @@ name: Windows accuracy (2.6 M)
 # The data git does not hold comes from the release "val-data" of this repository
 # (tools/make_val_data.sh) and is checked file by file against data/val.SHA256SUMS before the run.
 # Started by hand only (Actions tab -> Run workflow).
+# The job "library" grades the C library that Windows users get, tables included, as validation/v21/run.sh does on the Mac.
 on:
   workflow_dispatch:
 
@@ -74,3 +75,59 @@ jobs:
           name: windows-accuracy-results
           path: g-lam-results-*.zip
           retention-days: 90
+
+  library:
+    name: C library with its tables (${{ matrix.name }})
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: msvc,     args: "" }
+          - { name: clang-cl, args: "-T ClangCL" }
+          - { name: gcc,      args: "-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S validation/v21 -B b -DCMAKE_BUILD_TYPE=Release ${{ matrix.args }}
+          cmake --build b --config Release --parallel
+          ls -l b/bin
+      - name: Unit tests, and that the tables are in use
+        shell: bash
+        run: ctest --test-dir b -C Release --output-on-failure
+      - name: Download the 2.6 M problems
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download val-data --pattern val-data.tar --dir "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:SystemRoot\System32\tar.exe" -xf "$env:RUNNER_TEMP\val-data.tar" -C .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Every reference set (fails on any error, any wrong existence, any bit different between the calls)
+        shell: bash
+        run: |
+          grep '  data/val/' data/val.SHA256SUMS | sha256sum -c --quiet
+          for f in data/*.ref.bin data/val/*.ref.bin data/scenarios/*.ref.bin; do [ -f "${f%.ref.bin}.cond.bin" ] && echo "${f%.ref.bin}"; done > sets.txt
+          wc -l < sets.txt
+          r=0; xargs -P "$(nproc)" -n 1 b/bin/accuracy.exe < sets.txt > unsorted.txt || r=1
+          sort unsorted.txt | tr -d '\r' > accuracy_${{ matrix.name }}.txt; cat accuracy_${{ matrix.name }}.txt
+          [ "$(wc -l < accuracy_${{ matrix.name }}.txt)" = "$(wc -l < sets.txt)" ] || r=1
+          xargs -P "$(nproc)" -n 12 b/bin/headers.exe < sets.txt || r=1   # the C++ headers with the tables: the same bits
+          exit $r
+      - name: Rough speed, tables off (A) against on (B); a shared machine, not a measurement to quote
+        if: always()
+        shell: bash
+        run: |
+          L=b/bin; A=$(ls $L/*glam_plain.dll); B=$(ls $L/*glam.dll)
+          $L/timing.exe 60 "$A" "$B" data/acc_main.bin data/acc_mrev1.bin data/acc_mrev5.bin | tee timing_${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library-${{ matrix.name }}
+          path: |
+            accuracy_*.txt
+            timing_*.txt

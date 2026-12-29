@@ -47,7 +47,7 @@ extern "C" {
 #define GLAM_SHORT_PERIOD (-1)
 #define GLAM_LONG_PERIOD 1
 
-/* e.g. "2.1.0" */
+/* e.g. "2.1.1" */
 GLAM_API const char* glam_version(void);
 /* Human-readable description of a status code. */
 GLAM_API const char* glam_status_string(int status);

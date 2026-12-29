@@ -258,6 +258,6 @@ grids, use the ordinary batch call.
 
 - **Speed against other solvers on anything but one Apple M2.** On x86-64 only g-lam 1.0 and 2.0 were compared, on shared cloud
   machines (§3). No timing with MSVC. The 8-lane AVX-512 code is off by default (`GLAM_ENABLE_AVX512`) and has never been run.
-- **The 2.6 million problems on Windows** were run with 1.0 only. The ablation study and the survey of Python solvers
+- **The 2.6 million problems on Windows** were not run with 2.0 (with code before 1.0 and with 2.1.1: `results/windows_github/`). The ablation study and the survey of Python solvers
   were not repeated either ([code_versions.md](code_versions.md)).
 - **Independent validation.** Still none.

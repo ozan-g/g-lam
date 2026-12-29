@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ozan Güven. Original author of g-lam: https://github.com/ozan-g/g-lam
 // g-lam MEX gateway (MATLAB and GNU Octave).
-// Build: MATLAB  >> glam_build            (or: mex -O CXXFLAGS="$CXXFLAGS -std=c++17" -I../include glam_mex.cpp)
-//        Octave  >> mkoctfile --mex -O -I../include glam_mex.cpp
+// Build: >> glam_build                    in MATLAB and Octave, with the tables
+//        mex -O CXXFLAGS="$CXXFLAGS -std=c++17" -I../include glam_mex.cpp    MATLAB, this file alone, without them
+//        mkoctfile --mex -O -I../include glam_mex.cpp                        Octave, the same
 // Usage (see the glam_*.m wrappers):
 //   [v1, v2, status]            = glam_mex('solve', r1, r2, tof, mu, M, branch, retrograde)
 //   [v1, v2, M, branch, status] = glam_mex('solve_all', r1, r2, tof, mu, Mmax, retrograde)
@@ -10,6 +11,7 @@
 //   m                           = glam_mex('max_revolutions', r1, r2, tof, mu, retrograde)
 //   t                           = glam_mex('minimum_tof', r1, r2, 1, mu, M, retrograde)
 //   s                           = glam_mex('status_string', code)
+//   t                           = glam_mex('tables')     true: solutions are read from tables (built by glam_build)
 // r1, r2: 3 x n (or n x 3 when n ~= 3); tof: 1 x n. Several problems are solved per call.
 // status: 0 solved, 1 no solution for this M, 2 invalid input, 3 degenerate geometry, 4 not converged.
 #include "mex.h"
@@ -68,6 +70,7 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     mxGetString(prhs[0], cmdbuf, sizeof cmdbuf);
     const std::string cmd = cmdbuf;
     if (cmd == "version") { plhs[0] = mxCreateString(glam::version()); return; }
+    if (cmd == "tables") { plhs[0] = mxCreateLogicalScalar(glam::uses_tables()); return; }
     if (cmd == "status_string") {
         if (nrhs < 2) mexErrMsgIdAndTxt("glam:usage", "status_string needs a code");
         const int c = integer(prhs[1], "code");
@@ -94,8 +97,11 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
         mxArray* o2 = mxCreateDoubleMatrix(3, n, mxREAL);
         mxArray* os = mxCreateDoubleMatrix(1, n, mxREAL);
         double *v1 = mxGetPr(plhs[0]), *v2 = mxGetPr(o2), *st = mxGetPr(os);
+        const std::vector<double> tof = tof1 ? std::vector<double>(n, tofp[0]) : std::vector<double>(tofp, tofp + n);
+        std::vector<glam::Status> status(n);
+        glam::solve_batch(n, r1.data(), r2.data(), tof.data(), mu, o, v1, v2, status.data(), 1);  // the bits of glam::solve
         for (size_t i = 0; i < n; ++i) {
-            const glam::Status k = glam::solve(&r1[3 * i], &r2[3 * i], tof1 ? tofp[0] : tofp[i], mu, o, v1 + 3 * i, v2 + 3 * i);
+            const glam::Status k = status[i];
             if (k != glam::Status::ok) for (int q = 0; q < 3; ++q) v1[3 * i + q] = v2[3 * i + q] = mxGetNaN();
             st[i] = (double)(int)k;
         }

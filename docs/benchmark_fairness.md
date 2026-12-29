@@ -100,8 +100,8 @@ implementations.
 
 | solver | precomputed data |
 |---|---|
-| g-lam 2.1, C library and Python | 8.8 MB library file, nearly all of it tables; 0.7 MB more in memory per revolution count used often, at most 32 of them |
-| g-lam, C++ headers and MATLAB | about 0.1 MB of starting guesses, compiled in |
+| g-lam 2.1 with the tables | 8.8 MB library file, nearly all of it tables; 0.7 MB more in memory per revolution count used often, at most 32 of them |
+| g-lam, C++ headers without the tables | about 0.1 MB of starting guesses, compiled in |
 | ivLam1 (hi-res, zero-rev only) | 68 MB, loaded from disk |
 | ivLam1 (0–10 revolutions) | 930 MB |
 | ivLam2 | 1.0 MB coefficient file |
@@ -140,6 +140,6 @@ no answer, on accuracy samples of the same distributions:
 ## 8. Not yet done [O]
 
 - **Intel and AMD processors.** No comparison with other solvers was timed there. The order could differ.
-- **Windows timings.** The scripts in `windows/` repeat the campaign on a Windows PC; they have not been run on a quiet one. Accuracy there has been checked for 1.0 (`results/windows_github/`).
+- **Windows timings.** The scripts in `windows/` repeat the campaign on a Windows PC; they have not been run on a quiet one. Accuracy there has been checked for 2.1.1 (`results/windows_github/`).
 - **Batch functions** of the other solvers, and Fastlambert's AVX-512 mode, which its author recommends.
 - **ivLam built with Intel Fortran, and ivLam1 with several revolutions** (needs its 930 MB tables).

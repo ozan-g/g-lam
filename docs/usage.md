@@ -195,4 +195,4 @@ t = glam_minimum_tof(r1, r2, 2, mu);
 ```
 
 Build with `glam_build`, test with `glam_test`. The tests pass in GNU Octave 10.3, both
-locally and in CI. The MEX source is standard, but it has not been run in MATLAB itself.
+locally and in CI (Linux). The MEX source is standard, but it has not been run in MATLAB itself.

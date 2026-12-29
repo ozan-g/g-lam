@@ -69,9 +69,9 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 | gap | status |
 |---|---|
 | **No independent validation yet.** Every result in this repository was produced by the author, with the author's test sets, references and wrappers. | No one else has reproduced them yet. `docs/independent_validation.md` is written for whoever does, with the command that checks each claim. |
-| **Timing on x86-64 and Windows.** Other solvers were timed against g-lam on one Apple M2 core only. On x86-64 Linux, 2.0 was timed against 1.0, on three shared cloud machines ([version_2.md](version_2.md) §3). | Accuracy on Windows x86-64 is measured for 1.0: 2.73 M problems on GitHub Actions (AMD EPYC), GCC 16.2 and Clang 23, 0 errors beyond 10κ outside the ill-posed mrev_tight (`results/windows_github/`). Timing on Windows is not: the scripts in `windows/` run the campaign on any quiet Windows PC. Speed ratios may differ on other microarchitectures. |
+| **Timing on x86-64 and Windows.** Other solvers were timed against g-lam on one Apple M2 core only. On x86-64 Linux, 2.0 was timed against 1.0, on three shared cloud machines ([version_2.md](version_2.md) §3). | Accuracy on Windows x86-64 is measured for 2.1.1: all 58 reference sets, with Microsoft's compiler, Clang and GCC, no failure (`results/windows_github/`). Timing on Windows is not: the scripts in `windows/` run the campaign on any quiet Windows PC. Speed ratios may differ on other microarchitectures. |
 | **Other platforms.** Linux on ARM (e.g. Graviton, Ampere) has not been tested, and the AVX-512 code has never been run. Intel Macs have had only the Python tests and a short accuracy check, when the release wheel is built. | The unit tests and the accuracy check are portable C++ and Python. Results may differ there by a few ulps (different libm, FMA contraction); no failures are expected but none have been measured. |
-| **MATLAB itself.** The MEX interface is tested in GNU Octave (locally and in CI). | Not yet run in MATLAB. The source is standard MEX C API. |
+| **MATLAB itself.** The MEX interface is tested in GNU Octave (on macOS, and in CI on Linux). | Not yet run in MATLAB, nor in Octave on Windows; `glam_build` falls back to a build without the tables if they cannot be compiled. The source is standard MEX C API. |
 | **Fortran competitors compiled with gfortran only.** ivLam was designed with Intel Fortran. | ivLam with Intel ifx is untested. Its speed relative to g-lam may change. |
 | **Arora–Russell (2013)** is benchmarked through the Fortran Astrodynamics Toolkit port, not the authors' code. | That code is not public. Its errors may come from the port. |
 | **Real-world scenarios** use approximate published orbital elements and JPL's approximate planetary ephemeris, with randomised phases where an epoch is not essential. The LEO/GEO populations are synthetic. | Geometry is representative; these are not reconstructions of flown missions. |
@@ -82,7 +82,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 | gap | status |
 |---|---|
-| **Parts of the 1.0 campaign not repeated since:** the survey of Python solvers, and Windows accuracy on the 2.6 M problems. | Everything else has been ([code_versions.md](code_versions.md)). |
+| **Parts of the 1.0 campaign not repeated since:** the survey of Python solvers. | Everything else has been ([code_versions.md](code_versions.md)). |
 | **Running an x86-64 build on Apple Silicon** can give wrong derivatives. | This is not a fault of g-lam. Apple's Rosetta translation gets some AVX sequences wrong: the derivative tests failed there until harmless jumps were inserted between instructions, and the same code passes natively on ARM. C++ programs compiled for x86-64 with AVX and run under Rosetta may therefore return wrong derivatives, in 1.0 too. The C library and Python package compute derivatives without AVX. On Apple Silicon, build for ARM. |
 | **Fastlambert's vector mode** has not been compared. | It needs AVX-512 on Linux. |
 | **McElreath's method was tested through lamberthub's Python version**, ported to C++. The authors' own MATLAB code was not run. | Its failure counts may not represent the authors' code ([benchmark_fairness.md](benchmark_fairness.md) §3). |
@@ -94,7 +94,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 |---|---|
 | **The direct solver has been timed on one computer,** an Apple M2. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
 | **Batch speed was not compared with other solvers.** | EXCALI, ConfluentContour, ivLam and Fastlambert have batch modes; only single calls were compared ([results_v2_1.md](results_v2_1.md)). |
-| **GCC builds were not timed again.** | That comparison is of 2.0, whose kernel the C++ headers and MATLAB still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
+| **GCC builds were not timed again.** | That comparison is of 2.0, whose kernel the C++ headers without the tables still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
 | **`solve` and `sensitivities` take different paths in the C library and Python.** | Their velocities can differ in the last digits. The derivatives, and the velocities returned with them, are those of 2.0. |
 | **9 of the 200,000 problems in the timing set `nearsame` have a flight time of 0,** from cancellation in the generator. | Every solver refuses them at once. The effect on a mean over 200,000 problems is below 0.01%. The accuracy sets have none. |
 
@@ -103,7 +103,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 - **No fast-math.** The headers refuse to compile under `-ffast-math`/`-Ofast`
   (`__FAST_MATH__`). Those flags would undo the cancellation-free formulas. MSVC `/fp:fast` is
   not detected; do not use it.
-- **Batch = single, bit for bit,** in the C library, Python and MATLAB. In header-only C++ compiled by GCC
+- **Batch = single, bit for bit,** in the C library, Python, MATLAB and C++ with the tables. In header-only C++ compiled by GCC
   it needs `-ffp-contract=off`; by default GCC changed the last digit on 96 of 1.16 million problems
   (by at most 5e-16; `results/v2/gcc_accuracy.txt`).
 - **Revolutions.**
@@ -138,10 +138,10 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 Reported so that nobody has to find them.
 
-**The C library and Python (2.1).** The list is in [results_v2_1.md](results_v2_1.md) §3, written from the measurements: one timing set, on which the faster solver leaves 69% of the problems unsolved, and the sets
+**With the tables (2.1).** The list is in [results_v2_1.md](results_v2_1.md) §3, written from the measurements: one timing set, on which the faster solver leaves 69% of the problems unsolved, and the sets
 on which another solver has the smaller largest or median error, all at rounding level.
 
-**The C++ headers and MATLAB (2.0 solver)** are slower than the C library, by about half without revolutions; next to the other solvers they are the second column of [results_v2_1.md](results_v2_1.md) §1.
+**The C++ headers without the tables (2.0 solver)** are slower than the C library, by about half without revolutions; next to the other solvers they are the second column of [results_v2_1.md](results_v2_1.md) §1.
 Accuracy: [results_v2.md](results_v2.md) §4.
 
 **Everywhere:**
@@ -149,6 +149,6 @@ Accuracy: [results_v2.md](results_v2.md) §4.
 | case | better solver | margin |
 |---|---|---|
 | Derivatives on well-conditioned problems (measured with 1.0) | ivLam2 (Russell 2022) | On 212 of 1,736 near-singular-family problems that both solve, ivLam2's J is more than 2× more accurate. g-lam's J error is at most 2.4e-15 on those, its H error at most 4e-13. ivLam2 by design declines chords c/R ≲ 1e-3, which g-lam solves (`docs/sensitivities.md`). |
-| Memory | nearly all | g-lam 2.1's library is 8.8 MB, ivLam2's table 1 MB; most solvers need none. The C++ headers need about 0.1 MB. |
+| Memory | nearly all | g-lam 2.1's library is 8.8 MB, ivLam2's table 1 MB; most solvers need none. The C++ headers without the tables need about 0.1 MB. |
 | Robustness on the 2.6 million constructed problems | tied with EXCALI | Neither has an error beyond max(1e-8, 10κ). EXCALI does have errors above 1e-8, up to 1.2e-4, on near-singular problems. |
 | Batches, above all on AVX-512 servers | unknown | Not compared. Fastlambert has a mode for them; g-lam's is untested there. |

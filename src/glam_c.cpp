@@ -12,12 +12,9 @@
 #include <vector>
 
 #include "../include/glam/lambert.hpp"
+#include "glam_cpu.hpp"
 #include "glam_direct.hpp"
 #include "glam_isa.hpp"
-
-#if (defined(__x86_64__) || defined(_M_X64)) && defined(_MSC_VER)
-#include <intrin.h>
-#endif
 
 namespace {
 
@@ -29,27 +26,6 @@ glam::Options opts(int retro, int M, int branch) {
     return o;
 }
 
-// Whether this processor (and operating system) can run glam_isa.cpp.
-bool isa_supported() {
-    if (!glam::kernel::isa_built()) return false;
-#if defined(__x86_64__) || defined(_M_X64)
-#if defined(_MSC_VER) && !defined(__clang__)
-    int r[4];
-    __cpuid(r, 0);
-    if (r[0] < 7) return false;
-    __cpuidex(r, 1, 0);
-    const bool fma = r[2] >> 12 & 1, osxsave = r[2] >> 27 & 1;
-    if (!fma || !osxsave || (_xgetbv(0) & 6) != 6) return false;
-    __cpuidex(r, 7, 0);
-    return r[1] >> 5 & 1;
-#else
-    __builtin_cpu_init();
-    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
-#endif
-#else
-    return true;
-#endif
-}
 const bool kIsa = isa_supported();
 const bool kDirect = kIsa && glam::kernel::direct_init();  // the tables of glam_direct.cpp are built in and usable
 const glam::detail::KernelFn kOne = kDirect ? glam::kernel::direct_one : glam::kernel::isa_one;

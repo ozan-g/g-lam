@@ -157,13 +157,15 @@ build)
     cxx $c -DGLAM_STATIC -c "$R/src/bench/bench_threads.cpp" -o bench_threads.o
     cxx $c -DGLAM_STATIC -c "$R/src/bench/sens_grade.cpp" -o sens_grade.o
     cxx $c -DGLAM_STATIC -c "$R/src/glam_c.cpp" -o glam_c.o
+    cxx $c -ffp-contract=off -mavx2 -mfma -c "$R/src/glam_isa.cpp" -o glam_isa.o
+    cxx $c -ffp-contract=off -mavx2 -mfma -DGLAM_TABLE_DIR="\"$R/src/direct\"" -c "$R/src/glam_direct.cpp" -o glam_direct.o
     # linking: GCC's driver for both builds (one C++ runtime, libstdc++, and GCC's Fortran runtime)
     g++ bench_same.o kernels.o $FOBJ $FLIBS -o "$B/same_$c.exe"
     g++ bench_same1.o kernels.o "$F/iv1/ivlam1.o" "$F/iv1/fwrap_ivlam1.o" $FLIBS -o "$B/same1_$c.exe"
     g++ bench_survey.o survey_kernels.o kernels.o $FOBJ $SOBJ $FLIBS -o "$B/survey_$c.exe"
     g++ bench_sens.o $FOBJ $FLIBS -o "$B/sens_$c.exe"
-    g++ bench_threads.o glam_c.o -o "$B/threads_$c.exe"
-    g++ sens_grade.o glam_c.o -o "$B/sens_grade_$c.exe"
+    g++ bench_threads.o glam_c.o glam_isa.o glam_direct.o -o "$B/threads_$c.exe"
+    g++ sens_grade.o glam_c.o glam_isa.o glam_direct.o -o "$B/sens_grade_$c.exe"
   done
   cd "$B"
   g++ -std=gnu++20 -O3 -march=native "$R/src/bench/sens_dump_ivlam.cpp" $FOBJ $FLIBS -o sens_dump_ivlam.exe

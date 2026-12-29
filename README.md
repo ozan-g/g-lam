@@ -16,9 +16,9 @@ v1, v2 = geelam.solve([5000, 10000, 2100], [-14600, 2500, 7000], tof=3600, mu=39
 
 ![g-lam 2.1 at a glance](docs/figures/at_a_glance.png)
 
-**New in 2.1:** the C library and the Python package read the answer directly from a table instead of iterating. On an Apple M2, against 2.0, that is
-30–50% fewer CPU cycles per call and 1.5–2.7 times the batch throughput: [docs/version_2_1.md](docs/version_2_1.md). The C++ headers and the
-MATLAB interface still use the 2.0 solver.
+**New in 2.1:** g-lam reads the answer directly from a table instead of iterating: in C, C++, Python and MATLAB/Octave, on Linux, macOS and Windows.
+On an Apple M2, against 2.0, that is 30–50% fewer CPU cycles per call and 1.5–2.7 times the batch throughput:
+[docs/version_2_1.md](docs/version_2_1.md). In C++ the tables come with one line of CMake; without it the headers work alone, at the speed of 2.0.
 
 ## What g-lam is, and what it is not
 
@@ -34,8 +34,8 @@ single conic arc. It covers:
 **How it compares.** Version 2.1 was compared with 13 other solvers in one run, on the same inputs ([docs/results_v2_1.md](docs/results_v2_1.md));
 how they were chosen: [docs/solver_survey.md](docs/solver_survey.md). Everything was timed on one Apple M2 core, one problem per call.
 - **Speed.** Through the C library it is the fastest of the solvers that solve the whole set, on all 14 timing sets. The next fastest takes 1.7–2.5 times as long
-  without complete revolutions. With them, for both solutions, EXCALI takes 3.6–3.7 times as long, or 1.7 times if g-lam too is called once per solution. The C++ headers are
-  slower than the library but keep the lead, by at least 1.1 times. With nearly coincident endpoints ivLam1 returns slightly sooner, but it leaves 69% of the problems unsolved.
+  without complete revolutions. With them, for both solutions, EXCALI takes 3.6–3.7 times as long, or 1.7 times if g-lam too is called once per solution. The C++ headers
+  without the tables are slower but keep the lead, by at least 1.1 times. With nearly coincident endpoints ivLam1 returns slightly sooner, but it leaves 69% of the problems unsolved.
 - **Accuracy.** It is the only solver tested with no error above 1e-8 on any set, including 2.6 million problems constructed from known
   orbits. It has the smallest largest error on 46 of 57 sets and the smallest median error on 42; the differences on the others are at rounding level.
 - **Robustness.** Counting only errors that rounding of the inputs cannot explain, EXCALI (Abdelkhalik lab, 2026) is level with it on the 2.6 million problems:
@@ -51,8 +51,8 @@ Where another solver is better: [docs/limitations.md](docs/limitations.md) §5.
 - flight-qualified software.
 
 It has been compared for speed with other solvers on one CPU so far (Apple M2). On x86-64, 2.0 was timed
-only against 1.0: 11–39% less time per call. The accuracy of version 1.0 has also been checked on
-x86-64 Windows: the same 2.73 M problems, with GCC and Clang ([results/windows_github](results/windows_github/README.md)).
+only against 1.0: 11–39% less time per call. The accuracy of 2.1.1 has also been checked on x86-64 Windows, on the
+same reference sets, with Microsoft's compiler, Clang and GCC ([results/windows_github](results/windows_github/README.md)).
 
 ## Install
 
@@ -64,8 +64,8 @@ python -m pip install .                 # Python package (needs a C++17 compiler
 - **Python:** `import geelam`. The distribution is called `g-lam`; the import name is `geelam`
   because `glam` on PyPI is an unrelated package.
 
-- **C++:** header-only, `#include <glam/lambert.hpp>`. With CMake: `find_package(glam)` →
-  `glam::glam`.
+- **C++:** `#include <glam/lambert.hpp>`. With CMake: `find_package(glam)`, then link `glam::tables`
+  (the solver with its tables, fastest) or `glam::glam` (headers only).
 - **C:** shared library `glam::glam_c`, header `glam/glam_c.h`.
 - **MATLAB / GNU Octave:** `cd matlab; glam_build`.
 
@@ -116,7 +116,7 @@ transfer optimisation with the exact derivatives.
 
 Version 2.1, C library, on one Apple M2 core. Every set and solver: [docs/results_v2_1.md](docs/results_v2_1.md); raw results: [results/v21/](results/v21).
 
-| | g-lam 2.1 | g-lam 2.0 (C++ headers today) | best other solver |
+| | g-lam 2.1 | g-lam 2.0 (today: C++ headers without the tables) | best other solver |
 |---|---|---|---|
 | zero-rev, typical problems, ns per solve | **59** | 89 | ivLam1 115 (68 MB table), EXCALI 130, Izzo 146 |
 | Earth–Mars porkchop, ns per solve | **52** | 77 | ivLam1 88, EXCALI 109, Izzo 135 |
@@ -175,11 +175,16 @@ To reproduce the full benchmark, see [docs/reproducing.md](docs/reproducing.md).
 
 ## Status
 
-Version 2.1.0, released on 29 December 2026. CI tests every push on:
+Version 2.1.1. CI tests every push on:
 - Linux (GCC, Clang), macOS and Windows (MSVC);
 - Python 3.9 and 3.13 (Linux), 3.12 (macOS, Windows);
-- GNU Octave;
+- GNU Octave (Linux);
 - address, undefined-behaviour and thread sanitizers.
+
+**Made with AI assistance.** g-lam was built by me, Ozan Güven, with extensive help from Anthropic's Claude in the code, tests, benchmarks
+and documentation. I try to be as careful and correct as I can: answers are checked against high-precision references, the tests run on every
+change, and the bugs and limits I know of are written down. Even so, nothing here asks to be taken on trust: the
+[validator](docs/independent_validation.md) shares no code or formulation with the solver, and the commands above run it.
 
 **Not yet independently validated:** every result here was produced by the author. Checking it
 is welcome; [docs/independent_validation.md](docs/independent_validation.md) shows how.

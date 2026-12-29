@@ -1,8 +1,8 @@
 # What is new in g-lam 2.1
 
-Version 2.1 adds a second solver to the C library, and so to the Python package. It reads the answer from a table to full
-accuracy, where 2.0 reads a guess and then iterates. Nothing was removed and no interface changed. The header-only C++ library
-and the MATLAB interface are those of 2.0.
+Version 2.1 adds a second solver. It reads the answer from a table to full accuracy, where 2.0 reads a guess and then iterates.
+Nothing was removed and no interface changed. Version 2.1.0 had it in the C library and the Python package, on Linux and macOS.
+Since 2.1.1 it is also in Windows builds with any compiler, in C++ (link `glam::tables`; [install.md](install.md)) and in the MATLAB/Octave interface.
 
 | | 2.0 | 2.1 |
 |---|---|---|
@@ -18,6 +18,16 @@ and the MATLAB interface are those of 2.0.
 
 100 cycles take about 29 ns. One Apple M2 core, Clang, through the public C functions, called the same way for both versions: `validation/v21/timing.cpp`, all sets in
 [`results/v21/timing_m2.txt`](../results/v21/timing_m2.txt).
+
+**C++ and MATLAB** gain as much. Nanoseconds per problem, same computer, one thread ([`results/v21/interfaces_m2.txt`](../results/v21/interfaces_m2.txt)):
+
+| | without the tables | with them |
+|---|---|---|
+| `glam::solve`, zero revolutions / M = 1 | 88 / 175 | **58 / 73** |
+| `glam::solve_batch`, zero revolutions / M = 1 | 36 / 68 | **25 / 25** |
+| `glam_solve` in Octave, 200,000 problems in one call, zero revolutions / M = 1 | 120 / 285 | **32 / 35** |
+
+The Octave row compares with 2.1.0, which also solved the problems of a call one by one; they now go through the batch solver.
 
 New calls:
 - **One batch, different settings per problem.** `glam_solve_rows`; in Python `mu`, `M`, `branch` and `retrograde` of `geelam.solve` may be arrays.
@@ -38,10 +48,9 @@ table and corrects the guess twice with the time equation. The direct solver nev
 - **Velocities** are linear in x and y = √(σ² + λ²x²), so their coefficients are prepared while x is being looked up.
 
 **Where the tables stop**, the 2.0 solver takes over: |λ| above about 0.985 with M ≥ 1 (endpoints close together), within a relative 1e-5 of the
-minimum time, and extreme flight times. Also for `plane_normal`, for the derivatives, on processors without AVX2 and FMA, and on Windows, where the
-tables are not built in. The answers are as good there; only the speed is that of 2.0.
+minimum time, and extreme flight times. Also for `plane_normal`, for the derivatives, and on x86-64 processors without AVX2 and FMA. The answers are as good there; only the speed is that of 2.0.
 
-A problem gives the same bits alone, in any batch, with any number of threads, and through any of the calls.
+A problem gives the same bits alone, in any batch, with any number of threads, and through any of the calls, in C and in C++.
 
 ## 2. Accuracy
 
@@ -58,6 +67,8 @@ Further checks:
 - The tables against 80-bit arithmetic at 0.78 million random points: x within 7.2e-16, T_min within 4.5e-16 relative
   ([`results/v21/tables.txt`](../results/v21/tables.txt), `validation/v21/tables.cpp`).
 - Address, undefined-behaviour and thread sanitizers.
+- C++ with the tables against the C library on all 58 sets: the same bits (`validation/v21/headers.cpp`).
+- Windows, with Microsoft's compiler, Clang and GCC: the same 58 sets, no failure ([`results/windows_github/`](../results/windows_github/README.md)).
 
 **Next to other solvers:** [results_v2_1.md](results_v2_1.md).
 

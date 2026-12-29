@@ -1,0 +1,4 @@
+set             M | A single    batch     rows     both both bat | B single    batch     rows     both both bat
+acc_main        0 |    219.0     77.0    213.0        -        - |    135.5     48.1     52.1        -        -
+acc_mrev1       1 |    391.4    139.6    385.7    389.6    384.4 |    151.3     56.2     61.4     85.9     39.2
+acc_mrev5       5 |    373.6    136.6    369.6    370.2    364.2 |    151.6     56.7     54.9     86.6     40.0

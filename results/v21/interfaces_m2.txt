@@ -1,0 +1,19 @@
+Apple M2, Clang -O3, one thread, best of the repeats, 29 December 2026. C++ headers: validation/v21/headers_timing.cpp
+data/time_main.bin     M 0  tables off  single   87.6 ns  batch   36.2 ns
+data/acc_mrev1.bin     M 1  tables off  single  174.6 ns  batch   67.8 ns
+data/acc_mrev5.bin     M 5  tables off  single  161.0 ns  batch   67.8 ns
+data/time_main.bin     M 0  tables on   single   57.9 ns  batch   24.7 ns
+data/acc_mrev1.bin     M 1  tables on   single   72.8 ns  batch   24.6 ns
+data/acc_mrev5.bin     M 5  tables on   single   74.1 ns  batch   24.6 ns
+data/time_main.bin     M 0  tables off  single   88.6 ns  batch   36.2 ns
+data/acc_mrev1.bin     M 1  tables off  single  174.6 ns  batch   67.8 ns
+data/acc_mrev5.bin     M 5  tables off  single  161.0 ns  batch   67.9 ns
+data/time_main.bin     M 0  tables on   single   58.0 ns  batch   24.8 ns
+data/acc_mrev1.bin     M 1  tables on   single   74.4 ns  batch   24.5 ns
+data/acc_mrev5.bin     M 5  tables on   single   75.4 ns  batch   24.6 ns
+
+GNU Octave 10.3, glam_mex('solve') on 200,000 random problems in one call (as 3xn matrices), per problem
+tables off  M=0 120 ns per solve, 200000 solved
+tables off  M=1 285 ns per solve, 170667 solved
+tables on  M=0 32 ns per solve, 200000 solved
+tables on  M=1 35 ns per solve, 170667 solved

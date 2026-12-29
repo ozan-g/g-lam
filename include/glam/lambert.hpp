@@ -51,6 +51,21 @@
 
 namespace glam {
 
+#ifdef GLAM_USE_TABLES
+// The table solver of src/glam_tables.cpp (CMake target glam::tables), chosen for the processor when the program starts. Every
+// file of a program must agree on GLAM_USE_TABLES. one is null on processors without AVX2 and FMA, and until the program's
+// static objects are initialised: the solver of these headers then does the work.
+namespace kernel {
+struct TableSolver {
+    void (*one)(const Job&, std::size_t, std::size_t);
+    void (*batch)(const Job&, std::size_t, std::size_t);
+    int (*pair)(const Job&, double*);  // both solutions for M >= 1; null without the tables
+    bool tables;
+};
+extern const TableSolver table_solver;
+}  // namespace kernel
+#endif
+
 using Vec3 = std::array<double, 3>;
 
 enum class Status : int {
@@ -304,6 +319,9 @@ constexpr KernelFn kNativeBatch = nullptr;
 // Pointer form (no allocation): v1, v2 receive 3 doubles each when the status is ok.
 inline Status solve(const double r1[3], const double r2[3], double tof, double mu, const Options& opt,
                     double v1[3], double v2[3]) noexcept {
+#ifdef GLAM_USE_TABLES
+    if (kernel::table_solver.one) return detail::solve_with(kernel::table_solver.one, r1, r2, tof, mu, opt, v1, v2);
+#endif
 #ifdef GLAM_KERNEL
     return detail::solve_with(detail::native_one, r1, r2, tof, mu, opt, v1, v2);
 #else
@@ -373,6 +391,39 @@ inline SolutionSet solve_all(const Vec3& r1, const Vec3& r2, double tof, double 
     api_detail::Scaled sc;
     out.status = api_detail::prepare(r1.data(), r2.data(), tof, mu, max_revs < 0 ? -1 : 0, sc, plane_normal.data());
     if (out.status != Status::ok) return out;
+#ifdef GLAM_USE_TABLES
+    if (kernel::table_solver.one) {  // the bits of solve()
+        Options q;
+        q.direction = dir;
+        q.plane_normal = plane_normal;
+        for (int M = 0;; ++M) {
+            Result w[2];
+            q.revolutions = M;
+            int st = -1;
+            if (M && kernel::table_solver.pair && detail::kernel_options_ok(mu, q)) {
+                double v[12];
+                st = kernel::table_solver.pair(detail::make_job(r1.data(), r2.data(), &tof, mu, q, nullptr, nullptr, nullptr), v);
+                if (st == 0)
+                    for (std::size_t b = 0; b < 2; ++b) {
+                        w[b].status = Status::ok;
+                        w[b].revolutions = M;
+                        w[b].branch = b ? Branch::long_period : Branch::short_period;
+                        for (std::size_t k = 0; k < 3; ++k) { w[b].v1[k] = v[6 * b + k]; w[b].v2[k] = v[6 * b + 3 + k]; }
+                    }
+            }
+            const std::size_t nb = M ? 2 : 1;
+            for (std::size_t b = 0; st < 0 && b < nb; ++b) {
+                q.branch = M && !b ? Branch::short_period : Branch::long_period;
+                w[b] = solve(r1, r2, tof, mu, q);
+                if (!w[b]) st = (int)w[b].status;
+            }
+            if (st == (int)Status::no_solution) return out;
+            if (st > 0) { out.status = (Status)st; out.solutions.clear(); return out; }
+            out.solutions.insert(out.solutions.end(), w, w + nb);
+            if (M == max_revs) return out;
+        }
+    }
+#endif
     Geom g;
     if (!make_geom(sc.r1, sc.r2, sc.tof, sc.mu, dir == Direction::retrograde, g, sc.nref())) { out.status = Status::degenerate_geometry; return out; }
     // T_min(M) > M pi: no M above floor(T/pi) can have a solution. Capped so that 2 M + 1 fits an int.
@@ -583,9 +634,22 @@ inline std::size_t solve_batch_with(KernelFn fn, std::size_t n, const double* r1
 // of the problems or on the number of threads.
 inline std::size_t solve_batch(std::size_t n, const double* r1, const double* r2, const double* tof, double mu,
                                const Options& opt, double* v1, double* v2, Status* status, int nthreads = 0) {
+#ifdef GLAM_USE_TABLES
+    if (kernel::table_solver.batch)
+        return detail::solve_batch_with(kernel::table_solver.batch, n, r1, r2, tof, mu, opt, v1, v2, status, nthreads);
+#endif
     return detail::solve_batch_with(detail::kNativeBatch, n, r1, r2, tof, mu, opt, v1, v2, status, nthreads);
 }
 
 inline const char* version() noexcept { return GLAM_VERSION_STRING; }
+
+// Whether solve, solve_batch and solve_all read their answers from the tables (link glam::tables; see docs/install.md).
+inline bool uses_tables() noexcept {
+#ifdef GLAM_USE_TABLES
+    return kernel::table_solver.tables;
+#else
+    return false;
+#endif
+}
 
 }  // namespace glam

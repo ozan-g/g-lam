@@ -98,7 +98,7 @@ def _raise(status: int) -> None:
 
 
 def version() -> str:
-    """The library version, e.g. '2.1.0'."""
+    """The library version, e.g. '2.1.1'."""
     return __version__
 
 
