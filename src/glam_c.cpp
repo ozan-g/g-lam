@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../include/glam/lambert.hpp"
+#include "glam_direct.hpp"
 #include "glam_isa.hpp"
 
 #if (defined(__x86_64__) || defined(_M_X64)) && defined(_MSC_VER)
@@ -50,14 +51,93 @@ bool isa_supported() {
 #endif
 }
 const bool kIsa = isa_supported();
+const bool kDirect = kIsa && glam::kernel::direct_init();  // the tables of glam_direct.cpp are built in and usable
+const glam::detail::KernelFn kOne = kDirect ? glam::kernel::direct_one : glam::kernel::isa_one;
+const glam::detail::KernelFn kBatch = kDirect ? glam::kernel::direct_batch : kIsa ? glam::kernel::isa_batch : glam::detail::kNativeBatch;
 
 glam::Status solve_one(const double* r1, const double* r2, double tof, double mu, const glam::Options& o, double* v1,
                        double* v2) {
-    if (kIsa) return glam::detail::solve_with(glam::kernel::isa_one, r1, r2, tof, mu, o, v1, v2);
+    if (kIsa) return glam::detail::solve_with(kOne, r1, r2, tof, mu, o, v1, v2);
     return glam::solve(r1, r2, tof, mu, o, v1, v2);
 }
 
+// Both solutions for M >= 1, out = v1, v2 short-period, v1, v2 long-period. The bits are those of solve_one.
+glam::Status solve_both(const double* r1, const double* r2, double tof, double mu, glam::Options o, double* out) {
+    if (o.revolutions < 1) return glam::Status::invalid_input;
+    if (kDirect && glam::detail::kernel_options_ok(mu, o)) {
+        const int s = glam::kernel::direct_pair(glam::detail::make_job(r1, r2, &tof, mu, o, nullptr, nullptr, nullptr), out);
+        if (s >= 0) return (glam::Status)s;
+    }
+    double w[12];
+    for (int b = 0; b < 2; ++b) {
+        o.branch = b ? glam::Branch::long_period : glam::Branch::short_period;
+        const glam::Status s = solve_one(r1, r2, tof, mu, o, w + 6 * b, w + 6 * b + 3);
+        if (s != glam::Status::ok) return s;
+    }
+    std::copy(w, w + 12, out);
+    return glam::Status::ok;
+}
+
 glam::Vec3 v3(const double* a) { return {a[0], a[1], a[2]}; }
+
+// Splits n problems into contiguous parts, one per thread; body(lo, hi) returns the number solved.
+template <class F>
+int parallel_ranges(int n, int nthreads, F&& body) {
+    if (n <= 0) return 0;
+    const unsigned hw = std::thread::hardware_concurrency();
+    int nt = nthreads > 0 ? nthreads : (int)(hw ? hw : 1u);
+    nt = std::max(1, std::min(nt, n / 2048 + 1));
+    std::vector<int> solved((size_t)nt, 0);
+    auto run = [&](size_t c) {
+        solved[c] = body((size_t)((long long)n * (long long)c / nt), (size_t)((long long)n * (long long)(c + 1) / nt));
+    };
+    glam::detail::run_chunks((size_t)nt, run);
+    int s = 0;
+    for (int v : solved) s += v;
+    return s;
+}
+
+// Problems [lo, hi), each with its own settings. Blocks of rows are grouped by (M, branch, direction), so that equal
+// settings share the vector code; the grouping cannot change a bit of any answer.
+struct Rows { const double *r1, *r2, *tof, *mu; const int *retro, *M, *branch; double *v1, *v2; int* status; };
+int solve_rows(const Rows& R, std::size_t lo, std::size_t hi) {
+    constexpr std::size_t kBlock = 2048;
+    std::uint64_t key[kBlock];
+    std::uint32_t list[kBlock];
+    int st[kBlock], solved = 0;
+    for (std::size_t at = lo; at < hi; at += kBlock) {
+        const std::size_t n = std::min(kBlock, hi - at);
+        bool same = true;
+        for (std::size_t k = 0; k < n; ++k) {
+            const int M = R.M ? R.M[at + k] : 0;
+            const bool shortp = M > 0 && R.branch && R.branch[at + k] < 0, cw = R.retro && R.retro[at + k] != 0;
+            key[k] = M < 0 ? ~std::uint64_t{0} : (std::uint64_t)M << 2 | (std::uint64_t)!shortp << 1 | (std::uint64_t)cw;
+            same &= key[k] == key[0];
+            list[k] = (std::uint32_t)k;
+            st[k] = -1;
+        }
+        const auto options = [&](std::uint64_t q) { return opts((int)(q & 1), (int)(q >> 2), q & 2 ? 1 : -1); };
+        if (kDirect) {
+            if (!same) std::sort(list, list + n, [&](std::uint32_t a, std::uint32_t b) { return key[a] != key[b] ? key[a] < key[b] : a < b; });
+            for (std::size_t a = 0, b; a < n; a = b) {
+                const std::uint64_t q = key[list[a]];
+                for (b = a + 1; b < n && key[list[b]] == q;) ++b;
+                if (q == ~std::uint64_t{0}) continue;
+                const std::size_t p = 3 * at;
+                const glam::kernel::Job j = glam::detail::make_job(R.r1 + p, R.r2 + p, R.tof + at, 1.0, options(q), R.v1 + p, R.v2 + p, st);
+                glam::kernel::direct_rows(j, R.mu + at, same ? nullptr : list + a, b - a, nullptr, nullptr);
+            }
+        }
+        for (std::size_t k = 0; k < n; ++k) {
+            const std::size_t i = at + k, p = 3 * i;
+            if (key[k] == ~std::uint64_t{0}) st[k] = GLAM_INVALID_INPUT;
+            else if (st[k] < 0) st[k] = (int)solve_one(R.r1 + p, R.r2 + p, R.tof[i], R.mu[i], options(key[k]), R.v1 + p, R.v2 + p);
+            R.status[i] = st[k];
+            solved += st[k] == GLAM_OK;
+        }
+    }
+    return solved;
+}
 
 template <class F>
 int parallel_for(int n, int nthreads, F&& body) {
@@ -100,6 +180,15 @@ int glam_solve_plane(const double r1[3], const double r2[3], double tof, double 
     return (int)solve_one(r1, r2, tof, mu, o, v1, v2);
 }
 
+int glam_solve_both(const double r1[3], const double r2[3], double tof, double mu, int retrograde, int M, double v1_short[3],
+                    double v2_short[3], double v1_long[3], double v2_long[3]) {
+    double w[12];
+    const glam::Status s = solve_both(r1, r2, tof, mu, opts(retrograde, M, 1), w);
+    if (s == glam::Status::ok)
+        for (int k = 0; k < 3; ++k) { v1_short[k] = w[k]; v2_short[k] = w[3 + k]; v1_long[k] = w[6 + k]; v2_long[k] = w[9 + k]; }
+    return (int)s;
+}
+
 int glam_solve_all(const double r1[3], const double r2[3], double tof, double mu, int retrograde, int Mmax, int cap,
                    double* v1, double* v2, int* Ms, int* branches) {
     if (cap < 1) return -GLAM_INVALID_INPUT;
@@ -108,6 +197,18 @@ int glam_solve_all(const double r1[3], const double r2[3], double tof, double mu
     if (kIsa && Mmax >= 0) {  // one call per solution: the same bits as glam_solve
         for (int M = 0, n = 0;; ++M) {
             if (M > Mfit) return n;
+            if (M && kDirect) {
+                double w[12];
+                const glam::Status s = solve_both(r1, r2, tof, mu, opts(retrograde, M, 1), w);
+                if (s == glam::Status::no_solution) return n;
+                if (s != glam::Status::ok) return -(int)s;
+                for (int b = 0; b < 2; ++b, ++n) {
+                    std::copy(w + 6 * b, w + 6 * b + 3, v1 + 3 * n);
+                    std::copy(w + 6 * b + 3, w + 6 * b + 6, v2 + 3 * n);
+                    Ms[n] = M; branches[n] = b ? 1 : -1;
+                }
+                continue;
+            }
             for (int b = M ? -1 : 0; b <= (M ? 1 : 0); b += 2) {
                 const glam::Status s = solve_one(r1, r2, tof, mu, opts(retrograde, M, b), v1 + 3 * n, v2 + 3 * n);
                 if (s == glam::Status::no_solution) return n;
@@ -152,8 +253,36 @@ double glam_error_estimate(const double r1[3], const double r2[3], double tof, c
 int glam_solve_batch(int n, const double* r1, const double* r2, const double* tof, double mu, int retrograde, int M,
                      int branch, double* v1, double* v2, int* status, int nthreads) {
     if (n <= 0) return 0;
-    return (int)glam::detail::solve_batch_with(kIsa ? glam::kernel::isa_batch : glam::detail::kNativeBatch, (std::size_t)n, r1, r2,
-                                               tof, mu, opts(retrograde, M, branch), v1, v2, status, nthreads);
+    return (int)glam::detail::solve_batch_with(kBatch, (std::size_t)n, r1, r2, tof, mu, opts(retrograde, M, branch), v1, v2, status, nthreads);
+}
+
+int glam_solve_rows(int n, const double* r1, const double* r2, const double* tof, const double* mu, const int* retrograde,
+                    const int* M, const int* branch, double* v1, double* v2, int* status, int nthreads) {
+    const Rows R = {r1, r2, tof, mu, retrograde, M, branch, v1, v2, status};
+    return parallel_ranges(n, nthreads, [&](std::size_t lo, std::size_t hi) { return solve_rows(R, lo, hi); });
+}
+
+int glam_solve_both_batch(int n, const double* r1, const double* r2, const double* tof, double mu, int retrograde, int M,
+                          double* v1_short, double* v2_short, double* v1_long, double* v2_long, int* status, int nthreads) {
+    const glam::Options o = opts(retrograde, M, 1);
+    const bool direct = kDirect && M >= 1 && glam::detail::kernel_options_ok(mu, o);
+    return parallel_ranges(n, nthreads, [&](std::size_t lo, std::size_t hi) {
+        constexpr std::size_t kBlock = 256;
+        int st[kBlock], solved = 0;
+        for (std::size_t at = lo; at < hi; at += kBlock) {
+            const std::size_t c = std::min(kBlock, hi - at), p = 3 * at;
+            if (direct)
+                glam::kernel::direct_rows(glam::detail::make_job(r1 + p, r2 + p, tof + at, mu, o, v1_short + p, v2_short + p, st), nullptr,
+                                          nullptr, c, v1_long + p, v2_long + p);
+            for (std::size_t k = 0; k < c; ++k) {
+                const std::size_t i = at + k, q = 3 * i;
+                status[i] = direct && st[k] >= 0 ? st[k]
+                    : glam_solve_both(r1 + q, r2 + q, tof[i], mu, retrograde, M, v1_short + q, v2_short + q, v1_long + q, v2_long + q);
+                solved += status[i] == GLAM_OK;
+            }
+        }
+        return solved;
+    });
 }
 
 int glam_solve_sens_batch(int n, const double* r1, const double* r2, const double* tof, double mu, int retrograde,

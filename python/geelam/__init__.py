@@ -16,7 +16,8 @@ Quick start::
     >>> v1, v2, J, H = geelam.sensitivities(r1, r2, tof, mu, order=2)        # J: 6x7, H: 6x7x7
 
 Batch form: pass ``r1``, ``r2`` of shape (n, 3) and ``tof`` of shape (n,) (or a scalar) to solve
-n problems in one multi-threaded call; the result then also contains a status array.
+n problems in one multi-threaded call; the result then also contains a status array. ``mu``, ``M``,
+``branch`` and ``retrograde`` may then be arrays of shape (n,) too, one value per problem.
 
 Conventions (shared with the C, C++ and MATLAB interfaces):
 
@@ -43,7 +44,7 @@ import numpy as np
 from . import _core
 
 __all__ = [
-    "solve", "solve_all", "sensitivities", "mu_sensitivities", "error_estimate", "max_revolutions", "minimum_tof", "status_string", "version",
+    "solve", "solve_both", "solve_all", "sensitivities", "mu_sensitivities", "error_estimate", "max_revolutions", "minimum_tof", "status_string", "version",
     "Solution", "GlamError", "InvalidInputError", "DegenerateGeometryError", "NoSolutionError",
     "ConvergenceError", "NoSolution", "OK", "NO_SOLUTION", "INVALID_INPUT", "DEGENERATE_GEOMETRY",
     "NOT_CONVERGED", "__version__",
@@ -97,7 +98,7 @@ def _raise(status: int) -> None:
 
 
 def version() -> str:
-    """The library version, e.g. '2.0.0'."""
+    """The library version, e.g. '2.1.0'."""
     return __version__
 
 
@@ -248,6 +249,25 @@ def _int(v, name: str) -> int:
     return i
 
 
+def _per_row(v) -> bool:
+    """True for a value per problem (an array or a sequence), False for a single value."""
+    return isinstance(v, (list, tuple)) or isinstance(v, np.ndarray) and v.ndim > 0
+
+
+def _rows_int(v, n: int, name: str, one):
+    """n C ints from one value or one per problem; one() checks and converts a single value."""
+    if not _per_row(v):
+        return np.full(n, one(v), dtype=np.intc)
+    if len(v) != n or np.ndim(v) != 1:
+        raise InvalidInputError(f"{name} must be a single value or have shape ({n},)")
+    if isinstance(v, np.ndarray) and v.dtype.kind in "biu" and not isinstance(v, np.ma.MaskedArray):
+        kinds, first = np.unique(v, return_index=True)  # each distinct value is checked once
+        for i in first:
+            one(v[i])
+        return np.ascontiguousarray(v, dtype=np.intc)
+    return np.fromiter((one(x) for x in v), dtype=np.intc, count=n)
+
+
 def _why(a, b, tof, mu, retro) -> None:
     """Raise the error the regular solver reports for these inputs."""
     _raise(_core.lib.glam_solve(a, b, float(tof), float(mu), retro, 0, 1, _D3(), _D3()))
@@ -274,6 +294,9 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
     retrograde : bool
         False: motion counter-clockwise about +z (or about ``plane_normal`` if given).
         Must be True or False (or 1 or 0).
+
+        In the batch form, ``mu``, ``M``, ``branch`` and ``retrograde`` may each be an array_like of
+        shape (n,) instead: one value per problem.
     nthreads : int
         Batch form only: number of threads (0: all hardware threads).
     plane_normal : array_like, shape (3,), optional
@@ -291,6 +314,20 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
     NoSolutionError, InvalidInputError, DegenerateGeometryError, ConvergenceError
         Single problems only; batches report per-problem status instead.
     """
+    if _is_batch(r1, r2) and (_per_row(mu) or _per_row(M) or _per_row(branch) or _per_row(retrograde)):
+        if plane_normal is not None:
+            raise InvalidInputError("plane_normal is supported for single problems only")
+        a, b, t, n = _batch(r1, r2, tof)
+        g = _real(mu, "mu")
+        if g.ndim > 1 or g.ndim == 1 and g.shape != (n,):
+            raise InvalidInputError(f"mu must be a scalar or have shape ({n},)")
+        g = np.ascontiguousarray(np.broadcast_to(g, (n,)))
+        rows = [_rows_int(retrograde, n, "retrograde", lambda x: _flag(x, "retrograde")),
+                _rows_int(M, n, "M", lambda x: _int(x, "M")), _rows_int(branch, n, "branch", _branch)]
+        v1 = np.full((n, 3), np.nan); v2 = np.full((n, 3), np.nan); st = np.empty(n, dtype=np.intc)
+        _core.lib.glam_solve_rows(n, _ptr(a), _ptr(b), _ptr(t), _ptr(g), *(x.ctypes.data_as(_core.I) for x in rows),
+                                  _ptr(v1), _ptr(v2), st.ctypes.data_as(_core.I), _int(nthreads, "nthreads"))
+        return v1, v2, st.astype(np.int32)
     M = _int(M, "M")
     br = _branch(branch)
     mu = _scalar(mu, "mu")
@@ -312,6 +349,33 @@ def solve(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 0, branch
     else:
         _raise(_core.lib.glam_solve(a, b, tof, mu, retro, M, br, v1, v2))
     return _arr(v1), _arr(v2)
+
+
+def solve_both(r1: ArrayLike, r2: ArrayLike, tof, mu: float = 1.0, M: int = 1, retrograde: bool = False, nthreads: int = 0):
+    """Both solutions with M >= 1 complete revolutions, for less than the price of two calls of :func:`solve`.
+
+    Returns ``(v1_short, v2_short, v1_long, v2_long)`` for a single problem: the short-period solution,
+    then the long-period one, the same numbers as ``solve`` gives with ``branch="short"`` and ``"long"``.
+    For a batch (r1, r2 of shape (n, 3)) the arrays have shape (n, 3), NaN where status != 0, and a fifth
+    item, the status array of shape (n,), follows. Errors are reported as by :func:`solve`.
+    """
+    M = _int(M, "M")
+    if M < 1:
+        raise InvalidInputError("solve_both needs M >= 1; there is one solution with M = 0")
+    mu = _scalar(mu, "mu")
+    retro = _flag(retrograde, "retrograde")
+    if _is_batch(r1, r2):
+        a, b, t, n = _batch(r1, r2, tof)
+        v = [np.full((n, 3), np.nan) for _ in range(4)]
+        st = np.empty(n, dtype=np.intc)
+        _core.lib.glam_solve_both_batch(n, _ptr(a), _ptr(b), _ptr(t), mu, retro, M, *(_ptr(x) for x in v),
+                                        st.ctypes.data_as(_core.I), _int(nthreads, "nthreads"))
+        return (*v, st.astype(np.int32))
+    a = _vec3(r1, "r1"); b = _vec3(r2, "r2")
+    tof = _scalar(tof, "tof")
+    v = [_D3() for _ in range(4)]
+    _raise(_core.lib.glam_solve_both(a, b, tof, mu, retro, M, *v))
+    return tuple(_arr(x) for x in v)
 
 
 def solve_all(r1: ArrayLike, r2: ArrayLike, tof: float, mu: float = 1.0, Mmax: int = 10,

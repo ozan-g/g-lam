@@ -194,7 +194,7 @@ def _entry_points(**kw):
             lambda a, b, t: geelam.minimum_tof(a, b, 1, **kw)]
 
 
-@pytest.mark.parametrize("bad", ["no", "False", "true", "", 2, -1, 0.5, None, [True], np.array([True, False])])
+@pytest.mark.parametrize("bad", ["no", "False", "true", "", 2, -1, 0.5, None, [True], np.array([True, 2]), [True, "no"]])
 def test_retrograde_must_be_a_flag(bad):
     """Any non-empty string once counted as true, so retrograde="no" solved the retrograde problem."""
     r1, r2 = [1, 0, 0], [0, 1.2, 0.1]
@@ -385,3 +385,81 @@ def test_extreme_units():
     for a, b in [(-600, -800), (300, 400), (0, 530), (900, 1000)]:  # mu = 2^(3a - 2b) stays representable
         s1, _ = geelam.solve(np.ldexp(r1, a), np.ldexp(r2, a), np.ldexp(tof, b), mu=np.ldexp(1.0, 3 * a - 2 * b))
         assert rel(s1, np.ldexp(v1, a - b)) < 1e-14
+
+
+def _mixed(n=700, seed=5):
+    """Problems with settings of their own, among them some without a solution and some with bad input."""
+    g = np.random.default_rng(seed)
+    r1 = g.normal(size=(n, 3)); r2 = g.normal(size=(n, 3)); tof = 10 ** g.uniform(-1, 2.5, n); mu = 10 ** g.uniform(-3, 3, n)
+    tof /= np.sqrt(mu)
+    M = g.integers(0, 6, n); branch = np.where(g.random(n) < 0.5, 1, -1); retro = g.random(n) < 0.5
+    tof[3] = -1; mu[4] = 0; M[5] = -2; mu[6] = np.nan; r2[7] = r1[7]; r1[8] = 0; M[9] = 400; tof[9] *= 1e4
+    return r1, r2, tof, mu, M, branch, retro
+
+
+def test_batch_with_settings_per_row():
+    r1, r2, tof, mu, M, branch, retro = _mixed()
+    v1, v2, st = geelam.solve(r1, r2, tof, mu, M, branch, retro)
+    assert {0, 1, 2, 3} <= set(st.tolist())
+    for i in range(len(tof)):
+        try:
+            w = geelam.solve(r1[i], r2[i], tof[i], mu[i], M[i], branch[i], bool(retro[i]))
+            assert st[i] == 0 and np.array_equal(w[0], v1[i]) and np.array_equal(w[1], v2[i])
+        except geelam.GlamError as e:
+            assert st[i] == e.status and np.isnan(v1[i]).all() and np.isnan(v2[i]).all()
+    names = ["long" if b > 0 else "short" for b in branch]
+    for kw in (dict(nthreads=1), dict(nthreads=3)):
+        a = geelam.solve(r1, r2, tof, list(mu), list(M), names, list(retro), **kw)
+        assert all(np.array_equal(x, y, equal_nan=True) for x, y in zip(a, (v1, v2, st)))
+    # one array is enough, the others stay single values
+    a = geelam.solve(r1, r2, tof, 1.0, M); b = geelam.solve(r1, r2, tof, np.ones(len(M)), M, "long", False)
+    assert all(np.array_equal(x, y, equal_nan=True) for x, y in zip(a, b))
+
+
+@pytest.mark.parametrize("kw", [dict(mu=np.ones(3)), dict(mu=np.ones((2, 1))), dict(M=[0]), dict(M=[0, 0.5]), dict(M=np.array([0, 2**40])),
+                                dict(branch=["long", "up"]), dict(branch=np.array([1, 0])), dict(retrograde=[True] * 3),
+                                dict(M=np.zeros((2, 2), int)), dict(M=[1, 1], plane_normal=[0, 0, 1])])
+def test_settings_per_row_are_checked(kw):
+    a, b = np.tile([1, 0, 0], (2, 1)), np.tile([0, 1.2, 0.1], (2, 1))
+    with pytest.raises(geelam.InvalidInputError):
+        geelam.solve(a, b, 60.0, **kw)
+
+
+@pytest.mark.parametrize("M", [1, 2, 3, 7, 50])
+@pytest.mark.parametrize("retro", [False, True])
+def test_solve_both(M, retro):
+    g = np.random.default_rng(M)
+    n = 3000  # enough for the tables of one M >= 3 to be built on the way
+    r1 = g.normal(size=(n, 3)); r2 = g.normal(size=(n, 3)); tof = M * 10 ** g.uniform(0.3, 2, n)
+    r2[1] = r1[1]; tof[2] = -1
+    s = geelam.solve(r1, r2, tof, 1.0, M, "short", retro); l = geelam.solve(r1, r2, tof, 1.0, M, "long", retro)
+    b = geelam.solve_both(r1, r2, tof, 1.0, M, retro)
+    assert np.array_equal(b[4], s[2]) and np.array_equal(b[4], l[2]) and 0 < (b[4] == 0).sum() < n
+    assert all(np.array_equal(x, y, equal_nan=True) for x, y in zip(b, (s[0], s[1], l[0], l[1])))
+    for i in range(40):
+        try:
+            w = geelam.solve_both(r1[i], r2[i], tof[i], 1.0, M, retro)
+            assert b[4][i] == 0 and all(np.array_equal(x, y[i]) for x, y in zip(w, b))
+        except geelam.GlamError as e:
+            assert b[4][i] == e.status
+    with pytest.raises(geelam.InvalidInputError):
+        geelam.solve_both(r1, r2, tof, 1.0, 0)
+
+
+@pytest.mark.parametrize("M", [0, 1, 2, 5])
+def test_endpoints_almost_opposite(M):
+    """Transfer angles within 1e-12 to 1e-7 of 180 degrees, where 1 - sigma^2 can round to a negative number. Checked against the
+    velocities of sensitivities(), which come from the iterative solver and not from the tables of the direct one."""
+    g = np.random.default_rng(11)
+    n = 20000
+    u = g.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1)[:, None]
+    w = np.cross(u, g.normal(size=(n, 3))); w /= np.linalg.norm(w, axis=1)[:, None]
+    th = np.pi + g.choice([-1, 1], n) * 10 ** g.uniform(-12, -7, n)
+    r1 = u; r2 = 10 ** g.uniform(-1, 1, n)[:, None] * (np.cos(th)[:, None] * u + np.sin(th)[:, None] * w)
+    tof = 10 ** g.uniform(0, 1.5, n) * (1 + 6 * M) * np.maximum(1, np.linalg.norm(r2, axis=1)) ** 1.5
+    for branch in ("short", "long") if M else ("long",):
+        v1, v2, st = geelam.solve(r1, r2, tof, 1.0, M, branch)
+        w1, w2, *_, sw = geelam.sensitivities(r1, r2, tof, 1.0, M, branch)
+        assert np.array_equal(st, sw) and (st == 0).mean() > 0.6
+        for a, b in ((v1, w1), (v2, w2)):
+            assert (np.linalg.norm(a - b, axis=1) <= 1e-9 * np.linalg.norm(b, axis=1))[st == 0].all()

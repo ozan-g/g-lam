@@ -1,8 +1,8 @@
 """High-precision reference solutions for a test-set file (zero-rev, prograde).
 
-Solves Lambert's problem at 60 significant digits with mpmath, treating the
+Solves Lambert's problem at 160 significant digits with mpmath, treating the
 double-precision inputs in the file as exact, then independently verifies
-each reference by propagating (r1, v1) for tof with a 60-digit universal-
+each reference by propagating (r1, v1) for tof with a 160-digit universal-
 variable Kepler propagator and checking the arrival position.
 
 Usage: python ref.py <cases.bin> <out.ref.bin>
@@ -15,7 +15,10 @@ from multiprocessing import Pool
 import mpmath as mp
 import numpy as np
 
-DPS = 60
+# 60 digits were too few for hunt_nearpar, whose endpoints are as little as 1e-15 rad apart on nearly parabolic orbits: 17 of its 308
+# references were wrong by up to 2.3e-11, and the arrival check below passed them (its error is relative to |r2|, not to the tiny
+# chord). Every other set was unaffected: its references agree with ref_uv.py, or lie far from this corner.
+DPS = 160
 
 
 def tof_of_x(x, lam):

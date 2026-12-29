@@ -15,6 +15,17 @@ claims") lists the results that count as bugs. For accuracy reports, please incl
 conditioning κ from `geelam.validate.conditioning`, so that a solver error can be told apart from
 an ill-conditioned problem.
 
+## If your solver is in the comparison
+
+Corrections are especially welcome if a version, compiler, setting or port misrepresents your work. Open an issue with the
+"Benchmark correction" form. What was run, and every change made to it, is in
+[docs/benchmark_fairness.md](docs/benchmark_fairness.md) and [docs/solver_survey.md](docs/solver_survey.md). If the
+comparison was wrong, the published tables will be corrected.
+
+## Questions
+
+Use [Discussions](https://github.com/ozan-g/g-lam/discussions) for anything that is not a bug.
+
 ## Running the tests
 
 ```bash

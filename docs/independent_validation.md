@@ -117,6 +117,14 @@ Claims 1, 2, 5–8 and 13 were established with 1.0 or earlier. For 2.0:
 | 23 | The safeguarded solver stays within `error_estimate` for nearly coincident endpoints, with and without FMA (5.3 million answers each) | [M], not proved | `results/v2/backup_solver.txt` | `validation/v2/backup_solver.cpp`; `ctest -R backup` |
 | 24 | `solve_all` returns the bits of `solve` in any units | [M] | `tests/cpp` suite `same_bits` | `ctest -R same_bits` |
 
+For the direct solver of 2.1 ([version_2_1.md](version_2_1.md)):
+
+| # | claim | status | evidence | check it with |
+|---|---|---|---|---|
+| 25 | On 58 reference sets the C library has no error above 1e-8, no wrong existence decision, the same bits through all five kinds of call, and no error above `glam_error_estimate` | [M] | `results/v21/accuracy.txt` | `bash validation/v21/run.sh` |
+| 26 | Its tables give x within 7.2e-16 and the minimum time within 4.5e-16 (relative) | [M] at 0.78 million points | `results/v21/tables.txt` | `validation/v21/tables.cpp` (x86-64) |
+| 27 | It agrees with 2.0 within rounding on 55 million random problems | [M] | `results/v21/against_v2.txt` | `validation/v21/against_v2.py` |
+
 ## Where to look hardest
 
 Areas where a solver is most likely to go wrong, and where independent eyes help most:
@@ -124,6 +132,7 @@ Areas where a solver is most likely to go wrong, and where independent eyes help
   r1 (chord ≪ |r|); one radius much larger than the other.
 - **Time edges:** times of flight just above the multi-revolution minimum; extremely short
   hyperbolic and extremely long elliptic transfers; M from 1 to 1e8.
+- **The direct solver of 2.1:** problems next to the edges of its table cells, |λ| near 0.985, M ≥ 3, transfer angles within 1e-7 rad of 180°.
 - **The 2.0 core:** x86-64 with AVX2 (unit tests only), problems next to the edges of the
   starting-guess table (T near 2^−12 and 2^41), and any problem whose error exceeds `error_estimate`.
 - **The 1.0 additions:** the plane normal (antipodal and polar transfers) and extreme units

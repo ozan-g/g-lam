@@ -84,6 +84,10 @@ e = geelam.error_estimate(r1, r2, tof, v1, v2, J)                  # upper estim
 # batches: r1, r2 of shape (n, 3), tof scalar or (n,), solved on all cores
 V1, V2, status = geelam.solve(R1, R2, TOF, mu)                     # status: (n,) codes, NaN rows on failure
 V1, V2, J, H, status = geelam.sensitivities(R1, R2, TOF, mu, order=2)
+V1, V2, status = geelam.solve(R1, R2, TOF, MU, M=MS, branch=BR, retrograde=CW)   # one value per problem: arrays of shape (n,)
+
+# both solutions with M >= 1 at once, for less than the price of two calls: single or batch (then also status)
+s1, s2, l1, l2 = geelam.solve_both(r1, r2, tof, mu, M=2)           # short-period v1, v2, then long-period v1, v2
 ```
 
 Inputs may be lists, tuples or NumPy arrays. Malformed input raises `InvalidInputError`:
@@ -165,6 +169,9 @@ if (st != GLAM_OK) puts(glam_status_string(st));
 | `glam_minimum_tof` | minimum time for M revolutions, or NaN |
 | `glam_solve_sens(..., order, v1, v2, dz[42], d2z[294])` | status |
 | `glam_error_estimate(r1, r2, tof, v1, v2, dz)` | upper estimate of the relative error of v1, v2, from the `dz` of `glam_solve_sens`; NaN if not finite |
+| `glam_solve_both(..., M, v1_short, v2_short, v1_long, v2_long)` | status; both solutions with M ≥ 1 |
+| `glam_solve_rows` | as `glam_solve_batch`, with `mu`, `retrograde`, `M` and `branch` as arrays, one value per problem |
+| `glam_solve_both_batch` | as `glam_solve_batch`, both solutions of every problem |
 | `glam_solve_batch`, `glam_solve_sens_batch` | number solved; per-problem status array |
 | `glam_version`, `glam_status_string` | strings |
 

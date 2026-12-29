@@ -70,7 +70,7 @@ target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.0.0)
+FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.1.0)
 FetchContent_MakeAvailable(glam)
 target_link_libraries(your_target PRIVATE glam::glam)
 ```
@@ -82,6 +82,7 @@ When g-lam is a subproject, its tests and examples are not built.
 | option | default | meaning |
 |---|---|---|
 | `GLAM_BUILD_C_LIBRARY` | ON | build `libglam` (C API) |
+| `GLAM_DIRECT` | ON | build the table-only solver of 2.1 into `libglam` ([version_2_1.md](version_2_1.md)); adds about 8 MB. Used with GCC or Clang on Linux and macOS, ignored elsewhere |
 | `GLAM_BUILD_TESTS` | ON at top level | unit tests (`ctest`) |
 | `GLAM_BUILD_EXAMPLES` | ON at top level | C and C++ examples |
 | `GLAM_INSTALL` | ON at top level | install rules, `glamConfig.cmake`, `glam.pc` |

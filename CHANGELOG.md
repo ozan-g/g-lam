@@ -8,6 +8,22 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
+## 2.1.0 — 29 December 2026
+
+A second, faster solver in the C library and the Python package. Nothing was removed and no interface changed. Full account:
+[docs/version_2_1.md](docs/version_2_1.md).
+
+- **Faster.** On an Apple M2, against 2.0: 30–46% fewer CPU cycles per zero-revolution call, 45–50% fewer per multi-revolution call, and
+  1.5–2.4 (zero revolutions) or 2.6–2.7 times (multi-revolution) the batch throughput on one thread. Not timed on x86-64 yet.
+- **New: settings per problem in a batch.** `glam_solve_rows`; in Python `mu`, `M`, `branch` and `retrograde` may be arrays.
+- **New: both multi-revolution solutions in one call.** `glam_solve_both`, `glam_solve_both_batch`, `geelam.solve_both`.
+- Results differ from 2.0 in the last digits. No error above 1e-8 on any reference set.
+- The library file grows from 0.4 to 8.8 MB. `-DGLAM_DIRECT=OFF` leaves the tables out and gives the solver of 2.0.
+- Unchanged: the C++ headers, MATLAB, the derivatives, Windows, and processors without AVX2 and FMA. They use the solver of 2.0.
+- Credit: reading the solution from a table is R. P. Russell's idea (ivLam). Tables and code are our own.
+- **Corrected: a published figure.** The largest error of g-lam on the set hunt_nearpar was given as 2.3e-11. It is 1.3e-15: 17 of the 308
+  reference answers were wrong, computed with too few digits. They have been recomputed.
+
 ## 2.0.0 — 28 December 2026
 
 A rebuilt solver core. **No interface was removed or changed**; code written for 1.0 needs no change,

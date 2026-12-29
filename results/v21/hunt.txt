@@ -1,0 +1,2 @@
+python validation/hunt.py --n-thresh 20 --n-combo 1200 --n-retro 200 --adv-minutes 0.4 --adv-chains 8 --workers 5 --seed 77, on the C library of 2.1 (Apple M2)
+TOTAL problems 11087: fail 0, digitloss 0, timeout 0, single/batch bits differ 0, error above estimate 0, refused as collinear to rounding 0, passed only against the 150-digit reference 37, largest error/estimate 0.40, retrograde 5514

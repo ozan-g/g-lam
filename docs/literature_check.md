@@ -103,8 +103,10 @@ Source: the Research Square preprint (CC-BY 4.0, rs-6279141/v1).
     near-circular orbits;
   - robust up to N = 100,000 revolutions, whereas Gooding converges to wrong solutions for
     N ≥ 10⁴.
-- **Measured here.** Their MATLAB code (File Exchange #181322) was ported to C++ and run in the
-  same harness:
+- **Measured here.** What was run is a C++ port of [lamberthub](https://github.com/jorgepiloto/lamberthub)'s Python
+  version of the method (`mcelreath2025`, commit 5010709), in the same harness. The authors' own MATLAB code
+  (File Exchange #181322) was **not** run, so these numbers may not represent it. Changes and checks of the port:
+  [benchmark_fairness.md](benchmark_fairness.md) §2–3. Times are for g-lam 1.0.
   - **Typical zero-revolution solve:** 810 ns per solve, against g-lam's 111 ns.
   - **Multi-revolution call:** about 2,040–2,080 ns at every M from 1 to 100,000, against
     g-lam's 246–287 ns. The cost is indeed flat in M, as the paper says, but about 8× g-lam's.

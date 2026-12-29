@@ -127,6 +127,15 @@ bash validation/v2/versions/run.sh old/include   # against another version of g-
 
 The remaining files in `results/v2/` came from development harnesses that are not in this repository; each says how it was made.
 
+## 5c. g-lam 2.1 figures
+
+```bash
+bash validation/v21/run.sh       # accuracy.txt; about a minute once built
+```
+
+Its header shows the timing command. `validation/v21/against_v2.py` and `validation/v21/tables.cpp` say how to run them; the tables themselves:
+[version_2_1.md](version_2_1.md) §5.
+
 ## 6. Windows / x86
 
 `windows/README.md`: `RUN_ME.bat` fetches portable GCC 16.2 and Clang (LLVM 23) toolchains and

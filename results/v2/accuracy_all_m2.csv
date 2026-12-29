@@ -1,5 +1,5 @@
 compiler,set,solver,median,p99,p999,max,fails,n,exist_mismatch,fails_beyond_10kappa
-clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,g-lam,2.944e-16,1.306e-12,2.320e-11,2.320e-11,0,308,0,0
+clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,g-lam,2.755e-16,7.218e-16,1.279e-15,1.279e-15,0,308,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,izzo,3.956e-05,inf,inf,inf,308,308,0,13
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,gooding,2.513e-05,4.558e-02,6.594e-02,6.594e-02,298,308,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,mcelreath,inf,inf,inf,inf,308,308,0,308

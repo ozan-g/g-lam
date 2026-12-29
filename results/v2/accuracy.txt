@@ -1,4 +1,4 @@
-acc_hunt_nearpar     med 2.9e-16 p999 2.3e-11 max 2.3e-11 >1e-8 0 fail 0 exist 0 bad 0 batch!=single 0 /308
+acc_hunt_nearpar     med 2.8e-16 p999 1.3e-15 max 1.3e-15 >1e-8 0 fail 0 exist 0 bad 0 batch!=single 0 /308
 acc_hyperbolic       med 2.9e-16 p999 1.2e-15 max 2.3e-15 >1e-8 0 fail 0 exist 0 bad 0 batch!=single 0 /5000
 acc_longtof          med 2.0e-16 p999 6.6e-16 max 7.2e-16 >1e-8 0 fail 0 exist 0 bad 0 batch!=single 0 /5000
 acc_main             med 2.6e-16 p999 4.1e-15 max 1.1e-14 >1e-8 0 fail 0 exist 0 bad 0 batch!=single 0 /5000

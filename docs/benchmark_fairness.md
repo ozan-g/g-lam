@@ -67,9 +67,11 @@ no-op shim, against the C++ ports on the same cases with the same tolerances
 | nearsame | 0 / 92 | 74 / 3 | 3 / 33 |
 
 - **Python-only failures** come from lamberthub's acos transfer angle; the ports use atan2.
-- **McElreath's port-only failures** near the parabola and on nearly coincident endpoints go
-  both ways (22 against 32 near the parabola). They reflect rounding sensitivity of the
-  complex iteration in those regimes, not a port error.
+- **McElreath.** Near the parabola the differences go both ways (22 port-only failures, 32 Python-only), which points
+  to rounding sensitivity of the complex iteration. On nearly coincident endpoints they do not (74 against 3): there the port
+  fails more often than the Python original, and the cause has not been established.
+- **McElreath's own code was not run.** The port and this check both start from lamberthub's Python version, not from the
+  authors' MATLAB code (File Exchange #181322). A difference between those two would not show up here.
 
 **[O]** For nearsame, McElreath's failure count should be quoted as a range covering both
 implementations.

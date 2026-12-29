@@ -1,4 +1,4 @@
-clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,g-lam,2.944e-16,1.306e-12,2.320e-11,2.320e-11,0,308,0,0
+clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,g-lam,2.755e-16,7.218e-16,1.279e-15,1.279e-15,0,308,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,izzo,3.956e-05,inf,inf,inf,308,308,0,13
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,gooding,2.513e-05,4.558e-02,6.594e-02,6.594e-02,298,308,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,ivlam2,inf,inf,inf,inf,308,308,0,308
@@ -9,7 +9,7 @@ clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,exact_v22,inf,inf,in
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,fex_oldenhuis,inf,inf,inf,inf,308,308,0,308
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,lh_thorne,7.175e-05,7.114e-02,9.929e-02,9.929e-02,305,308,0,35
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,lh_der,inf,inf,inf,inf,281,308,0,244
-clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,fastlambert,3.345e-16,inf,inf,inf,46,308,0,46
+clang 21.0.0 (clang-2100.1.1.101),data/acc_hunt_nearpar.bin,fastlambert,3.293e-16,inf,inf,inf,46,308,0,46
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hyperbolic.bin,g-lam,2.923e-16,8.335e-16,1.187e-15,2.283e-15,0,5000,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hyperbolic.bin,izzo,4.085e-16,1.052e-14,9.384e-14,4.199e-13,0,5000,0,0
 clang 21.0.0 (clang-2100.1.1.101),data/acc_hyperbolic.bin,gooding,2.810e-16,1.013e-15,1.880e-15,4.375e-15,0,5000,0,0

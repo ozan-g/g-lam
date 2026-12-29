@@ -14,6 +14,8 @@ struct Case {
     double r1[3], r2[3], tof, theta;
 };
 
+// For nearly coincident endpoints the difference below cancels: 9 of the 200,000 problems of data/time_nearsame.bin have a flight time
+// of 0, which every solver refuses. Left as it is, because a change would alter the last digits of every generated set.
 inline double parabolic_tof(double r1m, double r2m, double theta) {
     const double c = std::sqrt(r1m * r1m + r2m * r2m - 2 * r1m * r2m * std::cos(theta));
     const double s = 0.5 * (r1m + r2m + c);

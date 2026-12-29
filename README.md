@@ -16,6 +16,10 @@ v1, v2 = geelam.solve([5000, 10000, 2100], [-14600, 2500, 7000], tof=3600, mu=39
 
 ![g-lam 2.0 at a glance](docs/figures/at_a_glance.png)
 
+**New in 2.1:** the C library and the Python package read the answer directly from a table instead of iterating. On an Apple M2, against 2.0, that is
+30–50% fewer CPU cycles per call and 1.5–2.7 times the batch throughput: [docs/version_2_1.md](docs/version_2_1.md). The C++ headers and the
+MATLAB interface still use the 2.0 solver, and so do all comparisons with other solvers below.
+
 ## What g-lam is, and what it is not
 
 **It is** a general-purpose double-precision solver for the classical problem: two-body,
@@ -81,7 +85,8 @@ for s in geelam.solve_all(r1, r2, tof, mu, Mmax=10):               # every solut
 print(geelam.max_revolutions(r1, r2, tof, mu), geelam.minimum_tof(r1, r2, M=3, mu=mu))
 v1, v2, J, H = geelam.sensitivities(r1, r2, tof, mu, order=2)      # J: 6x7, H: 6x7x7, exact
 err = geelam.error_estimate(r1, r2, tof, v1, v2, J)                # upper estimate of the relative error
-V1, V2, status = geelam.solve(R1, R2, TOF, mu)                     # n problems at once, all cores
+V1, V2, status = geelam.solve(R1, R2, TOF, mu)                     # n problems at once, all cores; mu, M, ... may be arrays
+s1, s2, l1, l2 = geelam.solve_both(r1, r2, tof, mu, M=2)           # both solutions with 2 revolutions at once
 ```
 
 Errors raise `geelam.NoSolutionError`, `geelam.InvalidInputError` and so on, with clear messages.
@@ -127,6 +132,7 @@ Version 2.0 on one Apple M2 core, Clang. Every set and solver: [docs/results_v2.
 Charts: [docs/figures.md](docs/figures.md). Some documents below still discuss the 1.0 campaign; they say so at the top and
 point to the 2.0 tables.
 
+- **What is new in 2.1, and what its checks found:** [docs/version_2_1.md](docs/version_2_1.md).
 - **What changed in 2.0, what was rejected, whose ideas:** [docs/version_2.md](docs/version_2.md).
 - **Validation:** [docs/validation.md](docs/validation.md). 2.6 million problems constructed from
   known orbits, with independent 50-digit references and per-problem conditioning floors.
@@ -147,6 +153,17 @@ point to the 2.0 tables.
   [docs/solver_design.md](docs/solver_design.md).
 - **The T_min > Mπ bound:** [docs/tmin_bound.md](docs/tmin_bound.md).
 
+## When it is worth using
+
+For a single transfer between well-separated points, most established solvers are good enough, Izzo's among them.
+g-lam is meant for the cases where that is not so:
+- searches that solve millions of problems;
+- optimisers that need exact derivatives;
+- geometries where other solvers can fail or lose accuracy: transfer angles near 0°, 180° or 360°, nearly coincident
+  endpoints, very short or long flights, many revolutions.
+
+The speed comparisons with other solvers were made on one computer, an Apple M2. On x86-64, 2.0 has only been timed against 1.0.
+
 ## Check it yourself
 
 ```bash
@@ -161,7 +178,7 @@ To reproduce the full benchmark, see [docs/reproducing.md](docs/reproducing.md).
 
 ## Status
 
-Version 2.0.0, released on 28 December 2026. CI tests every push on:
+Version 2.1.0, released on 29 December 2026. CI tests every push on:
 - Linux (GCC, Clang), macOS and Windows (MSVC);
 - Python 3.9 and 3.13 (Linux), 3.12 (macOS, Windows);
 - GNU Octave;
@@ -169,7 +186,8 @@ Version 2.0.0, released on 28 December 2026. CI tests every push on:
 
 **Not yet independently validated:** every result here was produced by the author. Checking it
 is welcome; [docs/independent_validation.md](docs/independent_validation.md) shows how.
-Bug reports and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+Questions: [Discussions](https://github.com/ozan-g/g-lam/discussions). Bug reports, contributions, and corrections from authors
+of the solvers compared here: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [CHANGELOG.md](CHANGELOG.md) lists the changes. Known limitations and open verification items
 are in [docs/limitations.md](docs/limitations.md).
@@ -188,6 +206,6 @@ mark any files they changed.
 
 The library contains no third-party code. It does use other people's ideas: the formulation of Lancaster,
 Blanchard and Izzo, rewrites by Gooding, Kahan's exact difference of products, applied to r1 × r2 as in
-[Fastlambert](https://github.com/lundeen06/fastlambert), double-double arithmetic after Dekker and Knuth, and
+[Fastlambert](https://github.com/lundeen06/fastlambert), reading the solution from a table as in Russell's ivLam, double-double arithmetic after Dekker and Knuth, and
 a time-of-flight term from an outside contributor ([docs/version_2.md](docs/version_2.md) §7). The benchmark harness uses other solvers under their
 own licences: [THIRD_PARTY.md](THIRD_PARTY.md).

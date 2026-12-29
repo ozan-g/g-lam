@@ -15,6 +15,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
 endif()
 
 option(GLAM_BUILD_C_LIBRARY "Build the C shared library (libglam)" ON)
+option(GLAM_DIRECT "Build the table-only solver into the C library (GCC or Clang, Linux or macOS)" ON)
 option(GLAM_BUILD_TESTS "Build the unit tests" ${GLAM_IS_TOP_LEVEL})
 option(GLAM_BUILD_EXAMPLES "Build the C and C++ examples" ${GLAM_IS_TOP_LEVEL})
 option(GLAM_INSTALL "Generate install and package-config rules" ${GLAM_IS_TOP_LEVEL})
@@ -55,7 +56,7 @@ endif()
 
 # ---------------------------------------------------------------------------- C shared library
 if(GLAM_BUILD_C_LIBRARY)
-  add_library(glam_c SHARED src/glam_c.cpp src/glam_isa.cpp)
+  add_library(glam_c SHARED src/glam_c.cpp src/glam_isa.cpp src/glam_direct.cpp)
   # The kernel file is built for AVX2 + FMA on x86-64 and entered only after a run-time check. Without
   # fused contraction by the compiler, single and batch calls return the same bits on every platform.
   if(MSVC)
@@ -70,7 +71,15 @@ if(GLAM_BUILD_C_LIBRARY)
       set(_glam_isa "-ffp-contract=off -mavx2 -mfma")
     endif()
   endif()
-  set_source_files_properties(src/glam_isa.cpp PROPERTIES COMPILE_FLAGS "${_glam_isa}")
+  set_source_files_properties(src/glam_isa.cpp src/glam_direct.cpp PROPERTIES COMPILE_FLAGS "${_glam_isa}")
+  # The direct solver reads its solutions from tables that are embedded in the library (about 9 MB). It needs GCC or Clang on
+  # Linux or macOS; elsewhere, or when switched off, the library uses the solver of glam_isa.cpp.
+  if(GLAM_DIRECT AND NOT MSVC AND NOT WIN32)
+    file(GLOB _glam_tables CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/direct/*.bin)
+    set_source_files_properties(src/glam_direct.cpp PROPERTIES
+      COMPILE_DEFINITIONS "GLAM_TABLE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/src/direct\""
+      OBJECT_DEPENDS "${_glam_tables}")
+  endif()
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     set_source_files_properties(src/glam_c.cpp PROPERTIES COMPILE_FLAGS -ffp-contract=off)
   endif()

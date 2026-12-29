@@ -1,0 +1,57 @@
+Apple M2, Apple clang, machine otherwise idle. A: g-lam 2.0.0, B: g-lam 2.1.0, both through the C functions. Fastest of 15 repeats.
+
+CPU cycles per solution, one thread; two runs agree within 2%:
+set             M | A single    batch     rows     both both bat | B single    batch     rows     both both bat
+time_main       0 |    305.2    123.6        -        -        - |    203.0     84.2     94.9        -        -
+time_hyperbolic  0 |    298.8    129.7        -        -        - |    199.0     80.1     90.9        -        -
+time_nearpara   0 |    293.2    128.2        -        -        - |    176.2     64.4     74.5        -        -
+time_longtof    0 |    264.9    117.7        -        -        - |    183.1     65.3     76.0        -        -
+time_near180    0 |    296.7    122.5        -        -        - |    177.4     65.2     75.6        -        -
+time_near0      0 |    290.1    119.0        -        -        - |    183.3     68.7     79.3        -        -
+time_near360    0 |    286.0    122.7        -        -        - |    198.8     84.5     96.7        -        -
+time_nearsame   0 |    367.0    204.3        -        -        - |    199.0     86.5    100.5        -        -
+time_mrev1      1 |    609.3    222.5        -        -        - |    304.6     85.1     92.6    149.4     68.6
+time_mrev5      5 |    564.5    231.6        -        -        - |    306.3     85.6     92.3    150.1     69.2
+time_mrev20    20 |    564.5    233.4        -        -        - |    306.1     86.1     92.8    150.3     69.1
+time_mrev100   100 |    564.2    233.5        -        -        - |    306.6     85.7     92.5    150.0     69.2
+time_mrev1000  1000 |    563.7    233.3        -        -        - |    305.9     85.3     92.3    149.8     69.0
+time_mrev100000 100000 |    562.6    232.5        -        -        - |    306.3     85.6     92.5    150.1     69.0
+earth_mars_zero  0 |    264.2    118.7        -        -        - |    176.0     65.9     76.0        -        -
+earth_mars_zero_shuf  0 |    293.7    120.4        -        -        - |    193.4     79.1     89.7        -        -
+earth_jupiter_zero  0 |    263.5    118.3        -        -        - |    174.3     63.5     73.4        -        -
+leo_debris_zero_shuf  0 |    286.9    121.5        -        -        - |    203.5     83.8     95.0        -        -
+
+Nanoseconds per solution, one thread:
+set             M | A single    batch     rows     both both bat | B single    batch     rows     both both bat
+time_main       0 |     90.9     36.7        -        -        - |     60.4     25.1     28.3        -        -
+time_hyperbolic  0 |     88.4     38.3        -        -        - |     58.6     23.7     26.8        -        -
+time_nearpara   0 |     87.0     37.9        -        -        - |     52.2     18.9     22.0        -        -
+time_longtof    0 |     78.8     34.9        -        -        - |     54.2     19.3     22.4        -        -
+time_near180    0 |     88.1     36.3        -        -        - |     52.9     19.3     22.2        -        -
+time_near0      0 |     86.6     35.3        -        -        - |     54.3     20.4     23.5        -        -
+time_near360    0 |     84.8     36.3        -        -        - |     58.7     24.9     28.7        -        -
+time_nearsame   0 |    108.9     60.6        -        -        - |     58.9     25.4     29.7        -        -
+time_mrev1      1 |    181.4     66.0        -        -        - |     90.9     25.0     27.3     44.2     20.3
+time_mrev5      5 |    168.6     68.8        -        -        - |     91.5     25.2     27.3     44.9     20.5
+time_mrev20    20 |    168.2     69.2        -        -        - |     91.1     25.5     27.3     44.7     20.5
+time_mrev100   100 |    167.9     69.1        -        -        - |     91.1     25.3     27.2     44.7     20.4
+time_mrev1000  1000 |    168.0     69.3        -        -        - |     91.7     25.3     27.4     45.1     20.5
+time_mrev100000 100000 |    167.3     68.8        -        -        - |     91.9     25.2     27.6     45.1     20.5
+earth_mars_zero  0 |     78.4     35.1        -        -        - |     52.3     19.4     22.4        -        -
+earth_mars_zero_shuf  0 |     86.9     35.6        -        -        - |     57.6     23.3     26.5        -        -
+earth_jupiter_zero  0 |     78.3     35.1        -        -        - |     52.1     18.8     21.6        -        -
+leo_debris_zero_shuf  0 |     84.7     35.4        -        -        - |     59.9     24.6     27.9        -        -
+
+glam_solve_batch, 1 million problems, million solutions per second, median of 9:
+main 2.0.0 1 threads: 26.9 M/s
+main 2.0.0 4 threads: 98.1 M/s
+main 2.0.0 8 threads: 118.4 M/s
+main 2.1.0 1 threads: 39.4 M/s
+main 2.1.0 4 threads: 141.5 M/s
+main 2.1.0 8 threads: 163.9 M/s
+mrev1 2.0.0 1 threads: 15.0 M/s
+mrev1 2.0.0 4 threads: 54.1 M/s
+mrev1 2.0.0 8 threads: 63.6 M/s
+mrev1 2.1.0 1 threads: 39.2 M/s
+mrev1 2.1.0 4 threads: 143.8 M/s
+mrev1 2.1.0 8 threads: 157.0 M/s

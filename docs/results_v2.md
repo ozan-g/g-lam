@@ -175,13 +175,17 @@ problem, above max(1e-8, 10 κ)). No number: some problems were unsolved, or err
 | near_singular_mrev | 36151 | 1.8e-11 (0 / 0) | 4.2e-05 (11888 / 0) | (14652 / 690) | 1.9e+00 (24935 / 19515) | (29984 / 25591) | — | (29654 / 26999) | — | — | — | — | — | 1.6e-04 (13734 / 0) | (15466 / 6282) | — |
 | tof_mrev | 99574 | 4.4e-13 (0 / 0) | 5.9e-12 (0 / 0) | 8.0e-12 (0 / 0) | (99573 / 99573) | (16 / 16) | — | (15212 / 15212) | — | — | — | — | — | 5.1e-11 (0 / 0) | 1.2e-07 (2829 / 2829) | — |
 
+**Corrected on 29 December 2026:** the row hunt_nearpar gave 2.3e-11 for g-lam. That was the error of 17 of its 308 reference
+answers, not of the solver: they had been computed with 60 digits, too few for endpoints 1e-15 rad apart. Recomputed with 160 digits,
+they agree with the independent universal-variable references. No other set was affected.
+
 Gooding's solver was not repeated on tof_mrev in the survey harness; its cell is from the main harness.
 
 ### Stress sets
 
 | set | n | g-lam 2.0 | g-lam 1.0 | Izzo | Gooding | ivLam2 | ivLam1 | McElreath | Arora (toolkit) | Avanzini | Vallado | Battin | Gauss | EXCALI | ConfluentContour | Fastlambert |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| hunt_nearpar | 308 | 2.3e-11 (0 / 0) | — | (308 / 13) | 6.6e-02 (298 / 0) | (308 / 308) | (308 / 308) | (308 / 308) | (308 / 302) | (308 / 209) | (308 / 308) | (308 / 295) | (308 / 308) | (292 / 46) | (303 / 46) | (46 / 46) |
+| hunt_nearpar | 308 | 1.3e-15 (0 / 0) | — | (308 / 13) | 6.6e-02 (298 / 0) | (308 / 308) | (308 / 308) | (308 / 308) | (308 / 302) | (308 / 209) | (308 / 308) | (308 / 295) | (308 / 308) | (292 / 46) | (303 / 46) | (46 / 46) |
 | hyperbolic | 5000 | 2.3e-15 (0 / 0) | 2.9e-15 (0 / 0) | 4.2e-13 (0 / 0) | 4.4e-15 (0 / 0) | 2.3e-13 (0 / 0) | 1.6e-13 (0 / 0) | (1116 / 1116) | 7.2e-09 (0 / 0) | (50 / 50) | (3558 / 3558) | 4.4e-03 (1398 / 1398) | (5000 / 5000) | 4.4e-15 (0 / 0) | 1.6e-09 (0 / 0) | 3.8e-15 (0 / 0) |
 | longtof | 5000 | 7.2e-16 (0 / 0) | 1.8e-14 (0 / 0) | (1789 / 1789) | 5.0e-14 (0 / 0) | 3.7e-13 (0 / 0) | (3250 / 3250) | 3.4e-13 (0 / 0) | 1.2e-10 (0 / 0) | 2.5e-11 (0 / 0) | (2217 / 2217) | (10 / 10) | (5000 / 5000) | 2.1e-14 (0 / 0) | 8.8e-15 (0 / 0) | 2.1e-15 (0 / 0) |
 | main | 5000 | 1.1e-14 (0 / 0) | 1.1e-14 (0 / 0) | 4.9e-13 (0 / 0) | 1.6e-14 (0 / 0) | 2.8e-13 (0 / 0) | 3.8e-13 (0 / 0) | (6 / 6) | 6.2e-11 (0 / 0) | 4.4e-09 (0 / 0) | (420 / 420) | 7.5e-07 (31 / 31) | (4831 / 4831) | 1.8e-14 (0 / 0) | 1.5e-13 (0 / 0) | 4.0e-15 (0 / 0) |

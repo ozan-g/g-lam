@@ -47,7 +47,7 @@ extern "C" {
 #define GLAM_SHORT_PERIOD (-1)
 #define GLAM_LONG_PERIOD 1
 
-/* e.g. "2.0.0" */
+/* e.g. "2.1.0" */
 GLAM_API const char* glam_version(void);
 /* Human-readable description of a status code. */
 GLAM_API const char* glam_status_string(int status);
@@ -62,6 +62,11 @@ GLAM_API int glam_solve(const double r1[3], const double r2[3], double tof, doub
  * closest to `normal`. normal = {0, 0, 0} behaves exactly as glam_solve. */
 GLAM_API int glam_solve_plane(const double r1[3], const double r2[3], double tof, double mu, const double normal[3],
                               int retrograde, int M, int branch, double v1[3], double v2[3]);
+
+/* Both solutions with M >= 1 revolutions, for less than the price of two calls. The same bits as glam_solve with branch -1 (short)
+ * and +1 (long). On any status other than GLAM_OK the outputs are not written. */
+GLAM_API int glam_solve_both(const double r1[3], const double r2[3], double tof, double mu, int retrograde, int M,
+                             double v1_short[3], double v2_short[3], double v1_long[3], double v2_long[3]);
 
 /* Every solution with 0..Mmax revolutions, ordered M = 0, (1, short), (1, long), (2, short), ...
  * Writes at most cap solutions (cap = 2 Mmax + 1 holds all of them).
@@ -90,6 +95,15 @@ GLAM_API double glam_error_estimate(const double r1[3], const double r2[3], doub
  * Returns the number of problems solved. nthreads <= 0 uses all hardware threads. */
 GLAM_API int glam_solve_batch(int n, const double* r1, const double* r2, const double* tof, double mu,
                               int retrograde, int M, int branch, double* v1, double* v2, int* status, int nthreads);
+/* As glam_solve_batch, but every problem has its own settings: mu[n], retrograde[n], M[n], branch[n].
+ * retrograde, M and branch may be NULL (all prograde, all M = 0, all long-period). */
+GLAM_API int glam_solve_rows(int n, const double* r1, const double* r2, const double* tof, const double* mu,
+                             const int* retrograde, const int* M, const int* branch, double* v1, double* v2, int* status,
+                             int nthreads);
+/* Both solutions with M >= 1 revolutions of every problem. Rows whose status is not GLAM_OK are not written. */
+GLAM_API int glam_solve_both_batch(int n, const double* r1, const double* r2, const double* tof, double mu, int retrograde,
+                                   int M, double* v1_short, double* v2_short, double* v1_long, double* v2_long, int* status,
+                                   int nthreads);
 GLAM_API int glam_solve_sens_batch(int n, const double* r1, const double* r2, const double* tof, double mu,
                                    int retrograde, int M, int branch, int order, double* v1, double* v2,
                                    double* dz, double* d2z, int* status, int nthreads);

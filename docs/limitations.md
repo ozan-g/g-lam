@@ -85,6 +85,17 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 | **Parts of the 1.0 campaign not repeated on 2.0:** ablation, survey of Python solvers, Windows accuracy on the 2.6 M problems. | Everything else has ([version_2.md](version_2.md) §8–9). |
 | **Running an x86-64 build on Apple Silicon** can give wrong derivatives. | This is not a fault of g-lam. Apple's Rosetta translation gets some AVX sequences wrong: the derivative tests failed there until harmless jumps were inserted between instructions, and the same code passes natively on ARM. C++ programs compiled for x86-64 with AVX and run under Rosetta may therefore return wrong derivatives, in 1.0 too. The C library and Python package compute derivatives without AVX. On Apple Silicon, build for ARM. |
 | **Fastlambert's vector mode** has not been compared. | It needs AVX-512 on Linux. |
+| **McElreath's method was tested through lamberthub's Python version**, ported to C++. The authors' own MATLAB code was not run. | Its failure counts may not represent the authors' code ([benchmark_fairness.md](benchmark_fairness.md) §3). |
+| **The other solvers are fixed versions**, listed in [THIRD_PARTY.md](../THIRD_PARTY.md). Some, EXCALI among them, are under active development. | Later versions may be faster or more accurate than the tables show. |
+
+### Added by 2.1
+
+| gap | status |
+|---|---|
+| **The direct solver has been timed on one computer,** an Apple M2, and only against 2.0. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
+| **No other solver was timed again.** | The comparisons with other solvers are those of 2.0, whose kernel is still what the C++ headers and MATLAB use. |
+| **`solve` and `sensitivities` take different paths in the C library and Python.** | Their velocities can differ in the last digits. The derivatives, and the velocities returned with them, are those of 2.0. |
+| **9 of the 200,000 problems in the timing set `nearsame` have a flight time of 0,** from cancellation in the generator. | Every solver refuses them at once. The effect on a mean over 200,000 problems is below 0.01%. The accuracy sets have none. |
 
 ## 4. Engineering limits
 
@@ -138,7 +149,6 @@ declines 65%. g-lam solves all of them.
 | Median accuracy on 4 of the 19 | ivLam2, EXCALI | hyperbolic 2.6e-16 vs 2.9e-16, near0 2.2e-16 vs 2.4e-16, constructed hyperbolic 1.8e-16 vs 3.0e-16 (ivLam2); nearpara 3.1e-16 vs 3.3e-16 (EXCALI) |
 | Robustness on the 2.6 M constructed problems | tied with EXCALI | Neither has an error beyond max(1e-8, 10κ). EXCALI does have errors above 1e-8, up to 1.6e-4, on near-singular problems. |
 | Largest error on 14 of 21 mission scenarios | Fastlambert (5), Gooding (3), ConfluentContour (3), Izzo (2), EXCALI (1) | all at rounding level: g-lam's largest is 3.5e-13 (Jupiter moons, multi-rev; ConfluentContour 4.8e-14) |
-| Speed on near-parabolic transfers, built with GCC | ivLam1, close | 95 vs 89 ns; ivLam1 varies by up to 19% between runs and needs a 68 MB table |
 | First derivatives | 1.0 | 263 ns against 258; the derivative code became more accurate in 2.0, not faster |
 | Derivatives on well-conditioned problems (1.0) | ivLam2 (Russell 2022) | On 212 of 1,736 near-singular-family problems that both solve, ivLam2's J is more than 2× more accurate. g-lam's J error is at most 2.4e-15 on those, its H error at most 4e-13. ivLam2 by design declines chords c/R ≲ 1e-3, which g-lam solves (`docs/sensitivities.md`). |
 | Vector batches on AVX-512 servers | unknown | Fastlambert has a mode for them; g-lam's is untested there |
