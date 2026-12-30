@@ -13,6 +13,7 @@ Breaking changes to these interfaces bump the major version.
 A fix, two small functions, and tests. The solver itself is that of 2.1.1; only the derivatives changed.
 
 - **Fixed:** the derivatives of multi-revolution flights of extreme length (about 1e19 times the parabolic scale) were wrong by up to 7e-4. The velocities were right.
+- **Fixed:** a C++ program that includes `<windows.h>` before g-lam's headers did not compile, because Windows defines `far`, `small`, `min` and `max`.
 - **New:** `glam_uses_tables()` in C and `geelam.uses_tables()` in Python tell whether the tables are in use, as `glam::uses_tables()` does in C++.
 - **New tests:** both sides of every edge of the tables ([docs/generalisation.md](docs/generalisation.md) §5), a search for problems that exceed the error estimate
   ([docs/error_estimate.md](docs/error_estimate.md)), and an attack on the first and second derivatives ([docs/sensitivities.md](docs/sensitivities.md)). The first and last also run in CI.

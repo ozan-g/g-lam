@@ -293,7 +293,7 @@ inline std::size_t solve_chunk(KernelFn fn, std::size_t lo, std::size_t hi, cons
     const bool use = fn && kernel_options_ok(mu, opt);
     std::size_t solved = 0;
     for (std::size_t i = lo; i < hi; i += kBlock) {
-        const std::size_t n = std::min(kBlock, hi - i);
+        const std::size_t n = (std::min)(kBlock, hi - i);
         if (use) fn(make_job(r1 + 3 * i, r2 + 3 * i, tof + i, mu, opt, v1 + 3 * i, v2 + 3 * i, st), 0, n);
         for (std::size_t k = 0; k < n; ++k) {
             const std::size_t q = i + k;
@@ -366,10 +366,10 @@ inline double minimum_tof(const Vec3& r1, const Vec3& r2, double mu, int M,
     LamCtx k{g.lambda, g.l2, g.l3, g.sig2};
     k.Mpi = M * kPi;
     // Halley on dT/dx = 0 from the x_M table, bracketed in (-1, 1), run to full convergence.
-    double xm = xm_guess(g.lambda, std::max(g.sigma, 0.03), M), blo = -1.0, bhi = 1.0;
+    double xm = xm_guess(g.lambda, (std::max)(g.sigma, 0.03), M), blo = -1.0, bhi = 1.0;
     for (int it = 0; it < 100; ++it) {
         const TD d = tof_derivs(g, k, xm);
-        if (d.DT < 0) blo = std::max(blo, xm); else bhi = std::min(bhi, xm);
+        if (d.DT < 0) blo = (std::max)(blo, xm); else bhi = (std::min)(bhi, xm);
         double xn = xm - 2.0 * d.DT * d.DDT / (2.0 * d.DDT * d.DDT - d.DT * d.DDDT);
         if (!(xn > blo && xn < bhi)) xn = 0.5 * (blo + bhi);
         const bool done = std::fabs(xn - xm) <= 4.4e-16 * (1.0 + std::fabs(xm));
@@ -432,7 +432,7 @@ inline SolutionSet solve_all(const Vec3& r1, const Vec3& r2, double tof, double 
 #else
     const double f = std::floor(g.T / kPi);
 #endif
-    const int Mcap = (int)std::min<double>(max_revs, std::min(f, 1073741823.0));
+    const int Mcap = (int)(std::min<double>)(max_revs, (std::min)(f, 1073741823.0));
     std::vector<Solution> buf(2 * (std::size_t)Mcap + 1);
     Options o;
     o.plane_normal = plane_normal;

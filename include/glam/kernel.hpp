@@ -151,10 +151,10 @@ GLAM_STEP typename Tr<V>::M geometry(const V r1[3], const V r2[3], const V& tof,
     g.hn = sqrt_(hn2);
     const V dot = fma_(r1[0], r2[0], fma_(r1[1], r2[1], r1[2] * r2[2])), rr = g.R1 * g.R2;
     // R1 R2 + r1.r2 and R1 R2 - r1.r2: their product is |h|^2, so neither needs a subtraction
-    const V big = rr + abs_(dot), small = hn2 / big;
+    const V big = rr + abs_(dot), tiny = hn2 / big;
     const typename Tr<V>::M obt = lt(dot, Z);
-    const V P = sel(obt, small, big);
-    g.gap = sel(obt, big, small);
+    const V P = sel(obt, tiny, big);
+    g.gap = sel(obt, big, tiny);
     const V hz = n ? fma_(g.h0, n[0], fma_(g.h1, n[1], g.h2 * n[2])) : g.h2;
     g.sgn = sel(lt(hz, Z), -cwsgn, cwsgn);
     const V is = O / g.s;
@@ -409,9 +409,9 @@ template <class V> GLAM_STEP typename Tr<V>::M multi_min(const Geo<V>& g, int re
         m.d2 = sel(ok, m.d2, fma_(dx, d.d3, d.d2)); m.d3 = sel(ok, m.d3, d.d3);
         // one step from the table (cubic convergence, remainder ~1e-10) is enough away from the minimum;
         // a problem close to it needs x_M and T_min to full accuracy
-        const M far = and_(table, lt(S<V>(2.5e-3) * Tn, abs_(g.T - Tn)));
+        const M away = and_(table, lt(S<V>(2.5e-3) * Tn, abs_(g.T - Tn)));
         const V rho = min_(min_(O - abs_(xn), d.y), O);
-        const M acc = and_(lt(abs_(xn), O), or_(and_(far, lt(adx, S<V>(0.01) * rho)), lt(adx, S<V>(1e-6) * rho)));
+        const M acc = and_(lt(abs_(xn), O), or_(and_(away, lt(adx, S<V>(0.01) * rho)), lt(adx, S<V>(1e-6) * rho)));
         ok = or_(ok, acc);
         x = sel(lt(abs_(xn), O), xn, H * x);
         if (all<V>(ok)) break;
@@ -521,7 +521,7 @@ template <class V> GLAM_AI void velocity(const Geo<V>& g, const V r1[3], const V
     const V dR = -fma_(g.dx, r1[0] + r2[0], fma_(g.dy, r1[1] + r2[1], g.dz * (r1[2] + r2[2]))) / (g.R1 + g.R2);
     const V gap2 = TW * g.gap, rho = dR * g.ic, k0 = gap2 * g.ic / (g.c + abs_(dR));
     const V gam = H * g.sms;
-    const M far = lt(H, abs_(rho)), neg = lt(rho, Z);
+    const M away = lt(H, abs_(rho)), neg = lt(rho, Z);
     const V vt = gam * (sqrt_(gap2) * g.ic) * (g.sgn / g.hn), i1 = O / g.q1, i2 = O / g.q2;
     // from x to x + d by the series of y; the remainder is of order d^5
     const V d = root.d, x = root.x + d, d2 = d * d;
@@ -530,7 +530,7 @@ template <class V> GLAM_AI void velocity(const Geo<V>& g, const V r1[3], const V
     const V ypl = fma_(d, g.lam + dq, root.ypl), lypx = fma_(d, ld + O, root.lypx), lymx = fma_(d, ld - O, root.lymx);
     // lymx -+ rho lypx, rewritten where rho -> +-1 (radii of very different size)
     const V k = k0 * lypx, A = fma_(TW, ly, -k), B = fnma_(TW, x, k);
-    const V q1 = sel(far, sel(neg, A, B), fnma_(rho, lypx, lymx)), q2 = sel(far, sel(neg, B, A), fma_(rho, lypx, lymx));
+    const V q1 = sel(away, sel(neg, A, B), fnma_(rho, lypx, lymx)), q2 = sel(away, sel(neg, B, A), fma_(rho, lypx, lymx));
     frame(gam * i1 * q1, vt * i1 * ypl, g, r1, v1);
     frame(-gam * i2 * q2, vt * i2 * ypl, g, r2, v2);
 }

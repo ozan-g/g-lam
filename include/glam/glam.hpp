@@ -282,7 +282,7 @@ inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double
 #ifdef GLAM_ABL_STOP
         const double scale = 1.0;
 #else
-        const double scale = (xn < 0.0) ? 1.0 + xn : (k.Mpi > 0.0 ? std::min(1.0, 1.0 - xn) : std::max(1.0, xn));
+        const double scale = (xn < 0.0) ? 1.0 + xn : (k.Mpi > 0.0 ? (std::min)(1.0, 1.0 - xn) : (std::max)(1.0, xn));
 #endif
         const double en = 1.0 + xn;
 #ifdef GLAM_ABL_BRACKET
@@ -305,7 +305,7 @@ inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double
         const double DT2 = d.DT * d.DT;
         double xn = x - delta * (DT2 - delta * d.DDT * 0.5) / (d.DT * (DT2 - delta * d.DDT) + d.DDDT * delta * delta * (1.0 / 6.0));
         // root is at larger x if (T too big and T decreasing) or (T too small and T increasing)
-        if ((delta > 0) == decreasing) elo = std::max(elo, 1.0 + x); else ehi = std::min(ehi, 1.0 + x);
+        if ((delta > 0) == decreasing) elo = (std::max)(elo, 1.0 + x); else ehi = (std::min)(ehi, 1.0 + x);
         double en = 1.0 + xn;
         // the bracket is only enforced against real excursions; near the root, rounding noise in
         // delta can put a perfectly good step a few ulps outside it
@@ -332,7 +332,7 @@ inline int iterate(const Geom& g, const LamCtx& k, double& x, double elo, double
 #ifdef GLAM_ABL_STOP
         const double scale = 1.0;
 #else
-        const double scale = (x < 0.0) ? 1.0 + x : (k.Mpi > 0.0 ? std::min(1.0, 1.0 - x) : std::max(1.0, x));
+        const double scale = (x < 0.0) ? 1.0 + x : (k.Mpi > 0.0 ? (std::min)(1.0, 1.0 - x) : (std::max)(1.0, x));
 #endif
         if (!std::isfinite(x)) return -1;
         // floor of 4 ulps of x: near x = +-1 the scaled edge tolerance can be below the spacing of
@@ -461,7 +461,7 @@ inline int solve0_x_raw(const Geom& g, double& x, double step_tol, int max_iter)
     if (in_table(T)) {
 #endif
 #ifdef GLAM_ABL_DOMAIN
-        x = guess(lambda, sigma, sig2, std::min(T, 100 * g.T1));  // ablation: table "ends" at T = 100 T1
+        x = guess(lambda, sigma, sig2, (std::min)(T, 100 * g.T1));  // ablation: table "ends" at T = 100 T1
 #else
         x = guess(lambda, sigma, sig2, T);
 #endif
@@ -483,7 +483,7 @@ inline int solve0_x_raw(const Geom& g, double& x, double step_tol, int max_iter)
 #ifdef GLAM_ABL_STOP
         const double scale = 1.0;
 #else
-        const double scale = (xn < 0.0) ? 1.0 + xn : std::max(1.0, xn);
+        const double scale = (xn < 0.0) ? 1.0 + xn : (std::max)(1.0, xn);
 #endif
 #ifdef GLAM_ABL_BRACKET
         const bool inb = true;
@@ -517,7 +517,7 @@ inline double xm_guess(double lambda, double sigma, int M) {
     const double mu_ = 1.0 / M;
     const int jc = (mu_ >= 0.05) + (mu_ >= 0.2) + (mu_ >= 0.5);
     const bool in = std::fabs(lambda) <= 0.8;
-    const int ii = std::min(3, std::max(0, (int)((lambda + 0.8) * 2.5)));
+    const int ii = (std::min)(3, (std::max)(0, (int)((lambda + 0.8) * 2.5)));
     const int io = (sigma >= 0.08) + (sigma >= 0.2);
     const int ip = in ? ii : io;
     const double p = in ? lambda : sigma;
@@ -535,7 +535,7 @@ inline double branch_A(const float (*coef)[60], double lambda, double sigma, int
     using namespace glam_branch;
     static_assert(DL == 3 && DM == 2 && DV == 4, "evaluation written for degrees (3,2,4)");
     const bool in = std::fabs(lambda) <= 0.8;
-    const int ii = std::min(3, std::max(0, (int)((lambda + 0.8) * 2.5)));
+    const int ii = (std::min)(3, (std::max)(0, (int)((lambda + 0.8) * 2.5)));
     const int io = (sigma >= p_outer[1]) + (sigma >= p_outer[2]);
     const int ip = in ? ii : io;
     const double* pe = in ? p_inner : p_outer;
@@ -642,7 +642,7 @@ inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st 
 #ifdef GLAM_ABL_GUESS
     double xm = 0.0;  // Izzo: Halley from x = 0 (the minimum-energy point)
 #else
-    double xm = xm_guess(g.lambda, std::max(g.sigma, 0.03), M);
+    double xm = xm_guess(g.lambda, (std::max)(g.sigma, 0.03), M);
 #endif
     double Tmin = 0, DDTm = 0;
     int itm = 0;
@@ -653,7 +653,7 @@ inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st 
     double blo = -1.0, bhi = 1.0;
     for (; itm < itm_max; ++itm) {
         const TD d = tof_derivs(g, k, xm);
-        if (d.DT < 0) blo = std::max(blo, xm); else bhi = std::min(bhi, xm);
+        if (d.DT < 0) blo = (std::max)(blo, xm); else bhi = (std::min)(bhi, xm);
         const double step = -2.0 * d.DT * d.DDT / (2.0 * d.DDT * d.DDT - d.DT * d.DDDT);
         double xn = xm + step;
         if (!(xn > blo && xn < bhi)) xn = 0.5 * (blo + bhi);
@@ -687,7 +687,7 @@ inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st 
     if (g.T < Tmin) return 0;
     // 2. branch guesses: 3-D tables in (lambda, 1/M, v) inside their domain, analytic otherwise
     const double q = Tmin / g.T;
-    const double v = std::sqrt(std::max(0.0, 1.0 - q));
+    const double v = std::sqrt((std::max)(0.0, 1.0 - q));
     if (table && v <= glam_branch::v_e[3]) {
         const double u = std::cbrt(q * q);
         xl = branch_A(glam_branch::coefL, g.lambda, g.sigma, M, v) * (1.0 + xm) * u - 1.0;
@@ -706,7 +706,7 @@ inline int solveM_x(const Geom& g, int M, double& xl, double& xr, MrevStats* st 
             xr = (tmp - 1.0) / (tmp + 1.0);
         }
     }
-    xl = std::min(xl, xm - 1e-12); xr = std::max(xr, xm + 1e-12);
+    xl = (std::min)(xl, xm - 1e-12); xr = (std::max)(xr, xm + 1e-12);
     const int il = iterate(g, k, xl, 0.0, 1.0 + xm, true, step_tol, max_iter, nearmin);
     const int ir = iterate(g, k, xr, 1.0 + xm, 2.0, false, step_tol, max_iter, nearmin);
     if (st) { st->it_long = il; st->it_short = ir; }
