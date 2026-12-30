@@ -2,10 +2,13 @@
 // the headers define nothing with external linkage twice (ODR) and that the tables exist once.
 // The names that <windows.h> defines as macros are defined here too, so that no header of g-lam uses one by accident.
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <system_error>
 #include <thread>
