@@ -6,7 +6,7 @@
 # everything with both compilers, runs g-lam's test suites, times every solver on one fixed core,
 # checks accuracy on the stress sets and mission scenarios (using all cores), and puts the results
 # in ONE zip on the Desktop. The 2.6 M constructed problems and the derivative references are not in
-# git: the GitHub workflow .github/workflows/windows-accuracy.yml puts data\val in place, and with
+# git (nor the timing sets, which are generated): the GitHub workflow .github/workflows/windows-accuracy.yml puts data\val in place, and with
 # data\val present this script checks them as well.
 # If the PC restarts or the window is closed, double-click RUN_ME.bat again: it continues.
 #
@@ -104,10 +104,10 @@ $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $threads = [Environment]::ProcessorCount
 $cores = [int]$cpu.NumberOfCores
 $HasVal = Test-Path "$Kit\data\val\zero.bin"   # the 2.6 M problems (GitHub accuracy runs only)
-$estH = $(if ($HasVal) { 3.5 } else { 3.0 }) * [math]::Max(1.0, [math]::Sqrt(16.0 / [math]::Max(1, $cores)))
+$estH = $(if ($HasVal) { 2.0 } else { 1.3 }) * [math]::Max(1.0, [math]::Sqrt(16.0 / [math]::Max(1, $cores)))
 if ($Quick) { $estH = 0.5 }
 Say "  Computer: $($cpu.Name.Trim()), $cores cores / $threads threads"
-Say "  This takes about $(Fmt ($estH * 60)) (an estimate). Start it in the evening and let it run overnight."
+Say "  This takes about $(Fmt ($estH * 60)) (an estimate). Start it when you do not need the PC."
 Say "  Please do not use the PC while it runs: other programs would disturb the timings."
 Say "  You can switch the screen off. The PC is kept awake until the run has finished."
 Say ""
@@ -195,7 +195,7 @@ $mem = @(Get-CimInstance Win32_PhysicalMemory | ForEach-Object { "$([math]::Roun
     "power plan: $((powercfg /getactivescheme) -join ' ')",
     "virtualization-based security status (0 off, 2 running): $vbs",
     "antivirus: $av   Defender real-time protection: $rtp",
-    $(if ($threads -ge 4) { "timing steps are pinned to logical processor 2 (affinity mask 0x4)" } else { "timing steps are not pinned (fewer than 4 logical processors)" })
+    $(if ($threads -ge 4) { "timing steps are pinned to logical processor 2 (affinity mask 0x4), except extra_*" } else { "timing steps are not pinned (fewer than 4 logical processors)" })
 ) | Set-Content -Encoding utf8 "$Out\sysinfo.txt"
 
 # ---------------------------------------------------------------- downloads (exact versions, SHA-256 checked)
@@ -255,17 +255,7 @@ function Unpack($zip, $dest) {
     }
     Set-Content "$dest\.unpacked" "ok"
 }
-$dl = @(
-    @("https://github.com/skeeto/w64devkit/releases/download/v2.11.0/w64devkit-x64-2.11.0.7z.exe", "w64devkit-x64-2.11.0.7z.exe", "54c2bb9962e8a30c8270e34c5efc3d5fee579f53087fa7d435b95fbba2af7b2b", ""),
-    @("https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/llvm-mingw-20261104-msvcrt-x86_64.zip", "llvm-mingw-20261104-msvcrt-x86_64.zip", "6f9c316699759f088de26f5ca0e1df35c1d4e8ee3600f31229821c5717fd0d2b", ""),
-    @("https://codeload.github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/zip/a6da9b0d2f340fd17c45e3c2497152872c84f3a4", "fat-a6da9b0.zip", "2159c8c2f48aa20ec3c261e93c12abade73c217bb7c85ddc45b1c0941e3842e3", "fat"),
-    @("https://zenodo.org/api/records/5196639/files/ivLamV2p41_738416p65617.zip/content", "ivLamV2p41_738416p65617.zip", "7deeb8611f109563a9c43a32c581c62ba35a596936556d219534a9334ff9b703", "ivlam2"),
-    @("https://zenodo.org/api/records/3479924/files/ivLamV1p06_737712p63970.zip/content", "ivLamV1p06_737712p63970.zip", "0b416191b377236e616bb761fdd9bd944fa16df5efb0e971d8422da896e0de73", "ivlam1"),
-    @("https://zenodo.org/api/records/3479924/files/ivLam_ceoffs_hiRes_0revOnly.zip/content", "ivLam_ceoffs_hiRes_0revOnly.zip", "5997d4464cb4107e7cb03a2cb9fdf441ff1c82083b570f23f44ee968f5f4db5c", "ivlam1_coeffs"),
-    @("https://codeload.github.com/Ossama-Abdelkhalik-Lab/EXCALI/zip/6e519442c420436f418f0f85a061656bbc494c15", "EXCALI-6e51944.zip", "1a6b94afabde7d2ac92cbae36cc9bae0cec4bc39d8f5ed8bef97e9ec9caaae7a", "excali"),
-    @("https://codeload.github.com/Ossama-Abdelkhalik-Lab/ConfluentContour/zip/8b0194aea4e4cb534c46a1d0b83fac86c124201a", "ConfluentContour-8b0194a.zip", "3850f15a6638e3f4a6f971559bcb3d421622b5da6fb3a1dd26f02d41699eeb82", "ccs"),
-    @("https://codeload.github.com/Ossama-Abdelkhalik-Lab/Exact-Solution-Comparison/zip/1827e073104b3fb1625595e61daa294434a997c9", "Exact-Solution-Comparison-1827e07.zip", "b173e9b9572fa89eacc3ff79c1bb99b84ce4c10b100c3bb56b9d813a14b21fdd", "esc")
-)
+$dl = @(Get-Content "$PSScriptRoot\downloads.txt" | Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { ,@($_.Split('|') | ForEach-Object { $_.Trim() }) })
 if (-not (Test-Path "$State\downloads.done")) {
     Big "Step 0: downloading the tools and the other solvers (about 450 MB, once)"
     foreach ($d in $dl) {
@@ -297,12 +287,12 @@ if (-not (Test-Path "$State\downloads.done")) {
 $steps = @(
     @("build",             "Building every solver with GCC and with Clang",           90,  15, $false, $false),
     @("unittest",          "Running g-lam's own test suites (GCC and Clang)",          45,   6, $false, $false),
-    @("time_same_gcc",     "Timing all solvers on one core (GCC build)",              300,  60, $true,  $false),
-    @("time_same_clang",   "Timing all solvers on one core (Clang build)",            300,  60, $true,  $false),
-    @("time_survey_gcc",   "Timing the newer solvers, EXCALI among them (GCC)",        90,   7, $true,  $false),
-    @("time_survey_clang", "Timing the newer solvers, EXCALI among them (Clang)",      90,   7, $true,  $false),
-    @("extra_gcc",         "Timing derivatives and multi-core throughput (GCC)",       45,   4, $true,  $false),
-    @("extra_clang",       "Timing derivatives and multi-core throughput (Clang)",     45,   4, $true,  $false),
+    @("tables_gcc",        "Size, memory and boundaries of g-lam's tables (GCC)",       15,   2, $true,  $false),
+    @("tables_clang",      "Size, memory and boundaries of g-lam's tables (Clang)",     15,   2, $true,  $false),
+    @("time_gcc",          "Timing all solvers on one core (GCC build)",              180,  20, $true,  $false),
+    @("time_clang",        "Timing all solvers on one core (Clang build)",            180,  20, $true,  $false),
+    @("extra_gcc",         "Timing derivatives and multi-core throughput (GCC)",       45,   4, $false, $false),
+    @("extra_clang",       "Timing derivatives and multi-core throughput (Clang)",     45,   4, $false, $false),
     @("acc",               "Checking accuracy on 2.6 million problems (all cores)",   480,  30, $false, $true),
     @("sens",              "Checking derivatives against 60-digit references",         45,   3, $false, $false)
 )
@@ -341,10 +331,10 @@ for ($i = 0; $i -lt $steps.Count; $i++) {
     $n = $i + 1
     Big "Step $n of $($steps.Count): $($s[1])"
     Say "  started $(Get-Date -Format HH:mm); about $(Fmt (Remaining $i 0)) left in total (estimate)"
-    if ($s[4]) {  # timing: wait (at most 10 min) for the PC to be quiet, then pin to one core
+    if ($name -match "^(time|extra|tables)_") {  # timing: wait (at most 10 min) for the PC to be quiet, then pin to one core (extra_* uses them all)
         for ($q = 0; $q -lt 20; $q++) { $l = CpuLoad; if ($l -lt 12) { break }; if ($q -eq 0) { Say ("  waiting for the PC to be quiet (busy {0:N0}%)..." -f $l) "Yellow" }; Start-Sleep 25 }
         if ($q -ge 20) { Event "BUSY before $name (load $l%), continuing" }
-        if ($threads -ge 4) { $me.ProcessorAffinity = [IntPtr]4 }
+        if ($s[4] -and $threads -ge 4) { $me.ProcessorAffinity = [IntPtr]4 }
     }
     $log = "$Logs\$name.txt"; $err = "$Logs\$name.err.txt"
     $p = Start-Process -FilePath $sh -ArgumentList "$WU/repo/windows/bench.sh", $name -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
@@ -398,6 +388,7 @@ foreach ($c in "gcc", "clang") {
 }
 if ($failed.Count -gt 0) { $sum += "steps with problems: $($failed -join ', ')" } else { $sum += "all steps completed" }
 if (Test-Path "$Out\events.log") { $sum += @(Select-String -Path "$Out\events.log" -Pattern "TIMEOUT|BUSY|RETRY|UNPACK" | ForEach-Object { $_.Line }) }
+foreach ($c in "gcc", "clang") { if (Test-Path "$Out\timing_$c.txt") { $sum += ""; $sum += @(Get-Content "$Out\timing_$c.txt") } }
 $sum | Set-Content -Encoding utf8 "$Out\summary.txt"
 try { Stop-Transcript | Out-Null } catch { }
 $zip = Package "FINISHED"

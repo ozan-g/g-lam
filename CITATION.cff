@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use g-lam in your work, please cite it as below."
 title: "g-lam: a fast, robust Lambert solver with exact first- and second-order sensitivities"
-version: 2.1.1
-date-released: 2026-12-29
+version: 2.2.0
+date-released: 2026-12-30
 license: Apache-2.0
 type: software
 authors:

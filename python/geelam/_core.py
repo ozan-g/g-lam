@@ -32,6 +32,8 @@ c_int, c_double = ctypes.c_int, ctypes.c_double
 
 lib.glam_version.restype = ctypes.c_char_p
 lib.glam_version.argtypes = []
+lib.glam_uses_tables.restype = c_int
+lib.glam_uses_tables.argtypes = []
 lib.glam_status_string.restype = ctypes.c_char_p
 lib.glam_status_string.argtypes = [c_int]
 lib.glam_solve.restype = c_int

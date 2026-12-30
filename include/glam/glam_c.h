@@ -47,8 +47,11 @@ extern "C" {
 #define GLAM_SHORT_PERIOD (-1)
 #define GLAM_LONG_PERIOD 1
 
-/* e.g. "2.1.1" */
+/* e.g. "2.2.0" */
 GLAM_API const char* glam_version(void);
+/* 1 if solutions are read from the tables, the fast way. 0 if not: the processor has no AVX2 and FMA, or the library was built
+ * without tables (GLAM_DIRECT=OFF). Answers are as accurate either way; check this before timing anything. */
+GLAM_API int glam_uses_tables(void);
 /* Human-readable description of a status code. */
 GLAM_API const char* glam_status_string(int status);
 

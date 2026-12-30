@@ -138,6 +138,7 @@ int parallel_for(int n, int nthreads, F&& body) {
 extern "C" {
 
 const char* glam_version(void) { return GLAM_VERSION_STRING; }
+int glam_uses_tables(void) { return kDirect; }
 
 const char* glam_status_string(int status) {
     if (status < 0 || status > 4) return "unknown status";

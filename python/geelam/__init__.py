@@ -44,7 +44,7 @@ import numpy as np
 from . import _core
 
 __all__ = [
-    "solve", "solve_both", "solve_all", "sensitivities", "mu_sensitivities", "error_estimate", "max_revolutions", "minimum_tof", "status_string", "version",
+    "solve", "solve_both", "solve_all", "sensitivities", "mu_sensitivities", "error_estimate", "max_revolutions", "minimum_tof", "status_string", "version", "uses_tables",
     "Solution", "GlamError", "InvalidInputError", "DegenerateGeometryError", "NoSolutionError",
     "ConvergenceError", "NoSolution", "OK", "NO_SOLUTION", "INVALID_INPUT", "DEGENERATE_GEOMETRY",
     "NOT_CONVERGED", "__version__",
@@ -98,8 +98,14 @@ def _raise(status: int) -> None:
 
 
 def version() -> str:
-    """The library version, e.g. '2.1.1'."""
+    """The library version, e.g. '2.2.0'."""
     return __version__
+
+
+def uses_tables() -> bool:
+    """True if solutions are read from the tables, the fast way. False on a processor without AVX2 and FMA, or if the
+    library was built without tables. Answers are as accurate either way; check this before timing anything."""
+    return bool(_core.lib.glam_uses_tables())
 
 
 class Solution(NamedTuple):

@@ -1,5 +1,5 @@
 // g-lam unit tests (no external dependencies). Usage: test_glam <suite> [data_dir]
-// Suites: known, status, reference, roundtrip, branches, scaling, units, plane, sensitivities, threads, near_minimum, short_flights, error_estimate, batch, sens_extreme, backup, same_bits, linkage, all.
+// Suites: known, status, reference, roundtrip, branches, scaling, units, plane, sensitivities, threads, near_minimum, short_flights, error_estimate, batch, sens_extreme, sens_attack, table_edges, backup, same_bits, linkage, all.
 #include <glam/lambert.hpp>
 
 #include <algorithm>
@@ -824,6 +824,91 @@ void sens_extreme(const std::string& dir) {
     CHECK(n >= 45, "only %d cases in sens_extreme.csv", n);
 }
 
+// ------------------------------------------------------------------------------------- sens_attack
+// First and second derivatives where an optimiser could be misled: next to the minimum time, at 0, 180 and 360 degrees, short
+// chords, the parabola, flights up to 1e22 long, both sides of the table boundaries (validation/attack_derivatives.py).
+// J block by block; H weighted with the size of the steps. Every row carries its tolerance: 100 times the conditioning, at least 1e-12.
+void sens_attack(const std::string& dir) {
+    std::ifstream f(dir + "/sens_attack.csv");
+    std::string line;
+    int n = 0;
+    while (std::getline(f, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<double> a;
+        std::stringstream ss(line);
+        for (std::string c; std::getline(ss, c, ',');) a.push_back(std::strtod(c.c_str(), nullptr));
+        CHECK(a.size() == 228, "row with %zu columns", a.size());
+        if (a.size() != 228) return;
+        ++n;
+        const double *y = &a[5], *J = &a[18], *H = &a[60];
+        const Vec3 r1{y[0], y[1], y[2]}, r2{y[3], y[4], y[5]};
+        const double chord = norm({r2[0] - r1[0], r2[1] - r1[1], r2[2] - r1[2]});
+        const double L1 = std::min(norm(r1), chord), L2 = std::min(norm(r2), chord), L[7] = {L1, L1, L1, L2, L2, L2, y[6]};
+        const auto s = glam::sensitivities(r1, r2, y[6], 1.0, {(int)a[1], a[2] < 0 ? glam::Branch::short_period : glam::Branch::long_period}, 2);
+        CHECK(s.ok(), "row %d: %s", n, glam::to_string(s.status));
+        if (!s.ok()) continue;
+        double d[2][3] = {}, z[2][3] = {}, dH[2] = {}, zH[2] = {};
+        for (int j = 0, q = 0; j < 6; ++j)
+            for (int i = 0; i < 7; ++i) {
+                const double w = J[7 * j + i], e = s.jacobian[(std::size_t)j][(std::size_t)i] - w;
+                d[j / 3][i / 3] += e * e; z[j / 3][i / 3] += w * w;
+                for (int k = i; k < 7; ++k, ++q)
+                    for (int swap = 0; swap < (k > i ? 2 : 1); ++swap) {
+                        const double h = H[q] * L[i] * L[k], g = s.hessian[(std::size_t)((7 * j + (swap ? k : i)) * 7 + (swap ? i : k))] * L[i] * L[k] - h;
+                        dH[j / 3] += g * g; zH[j / 3] += h * h;
+                    }
+            }
+        for (int o = 0; o < 2; ++o) {
+            for (int b = 0; b < 3; ++b)
+                CHECK(std::sqrt(d[o][b]) <= a[3] * std::sqrt(z[o][b]), "row %d, family %g, M=%g, J of v%d by input %d: error %.2e, allowed %.2e", n, a[0], a[1], o + 1, b, std::sqrt(d[o][b] / z[o][b]), a[3]);
+            CHECK(std::sqrt(dH[o]) <= a[4] * std::sqrt(zH[o]), "row %d, family %g, M=%g, H of v%d: error %.2e, allowed %.2e", n, a[0], a[1], o + 1, std::sqrt(dH[o] / zH[o]), a[4]);
+        }
+    }
+    CHECK(n >= 50, "%d rows", n);
+}
+
+// ------------------------------------------------------------------------------------- table_edges
+// Problems on both sides of every boundary of the solution tables, one unit in the last place apart, and further outside, against
+// 50-digit solutions (validation/table_edges.py). The error must stay below its estimate; one call and a batch give the same bits.
+void table_edges(const std::string& dir) {
+    std::ifstream f(dir + "/table_edges.csv");
+    std::string line;
+    int n = 0, minimum = 0;
+    while (std::getline(f, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<std::string> c;
+        std::stringstream ss(line);
+        for (std::string x; std::getline(ss, x, ',');) c.push_back(x);
+        CHECK(c.size() >= 17, "row with %zu columns", c.size());
+        if (c.size() < 17) return;
+        ++n;
+        std::vector<double> a;
+        for (std::size_t i = 2; i < c.size(); ++i) a.push_back(std::strtod(c[i].c_str(), nullptr));
+        const int M = (int)a[0];
+        const bool tmin = c[0] == "tmin";
+        minimum += tmin;
+        const Vec3 r1{a[2], a[3], a[4]}, r2{a[5], a[6], a[7]};
+        CHECK(a.size() == (M ? 21u : 15u), "row %d with %zu numbers", n, a.size());
+        if (a.size() != (M ? 21u : 15u)) return;
+        for (int b = 0; b < (M ? 2 : 1); ++b) {
+            const glam::Options o{M, M && !b ? glam::Branch::short_period : glam::Branch::long_period};
+            const auto s = glam::solve(r1, r2, a[8], 1.0, o);
+            CHECK(s.ok(), "row %d (%s %s, M=%d): %s", n, c[0].c_str(), c[1].c_str(), M, glam::to_string(s.status));
+            if (!s.ok()) continue;
+            const double* q = &a[9 + 6 * (std::size_t)b];
+            const double e = std::max(reldiff(s.v1, {q[0], q[1], q[2]}), reldiff(s.v2, {q[3], q[4], q[5]})), est = glam::error_estimate(r1, r2, a[8], 1.0, o);
+            CHECK(e <= est, "row %d (%s %s, M=%d, branch %d): error %.2e, estimate %.2e", n, c[0].c_str(), c[1].c_str(), M, b, e, est);
+            CHECK(e < (tmin ? 1e-10 : 1e-11), "row %d (%s %s, M=%d, branch %d): error %.2e", n, c[0].c_str(), c[1].c_str(), M, b, e);
+            double R1[24], R2[24], t[8], v1[24], v2[24];
+            glam::Status st[8];
+            for (int i = 0; i < 24; ++i) { R1[i] = r1[(std::size_t)i % 3]; R2[i] = r2[(std::size_t)i % 3]; t[i / 3] = a[8]; }
+            CHECK(glam::solve_batch(8, R1, R2, t, 1.0, o, v1, v2, st) == 8, "row %d: batch", n);
+            CHECK(!std::memcmp(v1 + 9, s.v1.data(), 24) && !std::memcmp(v2 + 9, s.v2.data(), 24), "row %d: a batch gives other bits", n);
+        }
+    }
+    CHECK(n >= 250 && minimum >= 30, "%d rows, %d near the minimum", n, minimum);
+}
+
 // ------------------------------------------------------------------------------------- backup
 // The safeguarded solver, called directly, for nearly coincident endpoints: velocities against those of the root
 // polished with a double-double residual. Every error must be below its estimate.
@@ -926,6 +1011,8 @@ int main(int argc, char** argv) {
     if (suite == "all" || suite == "short_flights") { std::printf("[short_flights]\n"); short_flights(); ran = true; }
     if (suite == "all" || suite == "error_estimate") { std::printf("[error_estimate]\n"); error_estimate(dir); ran = true; }
     if (suite == "all" || suite == "sens_extreme") { std::printf("[sens_extreme]\n"); sens_extreme(dir); ran = true; }
+    if (suite == "all" || suite == "sens_attack") { std::printf("[sens_attack]\n"); sens_attack(dir); ran = true; }
+    if (suite == "all" || suite == "table_edges") { std::printf("[table_edges]\n"); table_edges(dir); ran = true; }
     if (!ran) { std::printf("unknown suite %s\n", suite.c_str()); return 2; }
     std::printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;

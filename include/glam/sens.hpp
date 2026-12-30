@@ -34,15 +34,36 @@ inline J2<2> sig2_jet(double sig2, double lambda) {
     return s;
 }
 
+// E = (x - 1)(x + 1) for the derivatives. On a very long flight |x| is within 1e-6 or less of 1, where a double x holds E, and
+// with it dx/dT, to only 1e-16 / |E| (four digits left at T = 1e19; validation/attack_derivatives.py). T(E) fixes E to full
+// precision there: Newton's method with x = +-sqrt(1 + E). Not at the zero-revolution parabola (x -> 1), where T is smooth.
+inline double long_flight_E(double x, double lambda, double sig2, double Mpi, double T) {
+    double E = (x - 1.0) * (x + 1.0);
+    if (!(E > -0.01 && E < 0.0) || (Mpi == 0.0 && x > 0.0)) return E;
+    LamCtx k{lambda, lambda * lambda, lambda * lambda * lambda, sig2};
+    k.Mpi = Mpi;
+    for (int i = 0; i < 3; ++i) {
+        const double lx = lambda * x, y = std::sqrt(sig2 + lx * lx);
+        const double t = tof_Ey(k, x, E, y);
+        // dT/dE = T'(x) / (2 x), T' = (3 T x - 2 + 2 lambda^3 x / y) / -E
+        const double dE = (t - T) * -E * 2.0 * x / (3.0 * t * x - 2.0 + 2.0 * k.l3 * x / y);
+        if (!(std::fabs(dE) < 0.5 * std::fabs(E))) break;
+        E -= dE;
+        if (std::fabs(dE) <= 1e-9 * std::fabs(E)) break;  // quadratic: the next step would be below rounding
+    }
+    return E;
+}
+
 // x(lambda, T) partials by the implicit-function theorem.
 struct XPartials { double xl, xT, xll = 0, xlT = 0, xTT = 0; };
 // First order only: F_x and F_lambda from 1st-order jets.
-inline XPartials x_partials1(double x, double lambda, double sig2, double Mpi) {
+inline XPartials x_partials1(double x, double lambda, double sig2, double Mpi, double Tstar) {
     const J1<2> X = J1<2>::var(x, 0), L = J1<2>::var(lambda, 1);
     J1<2> S2(sig2); S2.g[1] = -2.0 * lambda;
     LamCtxT<J1<2>> k{L, L * L, L * L * L, S2};
     k.Mpi = Mpi;
-    const J1<2> E = (X - 1.0) * (X + 1.0);
+    J1<2> E = (X - 1.0) * (X + 1.0);
+    E.v = long_flight_E(x, lambda, sig2, Mpi, Tstar);
     const J1<2> lx = L * X;
     const J1<2> y = sqrt(k.sig2 + lx * lx);
     const J1<2> T = tof_Ey(k, X, E, y);
@@ -51,11 +72,12 @@ inline XPartials x_partials1(double x, double lambda, double sig2, double Mpi) {
     p.xT = 1.0 / T.g[0];
     return p;
 }
-inline XPartials x_partials(double x, double lambda, double sig2, double Mpi) {
+inline XPartials x_partials(double x, double lambda, double sig2, double Mpi, double Tstar) {
     const J2<2> X = J2<2>::var(x, 0), L = J2<2>::var(lambda, 1);
     LamCtxT<J2<2>> k{L, L * L, L * L * L, sig2_jet(sig2, lambda)};
     k.Mpi = Mpi;
-    const J2<2> E = (X - 1.0) * (X + 1.0);
+    J2<2> E = (X - 1.0) * (X + 1.0);
+    E.v = long_flight_E(x, lambda, sig2, Mpi, Tstar);
     const J2<2> lx = L * X;
     const J2<2> y = sqrt(k.sig2 + lx * lx);
     const J2<2> T = tof_Ey(k, X, E, y);
@@ -111,7 +133,7 @@ inline int solve_sens_impl(const double r1[3], const double r2[3], double tof, d
     const J7_ sig2 = c / s;
     const J7_ T = TOF * sqrt(2.0 * mu / s) / s;
     // --- x(y) by the chain rule ----------------------------------------------------------------
-    const detail::XPartials xp = detail::x_partials(x, g.lambda, g.sig2, M * kPi);
+    const detail::XPartials xp = detail::x_partials(x, g.lambda, g.sig2, M * kPi, g.T);
     J7_ X(x);
     for (int i = 0; i < 7; ++i) X.g[i] = xp.xl * lambda.g[i] + xp.xT * T.g[i];
     if constexpr (kSecond)
@@ -221,8 +243,8 @@ inline int solve_sens_fast(const double r1[3], const double r2[3], double tof, d
     const J4 lambda = g.sgn * sqrt(0.5 * P) / s;
     const J4 sig2 = c / s;
     const J4 T = TOF * sqrt(2.0 * mu / s) / s;
-    const detail::XPartials xp = kSecond ? detail::x_partials(x, g.lambda, g.sig2, M * kPi)
-                                         : detail::x_partials1(x, g.lambda, g.sig2, M * kPi);
+    const detail::XPartials xp = kSecond ? detail::x_partials(x, g.lambda, g.sig2, M * kPi, g.T)
+                                         : detail::x_partials1(x, g.lambda, g.sig2, M * kPi, g.T);
     J4 X(x);
     for (int i = 0; i < 4; ++i) X.g[i] = xp.xl * lambda.g[i] + xp.xT * T.g[i];
     if constexpr (kSecond)

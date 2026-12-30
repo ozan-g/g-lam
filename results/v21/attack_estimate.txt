@@ -1,0 +1,9 @@
+| regime | problems tried | median true error / estimate | 99.9 % | largest | its true error | above 1 |
+|---|---|---|---|---|---|---|
+| minimum time, 1e-15 to 1e-2 above | 11,571 | 0.067 | 0.35 | 0.49 | 3.1e-13 | 0 |
+| transfer angle near 0 | 44,561 | 0.077 | 0.38 | 0.50 | 1.5e-15 | 0 |
+| transfer angle near 180 | 47,773 | 0.016 | 0.26 | 0.35 | 1.4e-15 | 0 |
+| transfer angle near 360 | 45,298 | 0.074 | 0.32 | 0.45 | 1.3e-15 | 0 |
+| r1 close to r2 | 19,976 | 0.065 | 0.41 | 0.53 | 1.5e-15 | 0 |
+| minimum time and angle near 0, 180 or 360 | 11,638 | 0.055 | 0.33 | 0.40 | 5.5e-14 | 0 |
+| radii up to 1e8 apart | 38,775 | 0.080 | 0.39 | 0.50 | 1.6e-15 | 0 |

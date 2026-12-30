@@ -92,7 +92,7 @@ The near-singular sets are ill-conditioned by construction; EXCALI's errors ther
 
 ### 3.3 Speed
 
-Median ns per call on one Apple M2 core; for M ≥ 1 both solutions, which takes two calls with EXCALI and ConfluentContour and one with the others (g-lam with two calls: 186–188).
+Median ns per call on one Apple M2 core; for M ≥ 1 both solutions, which takes two calls with EXCALI and ConfluentContour and one with the others. **Like for like with those two, g-lam with two calls takes 186–188**; the table has its single call.
 
 <!-- table survey-speed -->
 | set | g-lam 2.1 | EXCALI | Fastlambert (portable) | ConfluentContour | Thorne (lamberthub) | Der (lamberthub) | FEX-Lambert | Exact v2.2 |
@@ -115,7 +115,7 @@ On nearsame, some of these solvers fail. Exact v2.2 takes 13 ns on the hyperboli
 ## 4. What this shows
 
 - **g-lam is not the only robust solver.** EXCALI, a young solver under active development, is close: no failure on the constructed problems, a few on the stress sets. It takes 2.0–2.5 times as long as g-lam without
-  revolutions and 1.7 times with them (both with two calls), and offers no derivatives. Its repository has no licence file, so others cannot yet legally reuse it.
+  revolutions and 1.7 times with them (both called once per solution), and offers no derivatives. Its repository has no licence file, so others cannot yet legally reuse it.
 - **No other solver found in this survey comes close in both speed and robustness.**
 - Results hold for the versions, compiler and machine named here. EXCALI's version of 22 December is up to a third faster than that of 27 November.
 

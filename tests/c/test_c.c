@@ -17,6 +17,7 @@ int main(void) {
     const double c1[3] = {1, 0, 0}, c2[3] = {0, 1, 0};
 
     CHECK(strcmp(glam_version(), "") != 0);
+    CHECK(glam_uses_tables() == 0 || glam_uses_tables() == 1);
     /* Curtis Example 5.2 */
     CHECK(glam_solve(r1, r2, 3600.0, 398600.0, 0, 0, GLAM_LONG_PERIOD, v1, v2) == GLAM_OK);
     CHECK(fabs(v1[0] + 5.9925) < 1e-3 && fabs(v2[2] + 0.38529) < 1e-4);

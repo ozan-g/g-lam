@@ -1,6 +1,8 @@
 """pytest suite for the g-lam Python package. Needs only the installed package and
 tests/data/reference.csv (high-precision references), so it runs from a fresh clone."""
 import os
+import platform
+import sys
 import threading
 
 import numpy as np
@@ -364,6 +366,13 @@ def test_python_threads_agree_with_serial():
 
 def test_version():
     assert geelam.__version__ == geelam.version() and geelam.__version__.count(".") == 2
+
+
+def test_uses_tables():
+    # False only on a processor without AVX2 and FMA; tests/cpp/test_direct_tables.cpp checks the tables themselves
+    assert isinstance(geelam.uses_tables(), bool)
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        assert geelam.uses_tables()
 
 
 # ---------------------------------------------------------------- reference normal, extreme units

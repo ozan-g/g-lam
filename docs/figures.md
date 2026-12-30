@@ -32,7 +32,8 @@ share from the robustness figure. Fastlambert is shown by its portable version: 
 
 On each set, g-lam (blue) is compared with the fastest other solver that has no failure on
 that set's accuracy sample (grey, or orange where that is EXCALI). A hollow circle marks the fastest other solver outright where it
-fails or declines problems (ivLam1 declines 65–69% of the long-TOF and r2 ≈ r1 problems).
+fails or declines problems (ivLam1 declines 65–69% of the long-TOF and r2 ≈ r1 problems). With several revolutions, g-lam and EXCALI are both called once per
+solution; the hollow blue circle is g-lam's single call for both.
 g-lam is the fastest such solver on all 14 sets. Sources: `results/v21/compare_time_*.csv` and the accuracy files above.
 
 ![Multi-revolution scaling](figures/multirev.png)

@@ -124,7 +124,7 @@ program layouts. Problems in natural order (a porkchop grid is swept date by dat
 <!-- end -->
 
 - **g-lam is the fastest on all 40 slices.** Without revolutions it is 1.6–2.1 times faster than the next solver: ivLam1 on 24 of 26, EXCALI on the other two.
-- **With revolutions,** both solutions: 2.3–3.5 times faster than the next in one call, and 1.4–1.7 times with two calls, like EXCALI and ConfluentContour.
+- **With revolutions,** both solutions: 1.4–1.7 times faster than the next solver when g-lam is called once per solution, as EXCALI and ConfluentContour have to be. With one call for both, 2.3–3.5 times.
 - **LEO debris and GEO relocation are g-lam's slowest rows.** About 2% of those problems have nearly coincident endpoints and go to the 2.0 solver, and the revolution counts
   are the most mixed (up to 39 different ones), each with its own table.
 - **On porkchop grids in natural order** the other solvers gain 7–25%, because neighbouring problems take the same path through the code. g-lam gains at most 6%: its path hardly depends on the problem.

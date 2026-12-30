@@ -2,7 +2,7 @@
 
 **Question a reviewer will ask:** "g-lam's speed comes from tables. What happens where they end?"
 
-**Short answer:** another part of the solver takes over, and the accuracy stays the same. Only the speed drops to that of 2.0.
+**Short answer:** another part of the solver takes over, and the accuracy stays the same. Only the speed drops, to slightly less than that of 2.0. The edges themselves: §5.
 
 ## 1. Where the tables end
 
@@ -61,3 +61,55 @@ These sets found two defects in g-lam before 1.0. They are described in [failure
 ## 4. What the tables are worth out here
 
 [ablation.md](ablation.md) §3: without the guess table, or without the solution tables, there is still no failure on any set.
+
+## 5. At the edges: just inside, just outside, further out
+
+The sets above lie far from the edges. Here every problem is placed **on** one: the generator (`validation/v21/edge_cases.cpp`) looks at the tables themselves, finds an edge, and takes the last flight time or
+angle that the tables answer ("inside"), the next representable one that they do not ("outside"), and one further away. "Seam" means the two sides of a border between two neighbouring cells.
+The references have 50 digits (`validation/table_edges.py`). 17,992 problems; 18 of them have no solution, and g-lam says so.
+
+### Accuracy
+
+Relative velocity error, median / largest; then the largest ratio to the conditioning floor κ, and to `error_estimate` (above 1 it would have failed):
+
+| edge | inside | just outside | further out | largest, of κ | largest, of the estimate |
+|---|---|---|---|---|---|
+| no edge near, M = 0 | 2.8e-16 / 1.9e-15 | | | 3.8 | 0.23 |
+| no edge near, M ≥ 1 | 3.2e-16 / 4.2e-15 | | | 3.8 | 0.24 |
+| seam between cells, M = 0 | 2.8e-16 / 5.0e-15 | 2.8e-16 / 5.0e-15 (other side) | | 4.7 | 0.21 |
+| seam between cells, M ≥ 1 | 3.2e-16 / 1.2e-13 | 3.3e-16 / 4.8e-14 (other side) | | 4.8 | 0.23 |
+| longest flights, M = 0 | 2.5e-16 / 8.8e-16 | 2.0e-16 / 5.5e-16 | 2.1e-16 / 7.0e-16 | 4.0 | 0.27 |
+| longest flights, M ≥ 1 | 3.0e-16 / 6.8e-16 | 2.6e-16 / 7.7e-16 | 2.9e-16 / 6.9e-16 | 3.5 | 0.29 |
+| shortest flights, M = 0 | 2.8e-16 / 1.1e-15 | 2.9e-16 / 1.1e-15 | 2.7e-16 / 1.1e-15 | 4.6 | 0.26 |
+| angle near 0° or 360°, M ≥ 1 | 4.1e-16 / 2.3e-13 | 3.4e-16 / 2.9e-13 | 3.3e-16 / 7.7e-14 | 4.0 | 0.29 |
+| minimum time, M ≥ 1 | 4.1e-14 / 1.5e-12 | 7.2e-14 / 1.7e-12 | 9.1e-14 / 4.9e-12 | 6.7 | 0.43 |
+
+Nothing happens to the accuracy at any edge. The larger errors at the minimum time belong to the problem: the two solutions merge there, and rounding of the inputs alone moves the answer as much (κ).
+The batch functions return the same bits as single calls on all of them.
+
+### Time
+
+Outside, the solver first finds out that the tables do not apply and then does the work of 2.0. Nanoseconds per solve, one solution per call, up to 1,000 different problems per row in random order
+(`src/bench/table_cost.cpp`, one Apple M2 core):
+
+| edge | tables: inside | just outside | further out | C++ headers, no tables (same three) | EXCALI (same three) |
+|---|---|---|---|---|---|
+| no edge near, M = 0 | 57 | | | 88 | 109 |
+| no edge near, M ≥ 1 | 103 | | | 171 | 150 |
+| seam between cells, M = 0 / M ≥ 1 | 57 / 102 | | | 89 / 170 | 116 / 155 |
+| longest flights, M = 0 | 49 | 103 | 104 | 77 / 77 / 77 | 110 / 110 / 110 |
+| longest flights, M ≥ 1 | 94 | 366 | 760 | 330 / 332 / 736 | 149 / 149 / 149 |
+| shortest flights, M = 0 | 49 | 160 | 159 | 131 / 131 / 132 | 113 / 114 / 131 |
+| angle near 0° or 360°, M ≥ 1 | 93 | 222 | 293 | 182 / 184 / 254 | 159 / 160 / 1,204 |
+| minimum time, M ≥ 1 | 97 | 204 | 469 | 165 / 165 / 430 | 425 / 425 / 427 |
+| any edge, inside and outside mixed at random, M = 0 | 107 | | | 109 | 122 |
+| any edge, inside and outside mixed at random, M ≥ 1 | 183 | | | 198 | 285 |
+
+- **Outside costs 25–40 ns more than having no tables at all,** the price of asking. So a solve outside takes two to four times as long as one inside, and up to eight times for multi-revolution flights beyond
+  about 10¹⁹ times the parabolic scale.
+- **EXCALI is faster outside** in several of these rows: on the longest multi-revolution flights by up to five times, on the shortest flights, and just outside the angle limit.
+- **The mixed rows** answer the question about the branch predictor: whether a problem is inside cannot be guessed there, and no problem is close to the last one.
+- **How often is one outside?** 0.13% of typical problems without revolutions, 0.5% of an Earth–Mars porkchop, 1.4–3.5% with revolutions ([table_memory.md](table_memory.md) §2).
+
+In CI: `ctest -R table_edges` checks 252 of these problems, each kind of edge and side, against stored 50-digit references on every push. Raw output:
+[`results/v21/table_edges.txt`](../results/v21/table_edges.txt), [`results/v21/table_cost.txt`](../results/v21/table_cost.txt).

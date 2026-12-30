@@ -33,7 +33,6 @@ NAMES = {"g-lam": "g-lam2", "izzo": "Izzo", "gooding": "Gooding", "ivlam2": "ivL
 ORIGIN = {"izzo": "port of ESA's kep3", "gooding": "port of the Fortran toolkit's", "mcelreath": "port of lamberthub's",
           "arora_fat": "Fortran toolkit's version", "avanzini": "port of lamberthub's", "gauss": "port of lamberthub's",
           "vallado": "port of Vallado's code", "battin": "port of Vallado's code"}
-ONE_BRANCH = ("excali", "ccs")  # return one multi-revolution solution per call: two calls for both
 ALIAS = {"ivlam1_hires": "ivlam1"}
 
 # Colours: g-lam is highlighted (blue); EXCALI, the one other solver with no failures, has the second
@@ -223,7 +222,8 @@ def fig_speed_by_set(tim, acc):
     for i, name in enumerate(rows):
         y = len(rows) - 1 - i
         d, fr = SHOWN(tim[name]), fail.get(name, {})
-        g = d["g-lam"]
+        one = d["g-lam"]  # one call; with M >= 1 it returns both solutions
+        g = tim[name].get("g-lam_two_calls", one)  # one call per solution, as EXCALI and ConfluentContour are called
         clean = {s: v for s, v in d.items() if s != "g-lam" and fr.get(s, 1) == 0}
         any_other = {s: v for s, v in d.items() if s != "g-lam"}
         bc = min(clean, key=clean.get) if clean else None
@@ -233,14 +233,15 @@ def fig_speed_by_set(tim, acc):
             ax.scatter(clean[bc], y, s=55, color=colour(bc), zorder=2, edgecolor=SURFACE, linewidth=1.5)
             r = clean[bc] / g
             ax.text(max(g, clean[bc]) + 8, y, f"{NAMES[bc]} {clean[bc]:.0f}" +
-                    f"   (g-lam2 {r:.2f}× as fast" + (f"; {clean[bc] / tim[name]['g-lam_two_calls']:.2f}× with two calls" if bc in ONE_BRANCH and
-                                                     "g-lam_two_calls" in tim[name] else "") + ")",
+                    f"   (g-lam2 {r:.2f}× as fast" + ")",
                     va="center", fontsize=9, color=ink(bc))
         if ba != bc and fr.get(ba, 0) > 0:
             ax.scatter(any_other[ba], y, s=55, facecolor=SURFACE, edgecolor=OTHER, linewidth=1.5, zorder=2)
             ax.text(any_other[ba], y + 0.34, f"{NAMES[ba]} {any_other[ba]:.0f}, fails {fr[ba]:.0f}%",
                     ha="left", va="center", fontsize=8, color=MUTED)
         ax.scatter(g, y, s=80, color=GLAM, zorder=3, edgecolor=SURFACE, linewidth=1.5)
+        if one != g:
+            ax.scatter(one, y, s=45, facecolor=SURFACE, edgecolor=GLAM, linewidth=1.5, zorder=3)
     ax.set_yticks(range(len(rows))[::-1], [label[r] for r in rows])
     ax.axhline(len(rows) - 8.5, color=GRID, lw=1)
     ax.set_xlim(0, 590)
@@ -248,8 +249,8 @@ def fig_speed_by_set(tim, acc):
     ax.set_xlabel("median ns per problem; multi-rev: both solutions (Apple M2, one core, clang 21 / gfortran 16.2, -O3)")
     ax.set_title("g-lam2 against the fastest solver that fails nothing on each set", pad=54)
     subtitle(ax, "Blue: g-lam2. Filled: the fastest other solver with no failures on that set (orange: EXCALI).\n"
-                 "Hollow grey: the fastest other solver outright, where it fails or declines problems. EXCALI returns one multi-rev solution\n"
-                 "per call, so it needs two calls; g-lam2 needs one, and is also compared with two.",
+                 "Hollow grey: the fastest other solver outright, where it fails or declines problems. Multi-rev: g-lam2 and EXCALI\n"
+                 "both called once per solution. Hollow blue: both solutions from one call of g-lam2, which EXCALI does not offer.",
              y=1.015)
     save(fig, "speed_by_set")
 
@@ -259,16 +260,16 @@ def fig_multirev(tim):
     sol = ["g-lam", "excali", "izzo", "ivlam2", "gooding", "mcelreath"]
     fig, ax = plt.subplots(figsize=(9, 5.2))
     for s in sol:
-        ys = [tim[f"mrev{m}"].get(s) for m in Ms]
+        ys = [tim[f"mrev{m}"].get("g-lam_two_calls" if s == "g-lam" else s) for m in Ms]
         g = s in ("g-lam", "excali")
         ax.plot(Ms, ys, color=colour(s), lw=2.6 if g else 1.6, marker="o", ms=6 if g else 4.5,
                 markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=3 if g else 2)
         nudge = {"ivlam2": 1.12, "izzo": 0.98, "excali": 0.9}.get(s, 1.0)
         ax.text(Ms[-1] * 1.35, ys[-1] * nudge, f"{NAMES[s]}  {ys[-1]:,.0f} ns", va="center", fontsize=10 if g else 9.5,
                 color=ink(s), fontweight="bold" if g else "normal")
-    two = [tim[f"mrev{m}"]["g-lam_two_calls"] for m in Ms]
-    ax.plot(Ms, two, color=GLAM, lw=1.8, ls=(0, (4, 3)), marker="o", ms=4.5, markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=3)
-    ax.text(Ms[-1] * 1.35, two[-1], f"g-lam2, two calls  {two[-1]:,.0f} ns", va="center", fontsize=9.5, color=GLAM)
+    one = [tim[f"mrev{m}"]["g-lam"] for m in Ms]
+    ax.plot(Ms, one, color=GLAM, lw=1.8, ls=(0, (4, 3)), marker="o", ms=4.5, markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=3)
+    ax.text(Ms[-1] * 1.35, one[-1], f"g-lam2, one call  {one[-1]:,.0f} ns", va="center", fontsize=9.5, color=GLAM)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xticks(Ms, ["1", "5", "20", "100", "1,000", "100,000"])
     yt = [100, 200, 500, 1000, 2000, 10000, 50000]
@@ -277,8 +278,8 @@ def fig_multirev(tim):
     ax.set_xlabel("number of complete revolutions M")
     ax.set_ylabel("ns for both solutions of one M")
     ax.set_title("g-lam2's multi-revolution cost stays flat out to 100,000 revolutions", pad=40)
-    subtitle(ax, "Apple M2, one core. g-lam2, Izzo, ivLam2, Gooding and McElreath return both solutions from one call; EXCALI needs two,\n"
-                 "so g-lam2 is also shown with two (dashed). Gooding's method takes three fixed steps, too few from about M = 100 on.", y=1.01)
+    subtitle(ax, "Apple M2, one core. Solid: g-lam2 and EXCALI called once per solution; Izzo, ivLam2, Gooding and McElreath return\n"
+                 "both from one call. So can g-lam2 (dashed). Gooding's method takes three fixed steps, too few from about M = 100 on.", y=1.01)
     save(fig, "multirev")
 
 
@@ -359,7 +360,7 @@ def fig_error_vs_floor():
 
 def fig_scale(tot, tim):
     glam_n = tot["g-lam"][1]
-    mr = [tim[f"mrev{m}"]["g-lam"] for m in (1, 5, 20, 100, 1000, 100000)]
+    mr = [tim[f"mrev{m}"]["g-lam_two_calls"] / 2 for m in (1, 5, 20, 100, 1000, 100000)]
     thr = re.findall(r"^main 2\.1\.0 (\d+) threads: ([\d.]+) M/s", open(os.path.join(R21, "timing_m2.txt")).read(), re.M)
     scen = [r for r in csv.reader(open(os.path.join(R21, "compare_accuracy.csv"))) if "scenarios" in r[1] and r[2] == "g-lam" and int(r[8])]
     assert all(int(r[7]) == 0 == int(r[10]) for r in scen) and tot["g-lam"][0] == 0
@@ -368,7 +369,7 @@ def fig_scale(tot, tim):
         ("3.7 M", "solutions checked, from zero\nto 100 million revolutions"),
         ("0", "failures beyond the conditioning floor\non all 2.6 M problems"),
         (f"{tim['main']['g-lam']:.0f} ns", "per solve on typical problems\n(Apple M2, one core)"),
-        (f"{min(mr):.0f}–{max(mr):.0f} ns", "per multi-revolution call, both\nsolutions, M = 1 to 100,000"),
+        (f"{min(mr):.0f}–{max(mr):.0f} ns", "per multi-revolution solution,\nM = 1 to 100,000"),
         ("55,000", "derivative checks, first and\nsecond order: 0 failures"),
         (str(len(scen)), "real-body mission scenario sets:\n0 failures"),
         (f"{float(thr[-1][1]):.0f} M/s", f"zero-revolution batch throughput\non {thr[-1][0]} threads"),

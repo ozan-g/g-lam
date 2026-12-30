@@ -21,6 +21,7 @@ benchmarks, documentation or tooling do not change a result.
 | **F** = 2.0.0 | after E | the new core: kernel, starting guess, exact cross product, double-double near the minimum, error estimate ([version_2.md](version_2.md)). Results differ from D and E in the last digits, and by much more where those lost accuracy |
 | **G** = 2.1.0 | after F | the direct solver in the C library ([version_2_1.md](version_2_1.md)). The C++ headers are those of F |
 | **H** = 2.1.1 | after G | the same solver, now also in Windows builds with any compiler, in the C++ headers with `glam::tables`, and in MATLAB. The C library gives the bits of G on the 58 sets on the M2 |
+| **I** = 2.2.0 | after H | the same solver, same bits; derivatives of multi-revolution flights of extreme length (T about 1e19) corrected; `glam_uses_tables` |
 
 ## Result files
 

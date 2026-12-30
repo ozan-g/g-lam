@@ -1,4 +1,7 @@
-# Windows campaign scripts
+# Benchmark on your own PC (Windows or Linux, x86-64)
+
+**Windows:** double-click `RUN_ME.bat`. **Linux:** `sh windows/linux.sh` (its first lines name the packages it needs).
+Both build all solvers, time them on one core, check their accuracy, and leave one results file.
 
 Scripts that repeat the Apple M2 campaign on Windows x86-64, with **GCC 16.2** (the same version
 as on the M2) and **Clang (LLVM 23)**. `RUN_ME.bat` starts `windows/kit.ps1`, which runs the steps
@@ -11,9 +14,9 @@ of `windows/bench.sh`.
 `data/val.SHA256SUMS`. Results: `results/windows_github/`.
 
 The timing steps need a quiet PC of your own. Run `RUN_ME.bat` from a clone of the repository.
-Full-size timing needs the timing sets, which git does not hold (`data/time_*.bin`,
-`data/scenarios/timing/`). Generate them first as described in `docs/reproducing.md`. Without
-them, `-Quick` generates small sets.
+The timing sets are generated during the build by the same programs and seed as on the M2 (the
+mission scenarios are timed only if `data/scenarios/timing/` has been made as described in
+`docs/reproducing.md`). `-Quick` uses small sets.
 
 Third-party solvers are not in the repository. The scripts download them at fixed versions, each
 checked by SHA-256:
@@ -22,7 +25,9 @@ checked by SHA-256:
 - llvm-mingw 20261104 (LLVM 23.1.5, MSVCRT);
 - the Fortran Astrodynamics Toolkit at a6da9b0;
 - ivLam2 2.41, plus ivLam1 1.06 with its 68 MB table;
-- EXCALI 6e51944, ConfluentContour 8b0194a and Exact-Solution-Comparison 1827e07.
+- EXCALI 5eea3af, ConfluentContour 8b0194a, Exact-Solution-Comparison 1827e07 and Fastlambert ffe5dfc.
+
+Addresses and checksums: `downloads.txt`.
 
 The source archives are identical to the checkouts used for the M2 results.
 
@@ -41,8 +46,8 @@ The source archives are identical to the checkouts used for the M2 results.
 |---|---|---|
 | `build` | Fortran solvers (gfortran); every C++ harness and solver twice, by GCC and by Clang (Clang compiles against GCC's libstdc++, so one runtime links both with the Fortran objects) | `build.sh`, `build_same.sh`, `build_survey.sh` |
 | `unittest` | CMake + CTest suites, GCC and Clang builds | `ctest` |
-| `time_same_<c>` | every solver, same harness, 8 zero-rev + 6 multi-rev sets, 7 repetitions; real-body scenario slices (natural and shuffled order), 5 repetitions | `validation/run_timing_same.sh` |
-| `time_survey_<c>` | EXCALI, ConfluentContour, Exact-Solution-Comparison, FEX-Lambert, lamberthub ports | `tools/run_survey.sh` |
+| `tables_<c>` | size and cache behaviour of g-lam's tables, and the time at their edges, twice (`src/bench/table_cost.cpp`) | the same program |
+| `time_<c>` | every solver in one program, 8 zero-rev + 6 multi-rev sets, 9 repetitions, in two link orders (the better one counts); real-body scenario slices if present, 5 repetitions | `validation/v21/compare.sh time` |
 | `extra_<c>` | derivative timing vs ivLam2; multi-thread throughput (8 threads, and all) | `timing_extra` |
 | `acc` | accuracy and failures of every solver on the stress sets and mission scenarios, and on the 2.6 M constructed problems when `data/val/` is present, both builds, on all cores | `validation/run_accuracy_all.sh`, `tools/run_survey_val.sh` |
 | `sens` | only with `data/val/`: J and H against the 60-digit references (`src/bench/sens_grade.cpp`, a C++ port of `validation/sens_validate.py grade` that reproduces the M2 summary to every printed digit) | `validation/sens_validate.py grade` |
@@ -66,7 +71,7 @@ module files exist (rebuilding in a second folder if not). `events.log` records 
 `C:\glam_bench\out` is zipped to the Desktop as `g-lam-results-<PC>-<date>.zip`. The file names
 follow the M2 results:
 
-- `timing_same_<c>.csv`, `survey_time_<c>.csv`, `timing_extra_<c>.txt`;
+- `timing_<c>.txt` (the table to read), `timing_<c>.csv`, `table_cost_<c>.txt`, `timing_extra_<c>.txt`;
 - `accuracy_all_<c>.csv`, `survey_acc_<c>.csv`, `sensitivities.txt`, `unittest_<c>.txt`;
 - `sysinfo.txt`, `summary.txt`, `events.log` (time limits, busy-machine waits, build retries), and `logs/`.
 

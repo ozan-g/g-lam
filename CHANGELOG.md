@@ -8,6 +8,18 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
+## 2.2.0 — 30 December 2026
+
+A fix, two small functions, and tests. The solver itself is that of 2.1.1; only the derivatives changed.
+
+- **Fixed:** the derivatives of multi-revolution flights of extreme length (about 1e19 times the parabolic scale) were wrong by up to 7e-4. The velocities were right.
+- **New:** `glam_uses_tables()` in C and `geelam.uses_tables()` in Python tell whether the tables are in use, as `glam::uses_tables()` does in C++.
+- **New tests:** both sides of every edge of the tables ([docs/generalisation.md](docs/generalisation.md) §5), a search for problems that exceed the error estimate
+  ([docs/error_estimate.md](docs/error_estimate.md)), and an attack on the first and second derivatives ([docs/sensitivities.md](docs/sensitivities.md)). The first and last also run in CI.
+- **What the tables cost in memory and cache:** [docs/table_memory.md](docs/table_memory.md).
+- **Comparison with EXCALI on multi-revolution problems** now leads with one call per solution for both solvers.
+- **Benchmark kit** (`windows/`): times the library with its tables, uses the current EXCALI, includes Fastlambert, generates the problems it needs, takes about an hour, and has a version for Linux.
+
 ## 2.1.1 — 29 December 2026
 
 The tables of 2.1 now reach everyone. In 2.1.0 only the C library and Python on Linux and macOS had them.

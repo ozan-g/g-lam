@@ -173,6 +173,7 @@ if (st != GLAM_OK) puts(glam_status_string(st));
 | `glam_solve_rows` | as `glam_solve_batch`, with `mu`, `retrograde`, `M` and `branch` as arrays, one value per problem |
 | `glam_solve_both_batch` | as `glam_solve_batch`, both solutions of every problem |
 | `glam_solve_batch`, `glam_solve_sens_batch` | number solved; per-problem status array |
+| `glam_uses_tables` | 1 if the solution tables are built in and this processor can use them, else 0 |
 | `glam_version`, `glam_status_string` | strings |
 
 Arrays are row-major:

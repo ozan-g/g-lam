@@ -62,7 +62,7 @@ Source: the author's post-peer-review preprint (utexas.box.com/v/ivLamPreprint).
   - its speed is the same or slightly slower (172–207 ns, against 164–193 ns for v2.41).
 - **Measured here.**
   - **Zero revolutions:** g-lam takes a third of its time (2.9–3.5 times faster on 7 of 8 sets). On nearsame ivLam2 declines 69% of the problems.
-  - **Multiple revolutions,** both solutions: 380–407 ns against g-lam's 85–86, or 186–188 with two calls.
+  - **Multiple revolutions,** both solutions: 380–407 ns in one call, against g-lam's 186–188 in two calls or 85–86 in one.
   - **Accuracy:** on main, g-lam's worst error is 7.0e-15 and ivLam2's 2.8e-13.
 - **Sensitivities.** g-lam also returns exact first and second derivatives. It computes them
   faster than ivLam2 (263 against 288 ns, 862 against 1,339 with second order), and they match 60-digit references
@@ -174,7 +174,7 @@ paper's series), so those rows measure lamberthub's code, not the papers.
 | claim | status |
 |---|---|
 | Fastest, one problem per call, no revolutions | **Supported.** On all eight timing sets g-lam is faster than every solver that solves the set: by 1.7–2.5× against the next one (ivLam1, Izzo or EXCALI). Only ivLam1 on nearsame is faster, leaving 69% of it unsolved. |
-| Fastest with several revolutions | **Supported** at every M tested, 1 to 100,000: 85–86 ns for both solutions. The next is EXCALI, 313–319 ns with two calls, against g-lam's 186–188 with two. ivLam1's multi-revolution tables (930 MB) were not tested. |
+| Fastest with several revolutions | **Supported** at every M tested, 1 to 100,000: 186–188 ns for both solutions, called once per solution. The next, called the same way, is EXCALI with 313–319 ns. (One call of g-lam for both: 85–86 ns.) ivLam1's multi-revolution tables (930 MB) were not tested. |
 | Fastest in batches | **Not claimed.** Batch functions of the other solvers were not compared. |
 | Most accurate | **Not on every set.** g-lam has the smallest largest error on 46 of 57 sets and the smallest median on 42. The others, all at rounding level: [results_v2_1.md](results_v2_1.md) §3. |
 | Most robust | **Supported on these sets:** no failure on 2.6 million constructed problems, 29 stress sets and 21 mission sets. EXCALI shares this on the constructed and the mission sets. Some of the stress sets were made while testing g-lam, which favours it. |

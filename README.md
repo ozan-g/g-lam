@@ -20,6 +20,16 @@ v1, v2 = geelam.solve([5000, 10000, 2100], [-14600, 2500, 7000], tof=3600, mu=39
 On an Apple M2, against 2.0, that is 30–50% fewer CPU cycles per call and 1.5–2.7 times the batch throughput:
 [docs/version_2_1.md](docs/version_2_1.md). In C++ the tables come with one line of CMake; without it the headers work alone, at the speed of 2.0.
 
+**What the tables cost:** 8 MB in the library file, made in advance (nothing is computed when a program starts). They are read into memory as they are used: a
+million typical problems touch 0.9 MB, and 90% of them 0.45 MB, which fits in most L2 caches. g-lam keeps its lead when other data competes for the cache; only a single solve after everything has been pushed
+out to main memory is slower than without tables (about 2.0–2.5 instead of 1.4–1.9 µs). Measured on an Apple M2: [docs/table_memory.md](docs/table_memory.md).
+
+**Check that they are in use** before timing anything:
+```bash
+python -c "import geelam; print(geelam.version(), geelam.uses_tables())"     # 2.2.0 True
+```
+In C++ `glam::uses_tables()`, in C `glam_uses_tables()`, in MATLAB `glam_mex('tables')`.
+
 ## What g-lam is, and what it is not
 
 **It is** a general-purpose double-precision solver for the classical problem: two-body,
@@ -34,7 +44,8 @@ single conic arc. It covers:
 **How it compares.** Version 2.1 was compared with 13 other solvers in one run, on the same inputs ([docs/results_v2_1.md](docs/results_v2_1.md));
 how they were chosen: [docs/solver_survey.md](docs/solver_survey.md). Everything was timed on one Apple M2 core, one problem per call.
 - **Speed.** Through the C library it is the fastest of the solvers that solve the whole set, on all 14 timing sets. The next fastest takes 1.7–2.5 times as long
-  without complete revolutions. With them, for both solutions, EXCALI takes 3.6–3.7 times as long, or 1.7 times if g-lam too is called once per solution. The C++ headers
+  without complete revolutions. With them it is EXCALI, which takes 1.7 times as long, both solvers called once per solution. (Who needs both solutions can get them
+  from g-lam in one call, in under half the time of its two.) The C++ headers
   without the tables are slower but keep the lead, by at least 1.1 times. With nearly coincident endpoints ivLam1 returns slightly sooner, but it leaves 69% of the problems unsolved.
 - **Accuracy.** It is the only solver tested with no error above 1e-8 on any set, including 2.6 million problems constructed from known
   orbits. It has the smallest largest error on 46 of 57 sets and the smallest median error on 42; the differences on the others are at rounding level.
@@ -118,9 +129,10 @@ Version 2.1, C library, on one Apple M2 core. Every set and solver: [docs/result
 
 | | g-lam 2.1 | g-lam 2.0 (today: C++ headers without the tables) | best other solver |
 |---|---|---|---|
-| zero-rev, typical problems, ns per solve | **59** | 89 | ivLam1 115 (68 MB table), EXCALI 130, Izzo 146 |
+| zero-rev, typical problems, ns per solve | **59** | 89 | ivLam1 115 (68 MB table; g-lam's: 8 MB), EXCALI 130, Izzo 146 |
 | Earth–Mars porkchop, ns per solve | **52** | 77 | ivLam1 88, EXCALI 109, Izzo 135 |
-| both multi-rev solutions, M = 1 / 20 / 1000, ns | **85 / 86 / 86** (two calls: 186 / 188 / 188) | 202 / 171 / 168 | EXCALI 319 / 318 / 317 (two calls) |
+| both multi-rev solutions, M = 1 / 20 / 1000, ns, one call per solution | **186 / 188 / 188** | not timed | EXCALI 319 / 318 / 317 |
+| the same, both from one call (`solve_both`; EXCALI has no such call) | **85 / 86 / 86** | 202 / 171 / 168 | ivLam2 393 / 382 / 380, Izzo 379 / 363 / 362 |
 | batch, typical problems, million per second, 1 / 8 threads | **39 / 164** | 27 / 118 | no like-for-like measurement ([why](docs/results_v2_1.md)) |
 | solve + first derivatives, ns | **263** (as 2.0) | 263 | ivLam2 288 |
 | Python batch, ns per problem, one / four threads | **26 / 8** | 39 / 12 | |
@@ -135,6 +147,9 @@ Charts: [docs/figures.md](docs/figures.md). The current tables in the documents 
 - **Validation:** [docs/validation.md](docs/validation.md). 2.6 million problems constructed from
   known orbits, with independent 50-digit references and per-problem conditioning floors.
 - **What each part buys:** [docs/ablation.md](docs/ablation.md). The library is built without one part at a time.
+- **At the edges of the tables,** accuracy and time: [docs/generalisation.md](docs/generalisation.md) §5. **Memory and cache:** [docs/table_memory.md](docs/table_memory.md).
+- **Attempts to break it:** the error estimate was never exceeded in a search of 219,592 problems aimed at it (largest true error / estimate: 0.53;
+  [docs/error_estimate.md](docs/error_estimate.md)), and the derivatives were attacked at the same places ([docs/sensitivities.md](docs/sensitivities.md)).
 - **Fair comparison:** [docs/benchmark_fairness.md](docs/benchmark_fairness.md).
   - Same harness, same compiler, interleaved timing.
   - Fidelity checks of every port.
@@ -175,7 +190,7 @@ To reproduce the full benchmark, see [docs/reproducing.md](docs/reproducing.md).
 
 ## Status
 
-Version 2.1.1. CI tests every push on:
+Version 2.2.0. CI tests every push on:
 - Linux (GCC, Clang), macOS and Windows (MSVC);
 - Python 3.9 and 3.13 (Linux), 3.12 (macOS, Windows);
 - GNU Octave (Linux);

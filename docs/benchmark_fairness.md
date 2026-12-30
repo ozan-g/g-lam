@@ -107,6 +107,8 @@ implementations.
 | ivLam2 | 1.0 MB coefficient file |
 | all other solvers | none |
 
+What this does to the cache, and to the speed when other data competes for it: [table_memory.md](table_memory.md).
+
 ## 7. Speed and failures belong together
 
 The speed tables are in [results_v2_1.md](results_v2_1.md) §1. A solver that declines a problem, or returns early with a wrong answer, looks fast. These are the percentages of problems with an error above 1e-8 or

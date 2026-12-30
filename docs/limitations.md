@@ -15,7 +15,7 @@ should be read together with this page.
 | **Second derivatives at very short chords** | When r2 nearly coincides with r1 (chord c ≪ R), H loses accuracy as about 5·ε·R/c: 2e-7 at c/R = 1e-9, 3e-4 at c/R = 1e-12. J and the velocities are not affected (J at most 5e-13 at every chord). Above c/R = 1e-7, H is better than 3e-9. Measured in `docs/sensitivities.md` (short chords). |
 | **GPU batches** | Batches use vector registers and threads of the CPU: 2 lanes on ARM, 4 on x86-64 with AVX2 and FMA. x86-64 processors without them, and C++ code compiled without `-mavx2 -mfma` (or `-march=native`), use the scalar solver. AVX-512 code exists but is off by default and has never been run. |
 | **Special treatment of grids** | A porkchop grid is solved as an ordinary batch. Warm starts from neighbouring dates were tried and rejected ([version_2.md](version_2.md) §6). |
-| **A guaranteed error bound** | `error_estimate` held on all 3.9 million solutions of the reference sets, and on 5.3 million answers of the safeguarded solver, but it is an estimate, not a proof. Cases above it were found, and fixed, shortly before the release ([version_2.md](version_2.md) §5). |
+| **A guaranteed error bound** | `error_estimate` held on all 3.9 million solutions of the reference sets, and on 5.3 million answers of the safeguarded solver, and in a search aimed at it (largest ratio 0.53, [error_estimate.md](error_estimate.md)), but it is an estimate, not a proof. Cases above it were found, and fixed, shortly before the release ([version_2.md](version_2.md) §5). |
 | **Flight-software qualification** | Not developed or verified to DO-178C, ECSS-E-ST-40C or NASA-STD-8739.8. There is no MC/DC coverage analysis. |
 | **Rectilinear (radial) transfers** | r1 and r2 on the same ray (0°) return `degenerate_geometry`; antipodal endpoints (180°) need a plane normal; see §2.1. |
 | **Plane normal in MATLAB and batches** | The plane-normal option is in the C++, C and single-problem Python interfaces only. |
@@ -92,7 +92,8 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
 
 | gap | status |
 |---|---|
-| **The direct solver has been timed on one computer,** an Apple M2. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. |
+| **The direct solver has been timed on one computer,** an Apple M2. | Its answers were checked on x86-64 too, under Apple's Rosetta translation and in CI, but its speed there is unknown. `windows/` has scripts that time every solver on an x86-64 PC, for Windows (`RUN_ME.bat`) and Linux (`linux.sh`). |
+| **Nothing in the cache, or outside the tables.** | A single solve with everything pushed out to main memory takes 2.0–2.5 µs with the tables, 1.4–1.9 µs without ([table_memory.md](table_memory.md) §4). Outside the tables a solve takes 25–40 ns more than without them, and EXCALI is faster in several of those places ([generalisation.md](generalisation.md) §5). |
 | **Batch speed was not compared with other solvers.** | EXCALI, ConfluentContour, ivLam and Fastlambert have batch modes; only single calls were compared ([results_v2_1.md](results_v2_1.md)). |
 | **GCC builds were not timed again.** | That comparison is of 2.0, whose kernel the C++ headers without the tables still use ([results_v2.md](results_v2.md)), and of EXCALI's older, slower version. |
 | **`solve` and `sensitivities` take different paths in the C library and Python.** | Their velocities can differ in the last digits. The derivatives, and the velocities returned with them, are those of 2.0. |
@@ -119,6 +120,7 @@ against max(1e-8, 10κ) in addition to the plain 1e-8 threshold.
     flight is above about 1e24 or below about 1e-76 in units of √(s³/2μ), s being the semiperimeter (1e24 of them are
     about 1e19 years in low Earth orbit), because the derivatives overflow; 1.0 does the same. `solve` still works there. Inside
     the limits the Jacobian was checked up to 1e22 and down to 1e-76.
+    Up to version 2.1.1 it was wrong by up to 3e-4 for multi-revolution flights of about 1e19 of these units ([sensitivities.md](sensitivities.md)).
 - **Python overhead.** A single call from Python costs 3–4 µs on an M2 (5 µs with
   second-order sensitivities). Most of it is ctypes argument handling; the solve itself is
   about 0.1 µs. For many problems use the batch form (arrays of shape (n, 3)): it runs at C++
@@ -149,6 +151,8 @@ Accuracy: [results_v2.md](results_v2.md) §4.
 | case | better solver | margin |
 |---|---|---|
 | Derivatives on well-conditioned problems (measured with 1.0) | ivLam2 (Russell 2022) | On 212 of 1,736 near-singular-family problems that both solve, ivLam2's J is more than 2× more accurate. g-lam's J error is at most 2.4e-15 on those, its H error at most 4e-13. ivLam2 by design declines chords c/R ≲ 1e-3, which g-lam solves (`docs/sensitivities.md`). |
-| Memory | nearly all | g-lam 2.1's library is 8.8 MB, ivLam2's table 1 MB; most solvers need none. The C++ headers without the tables need about 0.1 MB. |
+| Flights outside the tables, some kinds | EXCALI | 114–160 instead of 160–222 ns just outside for the shortest flights and small angles; up to 5 times as fast on multi-revolution flights of extreme length ([generalisation.md](generalisation.md) §5). |
+| One solve with a cold cache | EXCALI | 1.4–1.8 instead of 2.0–2.5 µs ([table_memory.md](table_memory.md) §4). |
+| Memory | nearly all | g-lam 2.1's library is 8.8 MB, ivLam2's table 1 MB; most solvers need none ([table_memory.md](table_memory.md)). The C++ headers without the tables need about 0.1 MB. |
 | Robustness on the 2.6 million constructed problems | tied with EXCALI | Neither has an error beyond max(1e-8, 10κ). EXCALI does have errors above 1e-8, up to 1.2e-4, on near-singular problems. |
 | Batches, above all on AVX-512 servers | unknown | Not compared. Fastlambert has a mode for them; g-lam's is untested there. |

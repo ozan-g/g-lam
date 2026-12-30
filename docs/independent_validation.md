@@ -13,7 +13,7 @@ Nothing in levels 1 and 2 depends on our benchmark harness, data files or other 
 ```bash
 git clone https://github.com/ozan-g/g-lam.git && cd g-lam
 python -m pip install ".[test]"
-python -m pytest tests/python                 # 91 tests, incl. 3,248 high-precision reference cases
+python -m pytest tests/python                 # 92 tests, incl. 3,248 high-precision reference cases
 python -m geelam.validate --n 20000             # independent validation, see below
 ```
 
@@ -111,6 +111,10 @@ Status codes used throughout the documentation:
 | 22 | The safeguarded solver stays within `error_estimate` for nearly coincident endpoints, with and without FMA (5.3 million answers each) | [M], not proved | `results/v2/backup_solver.txt` | `validation/v2/backup_solver.cpp`; `ctest -R backup` |
 | 23 | 2.0 is faster than 1.0 on x86-64: single calls 11–39%, batches 3.0–6.2 times, on three server processors. 2.1 has not been timed there | [M], shared cloud machines | `results/v2/x86_speed.txt` | `validation/v2/versions/run.sh` |
 | 24 | Built entirely with GCC, 2.0 is the fastest solver per call on 53 of 54 timing sets, as with Clang (EXCALI in its slower version of November). Not repeated for 2.1 | [M] | `docs/results_v2.md` §1–2 | `validation/v2/campaign_timing.sh` |
+| 25 | At the edges of the solution tables, both sides, nothing happens to the accuracy: 17,992 problems, no failure, largest error 6.7 κ | [M] | `docs/generalisation.md` §5, `results/v21/table_edges.txt` | `python validation/table_edges.py`; `ctest -R table_edges` |
+| 26 | A search aimed at `error_estimate` found no true error above it; the largest ratio is 0.53 (219,592 problems) | [M], not proved | `docs/error_estimate.md`, `results/v21/attack_estimate.txt` | `python validation/attack_estimate.py` |
+| 27 | First and second derivatives hold where the solver changes its method (minimum time, 0°, 180°, 360°, parabola, short chords, table edges, T to 1e22). The same search found a defect at T ≈ 1e19 in 2.1.1, fixed since | [M] | `docs/sensitivities.md`, `results/v21/attack_derivatives.txt` | `python validation/attack_derivatives.py`; `ctest -R sens_attack` |
+| 28 | The tables take 8.1 MB; a million typical problems touch 0.9 MB of them. With other data in the cache g-lam stays ahead of EXCALI, down to a completely cold cache, where it does not | [M] (M2 only) | `docs/table_memory.md`, `results/v21/table_cost.txt` | `src/bench/table_cost.cpp` |
 
 ## Where to look hardest
 

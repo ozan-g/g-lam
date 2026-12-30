@@ -153,6 +153,40 @@ How to read this:
   H is accurate to better than 3e-9. Below that, use H with care, or check it with a finite
   difference of J, which stays accurate.
 
+### Attack on the derivatives (`validation/attack_derivatives.py`)
+
+One wrong entry of H near a change of method can ruin a Newton or SQP iteration, and random problems rarely land there. This suite only goes there: next to the minimum time, at 0°, 180° and 360°, at short
+chords, at the parabola, at extreme flight times, and on both sides of every edge of the solution tables. The reference is central differences of a 160-digit solution. Three ways to take the error:
+
+- **J by block, H by block:** (v1, v2) by (r1, r2, tof), each block relative to itself, so that a wrong small entry cannot hide behind a large one.
+- **H weighted:** each block times the size of the steps it is multiplied by (the shorter of radius and chord; the flight time), relative to the largest such product. This is the error of the second-order term of a Newton step.
+
+A defect is an error above 1e-9 that is also above 100 times the floor (how far the exact derivative moves when the inputs move by one unit in the last place), for J by block and for H weighted.
+
+| where | solutions | J by block: median / largest | of its floor | H weighted: median / largest | of its floor | H by block: median / largest | defects |
+|---|---|---|---|---|---|---|---|
+| minimum time, 1e-2 to 1e-5 above | 138 | 2.6e-13 / 3.5e-11 | 5.7 | 7.9e-13 / 1.1e-10 | 5.7 | 7.9e-13 / 1.1e-10 | 0 |
+| minimum time, 1e-5 to 1e-10 above | 130 | 3.7e-13 / 1.5e-10 | 56.5 | 1.1e-12 / 4.6e-10 | 56.5 | 1.1e-12 / 4.6e-10 | 0 |
+| transfer angle near 0 | 289 | 9.1e-16 / 8.1e-15 | 1.5 | 9.2e-16 / 2.3e-14 | 3.4 | 2.0e-15 / 7.0e-11 | 0 |
+| transfer angle near 180 | 292 | 7.6e-16 / 1.1e-14 | — | 5.4e-16 / 3.0e-13 | — | 1.8e-15 / 4.2e-13 | 0 |
+| transfer angle near 360 | 298 | 9.6e-16 / 1.1e-13 | 14.0 | 1.0e-15 / 4.5e-13 | 796.9 | 2.5e-15 / 1.1e-12 | 0 |
+| r1 close to r2, 1e-1 to 1e-4 | 218 | 8.0e-16 / 9.9e-13 | 4.0 | 8.0e-16 / 1.7e-12 | 6.3 | 3.7e-14 / 2.0e-04 | 0 |
+| r1 close to r2, 1e-4 to 1e-8 | 145 | 7.6e-16 / 4.2e-14 | 9.0 | 7.4e-16 / 1.2e-13 | 15.2 | 5.8e-11 / 5.6e+08 | 0 |
+| parabola | 310 | 8.2e-16 / 8.7e-15 | 1.2 | 1.5e-15 / 1.2e-13 | 27.6 | 3.0e-15 / 7.9e-11 | 0 |
+| time of flight 1e4 to 1e22 | 341 | 7.3e-16 / 3.1e-14 | — | 1.1e-15 / 1.9e-13 | — | 1.7e-15 / 3.1e-13 | 0 |
+| table boundaries, both sides | 204 | 9.4e-16 / 2.8e-11 | 7.3 | 1.2e-15 / 8.4e-11 | 1427.2 | 5.4e-15 / 1.7e-06 | 0 |
+
+("—": every error is below 1e-12, so no floor was computed. Raw output: [`results/v21/attack_derivatives.txt`](../results/v21/attack_derivatives.txt).)
+
+- **It found a defect, now fixed.** At the edge of the tables for the longest flights (T around 10¹⁹, M ≥ 1, short-period solution) J was wrong by up to 2.9e-4 and H by up to 6.9e-4. The velocities were right. On such an
+  orbit x differs from 1 by less than its own rounding error allows to resolve, and the derivatives divide by that difference; it is now computed to full precision from the flight time. Versions 2.1.1 and earlier have the defect.
+  Real missions are nowhere near: in low Earth orbit T = 10¹⁹ is about 10¹⁴ years.
+- **H by block looks bad for fast flights over short chords,** and is harmless there. Such a flight is nearly a straight line, v = (r2 − r1)/t, whose second derivatives by position are zero; what is left of that block is rounding of terms
+  that cancel. Its contribution to a step is the weighted column.
+- **Next to the minimum time** the errors are the problem's own: J and H grow without limit there, and are within 57 floors.
+
+`ctest -R sens_attack` checks 56 of the worst problems on every push. It fails on the code before the fix.
+
 ## Speed
 
 `results/v2/timing_extra_m2.txt` (`build/bench_sens`, main set, one M2 performance core, clang 21):

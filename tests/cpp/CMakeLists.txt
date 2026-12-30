@@ -3,7 +3,7 @@ target_link_libraries(test_glam PRIVATE glam::glam)
 # GCC fuses multiply-adds across expressions by default, differently in scalar and vector code; the batch suite
 # checks for equal bits (docs/install.md)
 target_compile_options(test_glam PRIVATE ${_glam_opt} $<$<CXX_COMPILER_ID:GNU>:-ffp-contract=off>)
-set(_suites known status reference roundtrip branches scaling units plane sensitivities threads near_minimum short_flights error_estimate batch sens_extreme backup same_bits linkage)
+set(_suites known status reference roundtrip branches scaling units plane sensitivities threads near_minimum short_flights error_estimate batch sens_extreme sens_attack table_edges backup same_bits linkage)
 foreach(suite ${_suites})
   add_test(NAME glam.${suite} COMMAND test_glam ${suite} ${PROJECT_SOURCE_DIR}/tests/data)
 endforeach()
