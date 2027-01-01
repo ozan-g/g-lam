@@ -26,10 +26,12 @@ jobs:
       - name: Get the Clang kit (the one of windows/downloads.txt)
         run: |
           IFS='|' read -r url file sha _ < <(grep '/llvm-mingw-' windows/downloads.txt | tr -d ' \r')
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$file" "$url"
-          echo "$sha  $RUNNER_TEMP/$file" | sed 's/\\/\//g' | sha256sum -c
-          mkdir "$RUNNER_TEMP/kit" && unzip -q "$RUNNER_TEMP/$file" -d "$RUNNER_TEMP/kit"
-          cygpath -m "$RUNNER_TEMP"/kit/*/bin > kitbin.txt; cygpath -w "$(cat kitbin.txt)" >> "$GITHUB_PATH"
+          T=$(cygpath -u "$RUNNER_TEMP")
+          curl -fsSL --retry 3 -o "$T/$file" "$url"
+          echo "$sha  $T/$file" | sha256sum -c
+          mkdir "$T/kit"
+          "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w "$T/$file")" -C "$(cygpath -w "$T/kit")"
+          cygpath -m "$T"/kit/*/bin > kitbin.txt; cat kitbin.txt; cygpath -w "$(cat kitbin.txt)" >> "$GITHUB_PATH"
       - name: With the header of 2.2.0 (may fail; shows how large the differences are)
         continue-on-error: true
         run: |
