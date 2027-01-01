@@ -5,13 +5,14 @@ Written by `tools/report_v21.py` from [`results/v21/`](../results/v21) and, for 
 
 ## How to read this page
 
-- **One computer.** One performance core of an Apple M2, otherwise idle. The order may be different on Intel and AMD processors, where none of this was timed.
+- **One computer.** One performance core of an Apple M2, otherwise idle. The order may be different on other processors. A similar run on an AMD Ryzen 5 5500: [results_ryzen.md](results_ryzen.md). No Intel processor was timed.
 - **What g-lam 2.1 is here:** the C library, called one problem at a time through its public functions (Python uses the same library). The column
   "C++ headers" is the headers without the tables, that is, the slower 2.0 solver.
 - **Everyone is timed the same way:** in one program, on the same problems, in shuffled order, at `-O3 -mcpu=native` (Clang 21; Fortran by gfortran 16.2).
   In earlier runs, where the linker puts code moved one solver's time by up to 28%, so three programs were built with different layouts, one of them with exactly
   the authors' own flags for EXCALI, ConfluentContour and Fastlambert. Every solver, g-lam included, gets its best median of the three.
   The slowest solvers, which this cannot help enough to matter, were timed in one, and ivLam1 in a program of its own, in two layouts.
+- **Newer version not measured.** EXCALI was changed on 30 December 2026 (8662799), after these measurements. Its authors report 16–23% less time per `excali_solve` call on an Apple M1 Pro, and it can now return first derivatives. We have not measured that version.
 - **Versions.** EXCALI 5eea3af (22 December 2026), ConfluentContour 8b0194a, Fastlambert 0.2.0 (ffe5dfc), ivLam2 2.41 (2.50 gave the same accuracy and
   was no faster), ivLam1 1.06. The others are ports of published code, not the authors' own programs; which ones, and what was changed, is in
   [benchmark_fairness.md](benchmark_fairness.md).

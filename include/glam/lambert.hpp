@@ -594,8 +594,17 @@ namespace detail {
 // Runs run(0) ... run(nt - 1), each on its own thread. If the system refuses to start a thread, the
 // chunks that have none run on the calling thread, so the batch still completes. run must not throw.
 template <class F>
-void run_chunks(std::size_t nt, F& run) {
-    if (nt <= 1) { run(std::size_t{0}); return; }
+void run_chunks(std::size_t nt, F& chunk) {
+    if (nt <= 1) { chunk(std::size_t{0}); return; }
+#if defined(__MINGW32__) && (defined(__x86_64__) || defined(__i386__))
+    // MinGW sets the x87 unit of the main thread to 64-bit precision, while Windows starts other threads with 53. MinGW's
+    // mathematical functions use that unit, so their last bit could depend on the thread: give each thread the caller's setting.
+    unsigned short x87 = 0;
+    __asm__ __volatile__("fnstcw %0" : "=m"(x87));
+    auto run = [&chunk, x87](std::size_t t) { __asm__ __volatile__("fldcw %0" : : "m"(x87)); chunk(t); };
+#else
+    F& run = chunk;
+#endif
     std::vector<std::thread> th;
     th.reserve(nt);
     std::size_t t = 0;

@@ -117,7 +117,7 @@ On nearsame, some of these solvers fail. Exact v2.2 takes 13 ns on the hyperboli
 - **g-lam is not the only robust solver.** EXCALI, a young solver under active development, is close: no failure on the constructed problems, a few on the stress sets. It takes 2.0–2.5 times as long as g-lam without
   revolutions and 1.7 times with them (both called once per solution), and offers no derivatives. Its repository has no licence file, so others cannot yet legally reuse it.
 - **No other solver found in this survey comes close in both speed and robustness.**
-- Results hold for the versions, compiler and machine named here. EXCALI's version of 22 December is up to a third faster than that of 27 November.
+- Results hold for the versions, compiler and machine named here. EXCALI was changed on 30 December 2026 (8662799), after these measurements. Its authors report 16–23% less time per `excali_solve` call on an Apple M1 Pro, and it can now return first derivatives. We have not measured that version. EXCALI's version of 22 December is up to a third faster than that of 27 November.
 
 ## 5. Fairness notes
 

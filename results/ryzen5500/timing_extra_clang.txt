@@ -1,0 +1,20 @@
+== sensitivities (bench_sens, main set: g-lam vs ivLam2), clang
+g-lam vs ivLam2 derivatives on 4000 cases: max rel. difference 1st 4.5e-10, 2nd 7.9e-10
+ns per call   plain solve   + 1st order   + 1st & 2nd order
+g-lam             122.6         361.5              1381.4
+ivLam2                -         399.5              1840.5
+== multi-thread throughput (bench_threads, main set, up to 8 threads as on the M2), clang
+threads   Msolves/s (zero-rev, 1000000 problems per call)
+      1        38.6
+      2        73.0
+      4       100.1
+      8       108.5
+first-order sensitivities, 8 threads: 12.1 M/s
+== multi-thread throughput, all hardware threads, clang
+threads   Msolves/s (zero-rev, 1000000 problems per call)
+      1        38.9
+      2        73.2
+      4        97.5
+      8       107.4
+     12       112.6
+first-order sensitivities, 12 threads: 15.2 M/s

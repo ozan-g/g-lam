@@ -215,8 +215,10 @@ function Get-Checked($url, $dest, $sha) {
     }
     if (-not (Test-Path $dest) -or (Get-FileHash -Algorithm SHA256 $dest).Hash.ToLower() -ne $sha) { Fail "could not download $url (or its checksum is wrong)" }
 }
-function Test-Unpacked($zip, $dest) {  # every file of the zip there, at its full size; returns the wrong ones
+function Test-Unpacked($zip, $dest) {  # every file of the zip there, with the same contents; returns the wrong ones
+    # contents, not only sizes: on one PC 82 of 83 files had the right size and held nothing but zeros
     Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $sha = [Security.Cryptography.SHA256]::Create()
     $bad = New-Object System.Collections.ArrayList
     $z = [IO.Compression.ZipFile]::OpenRead($zip)
     try {
@@ -225,9 +227,12 @@ function Test-Unpacked($zip, $dest) {  # every file of the zip there, at its ful
             $p = Join-Path $dest ($e.FullName -replace "/", "\")
             if (-not (Test-Path -LiteralPath $p)) { [void]$bad.Add("$($e.FullName) is missing"); continue }
             $len = (Get-Item -LiteralPath $p).Length
-            if ($len -ne $e.Length) { [void]$bad.Add("$($e.FullName) has $len bytes instead of $($e.Length)") }
+            if ($len -ne $e.Length) { [void]$bad.Add("$($e.FullName) has $len bytes instead of $($e.Length)"); continue }
+            $a = $e.Open(); $want = [BitConverter]::ToString($sha.ComputeHash($a)); $a.Dispose()
+            $b = [IO.File]::OpenRead($p); $have = [BitConverter]::ToString($sha.ComputeHash($b)); $b.Dispose()
+            if ($have -ne $want) { [void]$bad.Add("$($e.FullName) has other contents") }
         }
-    } finally { $z.Dispose() }
+    } finally { $z.Dispose(); $sha.Dispose() }
     return ,$bad
 }
 function Unpack($zip, $dest) {
@@ -256,6 +261,15 @@ function Unpack($zip, $dest) {
     Set-Content "$dest\.unpacked" "ok"
 }
 $dl = @(Get-Content "$PSScriptRoot\downloads.txt" | Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { ,@($_.Split('|') | ForEach-Object { $_.Trim() }) })
+# If the last run stopped before the programs were built, the PC may have crashed, and files written just before a crash can
+# have their full size and hold only zeros. Check the zips again, unpack the compilers again, copy the kit again.
+if (-not (Test-Path "$State\build.done")) {
+    if (Test-Path "$State\downloads.done") {
+        Event "the last run stopped before the build was done: checking and unpacking everything again"
+        Remove-Item "$State\downloads.done" -Force
+    }
+    foreach ($d in "$W\w64devkit", "$W\llvm-mingw", "$W\repo") { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+}
 if (-not (Test-Path "$State\downloads.done")) {
     Big "Step 0: downloading the tools and the other solvers (about 450 MB, once)"
     foreach ($d in $dl) {

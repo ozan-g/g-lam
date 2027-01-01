@@ -127,7 +127,15 @@ int main(int argc, char** argv) {
     const double loaded = resident_MB();
     for (const Problem& p : zero) with_tables(p, v);
     for (const Problem& p : multi) with_tables(p, v);
-    std::printf("g-lam %s, tables in use: %s\n", glam_version(), glam_uses_tables() ? "yes" : "NO");
+    std::printf("g-lam %s, tables in use: %s, compiler: "
+#ifdef __clang__
+                "clang " __clang_version__
+#elif defined(__GNUC__)
+                "gcc " __VERSION__
+#else
+                "other"
+#endif
+                "\n", glam_version(), glam_uses_tables() ? "yes" : "NO");
     std::printf("resident memory: first solve + %.1f MB, 400,000 random problems + %.1f MB more; the first solve took %.0f us\n", one - before, resident_MB() - loaded, t_first / 1000);
     if (!glam_uses_tables()) std::puts("the figures below do not measure the tables");
 

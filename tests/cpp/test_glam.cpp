@@ -771,7 +771,12 @@ void batch() {
             const glam::Status s = glam::solve(&r1[3 * i], &r2[3 * i], tof[i], mu, o, a, b);
             ok += s == glam::Status::ok;
             ++bad[(int)s];
-            differ += s != st[i] || std::memcmp(a, &v1[3 * i], 24) || std::memcmp(b, &v2[3 * i], 24);
+            if (s != st[i] || std::memcmp(a, &v1[3 * i], 24) || std::memcmp(b, &v2[3 * i], 24)) {
+                double rel = 0;
+                for (std::size_t k = 0; k < 3; ++k)
+                    rel = std::max({rel, std::fabs(a[k] - v1[3 * i + k]) / std::fabs(a[k]), std::fabs(b[k] - v2[3 * i + k]) / std::fabs(b[k])});
+                if (++differ <= 3) std::printf("  round %d, problem %zu: status %d alone, %d in the batch (%d threads), largest relative difference %.2e\n", round, i, (int)s, (int)st[i], 1 + round % 3, rel);
+            }
             if (s == glam::Status::ok) for (int k = 0; k < 3; ++k) if (!std::isfinite(a[k]) || !std::isfinite(b[k])) ++differ;
         }
         CHECK(differ == 0, "round %d: %zu of %zu problems differ", round, differ, n);

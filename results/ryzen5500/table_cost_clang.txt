@@ -1,0 +1,112 @@
+g-lam 2.2.0, tables in use: yes
+resident memory: first solve + 0.1 MB, 400,000 random problems + 7.6 MB more; the first solve took 18 us
+
+| problems, repeated in the same order | different problems | tables | headers | EXCALI |
+|---|---|---|---|---|
+| M = 0                                        |      64 |      75 |     127 |     195 |
+| M = 0                                        |    4096 |      79 |     131 |     212 |
+| M = 0                                        |  200000 |      84 |     134 |     223 |
+| M = 1 to 3                                   |      64 |      99 |     231 |     223 |
+| M = 1 to 3                                   |    4096 |     101 |     226 |     227 |
+| M = 1 to 3                                   |  200000 |     105 |     230 |     235 |
+
+| problems at the boundaries, in random order | different problems | tables | headers | EXCALI |
+|---|---|---|---|---|
+| angle near 0 or 360, M >= 1, first outside   |    1000 |     266 |     230 |     237 |
+| angle near 0 or 360, M >= 1, further outside |    1000 |     332 |     295 |    2461 |
+| angle near 0 or 360, M >= 1, last inside     |    1000 |      98 |     230 |     237 |
+| longest flights, M = 0, first outside        |     694 |     141 |     126 |     183 |
+| longest flights, M = 0, further outside      |     694 |     142 |     126 |     183 |
+| longest flights, M = 0, last inside          |     694 |      72 |     126 |     184 |
+| longest flights, M >= 1, first outside       |     306 |     448 |     408 |     223 |
+| longest flights, M >= 1, further outside     |     306 |     959 |     917 |     223 |
+| longest flights, M >= 1, last inside         |     306 |     100 |     407 |     223 |
+| minimum time, M >= 1, first outside          |    1000 |     263 |     224 |     663 |
+| minimum time, M >= 1, further outside        |    1000 |     536 |     496 |     665 |
+| minimum time, M >= 1, last inside            |    1000 |     102 |     223 |     664 |
+| random, M = 0, inside                        |    1044 |      78 |     128 |     198 |
+| random, M >= 1, inside                       |     956 |     112 |     222 |     224 |
+| seam between cells, M = 0, both sides        |    2000 |      79 |     129 |     196 |
+| seam between cells, M >= 1, both sides       |    2000 |     111 |     223 |     225 |
+| shortest flights, M = 0, first outside       |    1000 |     219 |     200 |     250 |
+| shortest flights, M = 0, further outside     |     992 |     219 |     200 |     290 |
+| shortest flights, M = 0, last inside         |    1000 |      72 |     200 |     249 |
+| ~ any boundary, M = 0, inside and outside mixed |    3388 |     138 |     169 |     229 |
+| ~ any boundary, M >= 1, inside and outside mixed |    4612 |     209 |     252 |     431 |
+
+| other data, 32 random lines of it read between solves | without a solve | tables | headers | EXCALI |
+|---|---|---|---|---|
+|    32 kB, M = 0                            |      52 |     127 |     158 |     239 |
+|   256 kB, M = 0                            |     112 |     155 |     139 |     223 |
+|  1024 kB, M = 0                            |     347 |     119 |     139 |     221 |
+|  4096 kB, M = 0                            |     428 |     111 |     133 |     212 |
+| 16384 kB, M = 0                            |    3072 |     173 |      66 |     219 |
+| 65536 kB, M = 0                            |    3951 |     213 |     154 |     215 |
+|    32 kB, M = 1 to 3                       |      53 |     157 |     258 |     268 |
+|   256 kB, M = 1 to 3                       |     107 |     175 |     244 |     243 |
+|  1024 kB, M = 1 to 3                       |     347 |     149 |     234 |     233 |
+|  4096 kB, M = 1 to 3                       |     416 |     137 |     229 |     225 |
+| 16384 kB, M = 1 to 3                       |    3002 |     122 |     -73 |      -2 |
+| 65536 kB, M = 1 to 3                       |    3959 |     362 |     215 |     414 |
+
+| a single solve after 96 MB of other data (median) | solves | tables | headers | EXCALI |
+|---|---|---|---|---|
+| M = 0                                        |     200 |    3584 |    3072 |    3328 |
+| M = 1 to 3                                   |     200 |    3072 |    3328 |    3584 |
+
+g-lam 2.2.0, tables in use: yes
+resident memory: first solve + 0.1 MB, 400,000 random problems + 7.6 MB more; the first solve took 12 us
+
+| problems, repeated in the same order | different problems | tables | headers | EXCALI |
+|---|---|---|---|---|
+| M = 0                                        |      64 |      75 |     127 |     194 |
+| M = 0                                        |    4096 |      79 |     130 |     212 |
+| M = 0                                        |  200000 |      82 |     132 |     220 |
+| M = 1 to 3                                   |      64 |      99 |     230 |     222 |
+| M = 1 to 3                                   |    4096 |     101 |     225 |     227 |
+| M = 1 to 3                                   |  200000 |     103 |     226 |     233 |
+
+| problems at the boundaries, in random order | different problems | tables | headers | EXCALI |
+|---|---|---|---|---|
+| angle near 0 or 360, M >= 1, first outside   |    1000 |     266 |     228 |     236 |
+| angle near 0 or 360, M >= 1, further outside |    1000 |     330 |     294 |    2427 |
+| angle near 0 or 360, M >= 1, last inside     |    1000 |      97 |     229 |     236 |
+| longest flights, M = 0, first outside        |     694 |     141 |     126 |     183 |
+| longest flights, M = 0, further outside      |     694 |     141 |     125 |     183 |
+| longest flights, M = 0, last inside          |     694 |      71 |     126 |     183 |
+| longest flights, M >= 1, first outside       |     306 |     445 |     405 |     222 |
+| longest flights, M >= 1, further outside     |     306 |     949 |     911 |     222 |
+| longest flights, M >= 1, last inside         |     306 |      99 |     405 |     222 |
+| minimum time, M >= 1, first outside          |    1000 |     260 |     221 |     656 |
+| minimum time, M >= 1, further outside        |    1000 |     532 |     493 |     657 |
+| minimum time, M >= 1, last inside            |    1000 |     101 |     223 |     656 |
+| random, M = 0, inside                        |    1044 |      77 |     127 |     197 |
+| random, M >= 1, inside                       |     956 |     109 |     221 |     223 |
+| seam between cells, M = 0, both sides        |    2000 |      78 |     129 |     196 |
+| seam between cells, M >= 1, both sides       |    2000 |     109 |     222 |     224 |
+| shortest flights, M = 0, first outside       |    1000 |     219 |     199 |     250 |
+| shortest flights, M = 0, further outside     |     992 |     219 |     200 |     290 |
+| shortest flights, M = 0, last inside         |    1000 |      72 |     200 |     250 |
+| ~ any boundary, M = 0, inside and outside mixed |    3388 |     138 |     169 |     224 |
+| ~ any boundary, M >= 1, inside and outside mixed |    4612 |     207 |     253 |     430 |
+
+| other data, 32 random lines of it read between solves | without a solve | tables | headers | EXCALI |
+|---|---|---|---|---|
+|    32 kB, M = 0                            |      52 |     122 |     158 |     238 |
+|   256 kB, M = 0                            |     106 |     125 |     137 |     213 |
+|  1024 kB, M = 0                            |     350 |     111 |     135 |     212 |
+|  4096 kB, M = 0                            |     417 |     102 |     132 |     209 |
+| 16384 kB, M = 0                            |    2897 |     193 |     175 |     234 |
+| 65536 kB, M = 0                            |    3775 |     473 |     210 |     235 |
+|    32 kB, M = 1 to 3                       |      52 |     152 |     255 |     268 |
+|   256 kB, M = 1 to 3                       |     106 |     154 |     234 |     237 |
+|  1024 kB, M = 1 to 3                       |     347 |     145 |     234 |     235 |
+|  4096 kB, M = 1 to 3                       |     412 |     134 |     227 |     233 |
+| 16384 kB, M = 1 to 3                       |    3001 |     180 |     191 |     243 |
+| 65536 kB, M = 1 to 3                       |    3813 |     179 |     249 |     218 |
+
+| a single solve after 96 MB of other data (median) | solves | tables | headers | EXCALI |
+|---|---|---|---|---|
+| M = 0                                        |     200 |    2304 |    2816 |    2816 |
+| M = 1 to 3                                   |     200 |    2816 |    3072 |    3072 |
+

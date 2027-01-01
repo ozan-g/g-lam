@@ -8,6 +8,16 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
+## 2.2.1 — 1 January 2027
+
+A fix for one Windows compiler kit, and measurements. The solver is that of 2.2.0.
+
+- **Measured on an AMD processor:** g-lam and the other solvers on a Ryzen 5 5500 with Windows ([docs/results_ryzen.md](docs/results_ryzen.md)).
+- **Fixed:** built with one Clang kit for Windows (llvm-mingw with the old `msvcrt` library), a batch on several threads could differ from single calls on 1 or 2 of 3,000
+  multi-revolution problems, by at most 5e-14 (relative) in the tests. Worker threads now take over the x87 setting of the calling thread. Other systems were not affected.
+- **Comparisons** now say that EXCALI has a newer version (30 December 2026), which has not been measured.
+- **Benchmark kit:** compares the contents of unpacked files with the zip, not only their sizes, and unpacks the compilers again if an earlier run stopped before the build was done.
+
 ## 2.2.0 — 30 December 2026
 
 A fix, two small functions, and tests. The solver itself is that of 2.1.1; only the derivatives changed.

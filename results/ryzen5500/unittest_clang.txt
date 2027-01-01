@@ -1,0 +1,111 @@
+Test project C:/glam_bench/build/ut_clang
+      Start  1: glam.known
+ 1/42 Test  #1: glam.known .......................   Passed    0.08 sec
+      Start  2: glam.status
+ 2/42 Test  #2: glam.status ......................   Passed    0.05 sec
+      Start  3: glam.reference
+ 3/42 Test  #3: glam.reference ...................   Passed    0.03 sec
+      Start  4: glam.roundtrip
+ 4/42 Test  #4: glam.roundtrip ...................   Passed    0.34 sec
+      Start  5: glam.branches
+ 5/42 Test  #5: glam.branches ....................   Passed    0.24 sec
+      Start  6: glam.scaling
+ 6/42 Test  #6: glam.scaling .....................   Passed    0.01 sec
+      Start  7: glam.units
+ 7/42 Test  #7: glam.units .......................   Passed    0.01 sec
+      Start  8: glam.plane
+ 8/42 Test  #8: glam.plane .......................   Passed    0.01 sec
+      Start  9: glam.sensitivities
+ 9/42 Test  #9: glam.sensitivities ...............   Passed    0.02 sec
+      Start 10: glam.threads
+10/42 Test #10: glam.threads .....................   Passed    0.05 sec
+      Start 11: glam.near_minimum
+11/42 Test #11: glam.near_minimum ................   Passed    0.02 sec
+      Start 12: glam.short_flights
+12/42 Test #12: glam.short_flights ...............   Passed    0.01 sec
+      Start 13: glam.error_estimate
+13/42 Test #13: glam.error_estimate ..............   Passed    0.04 sec
+      Start 14: glam.batch
+14/42 Test #14: glam.batch .......................***Failed    0.07 sec
+[batch]
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 22: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 23: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 25: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 26: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 35: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 43: 2 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 47: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 49: 1 of 3000 problems differ
+122 checks, 8 failures
+
+      Start 15: glam.sens_extreme
+15/42 Test #15: glam.sens_extreme ................   Passed    0.01 sec
+      Start 16: glam.sens_attack
+16/42 Test #16: glam.sens_attack .................   Passed    0.02 sec
+      Start 17: glam.table_edges
+17/42 Test #17: glam.table_edges .................   Passed    0.02 sec
+      Start 18: glam.backup
+18/42 Test #18: glam.backup ......................   Passed    0.41 sec
+      Start 19: glam.same_bits
+19/42 Test #19: glam.same_bits ...................   Passed    0.11 sec
+      Start 20: glam.linkage
+20/42 Test #20: glam.linkage .....................   Passed    0.01 sec
+      Start 21: glam_tables.known
+21/42 Test #21: glam_tables.known ................   Passed    0.18 sec
+      Start 22: glam_tables.status
+22/42 Test #22: glam_tables.status ...............   Passed    0.08 sec
+      Start 23: glam_tables.reference
+23/42 Test #23: glam_tables.reference ............   Passed    0.04 sec
+      Start 24: glam_tables.roundtrip
+24/42 Test #24: glam_tables.roundtrip ............   Passed    0.35 sec
+      Start 25: glam_tables.branches
+25/42 Test #25: glam_tables.branches .............   Passed    0.17 sec
+      Start 26: glam_tables.scaling
+26/42 Test #26: glam_tables.scaling ..............   Passed    0.01 sec
+      Start 27: glam_tables.units
+27/42 Test #27: glam_tables.units ................   Passed    0.01 sec
+      Start 28: glam_tables.plane
+28/42 Test #28: glam_tables.plane ................   Passed    0.01 sec
+      Start 29: glam_tables.sensitivities
+29/42 Test #29: glam_tables.sensitivities ........   Passed    0.01 sec
+      Start 30: glam_tables.threads
+30/42 Test #30: glam_tables.threads ..............   Passed    0.03 sec
+      Start 31: glam_tables.near_minimum
+31/42 Test #31: glam_tables.near_minimum .........   Passed    0.01 sec
+      Start 32: glam_tables.short_flights
+32/42 Test #32: glam_tables.short_flights ........   Passed    0.01 sec
+      Start 33: glam_tables.error_estimate
+33/42 Test #33: glam_tables.error_estimate .......   Passed    0.04 sec
+      Start 34: glam_tables.batch
+34/42 Test #34: glam_tables.batch ................***Failed    0.08 sec
+[batch]
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 26: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 35: 1 of 3000 problems differ
+  FAIL C:/glam_bench/repo/tests/cpp/test_glam.cpp:777: differ == 0  round 49: 1 of 3000 problems differ
+122 checks, 3 failures
+
+      Start 35: glam_tables.sens_extreme
+35/42 Test #35: glam_tables.sens_extreme .........   Passed    0.01 sec
+      Start 36: glam_tables.sens_attack
+36/42 Test #36: glam_tables.sens_attack ..........   Passed    0.01 sec
+      Start 37: glam_tables.table_edges
+37/42 Test #37: glam_tables.table_edges ..........   Passed    0.02 sec
+      Start 38: glam_tables.backup
+38/42 Test #38: glam_tables.backup ...............   Passed    0.38 sec
+      Start 39: glam_tables.same_bits
+39/42 Test #39: glam_tables.same_bits ............   Passed    0.10 sec
+      Start 40: glam_tables.linkage
+40/42 Test #40: glam_tables.linkage ..............   Passed    0.01 sec
+      Start 41: glam.direct_tables
+41/42 Test #41: glam.direct_tables ...............   Passed    0.12 sec
+      Start 42: glam.c_api
+42/42 Test #42: glam.c_api .......................   Passed    0.16 sec
+
+95% tests passed, 2 tests failed out of 42
+
+Total Test time (real) =   3.44 sec
+
+The following tests FAILED:
+	 14 - glam.batch (Failed)
+	 34 - glam_tables.batch (Failed)
+Errors while running CTest

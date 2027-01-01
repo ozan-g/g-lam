@@ -218,7 +218,7 @@ More, with the numbers: [version_2_1.md](version_2_1.md) §1. What it gains over
 ## 8. Validation and limits
 
 - Accuracy: [validation.md](validation.md), [generalisation.md](generalisation.md). Which part does what: [ablation.md](ablation.md).
-- **Compared with other solvers on one machine (Apple M2).** On x86-64 only 1.0 and 2.0 were timed ([version_2.md](version_2.md) §3).
+- **Compared with other solvers on two computers:** an Apple M2 and an AMD Ryzen 5 5500 ([results_ryzen.md](results_ryzen.md)). No Intel processor.
 - **Hand-tuned constants.** The kernel's thresholds (0.02 around the parabola, 5e-4 for the inverse
   series, 0.03 for σ, 1e-6 for double-double) and the table tolerances were chosen by experiment. All
   are visible in the generators and the solver.

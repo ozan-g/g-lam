@@ -1,0 +1,16 @@
+Median ns per problem, gcc build. For mrev sets both solutions: g-lam in one call; g-lam_two_calls, excali and ccs in one call per solution.
+set                          g-lam g-lam_two_calls   g-lam_headers          excali             ccs     fastlambert            izzo          ivlam2          ivlam1    ivlam1_hires         gooding
+main                            78               -             125             214             337             275             236             283               -             205             534
+hyperbolic                      76               -             123             241             381             276             226             324               -             253             508
+nearpara                        67               -             130             172             279             192             336             253               -             132             466
+longtof                         69               -             118             192             294             320             209             318               -             110             537
+near180                         68               -             125             226             344             281             233             298               -             165             536
+near0                           69               -             119             182             321             230             248             280               -             153             519
+near360                         74               -             124             211             332             280             231             279               -             167             541
+nearsame                        73               -             159             253             897             341             281             144               -              75             526
+mrev1                          130             190             275             461             593               -             638             470               -               -            1097
+mrev5                          130             188             249             459             704               -             575             458               -               -            1073
+mrev20                         130             188             264             459             704               -             567             455               -               -            1050
+mrev100                        138             188             246             459             703               -             566             454               -               -            1088
+mrev1000                       130             188             245             457             702               -             565             454               -               -            1859
+mrev100000                     130             188             246             458             703               -             563             641               -               -           84491

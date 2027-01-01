@@ -61,7 +61,7 @@ cmake --install build --prefix /your/prefix
 ```
 
 ```cmake
-find_package(glam 2.2.0 CONFIG REQUIRED)
+find_package(glam 2.2.1 CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE glam::tables)   # C++ API with the solution tables (fastest; adds 8 MB)
 target_link_libraries(your_target PRIVATE glam::glam)     # or: C++ API, headers only
 target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
@@ -71,7 +71,7 @@ target_link_libraries(your_c_target PRIVATE glam::glam_c) # C shared library
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.2.0)
+FetchContent_Declare(glam GIT_REPOSITORY https://github.com/ozan-g/g-lam.git GIT_TAG v2.2.1)
 FetchContent_MakeAvailable(glam)
 target_link_libraries(your_target PRIVATE glam::tables)
 ```
