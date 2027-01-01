@@ -141,7 +141,7 @@ no answer, on accuracy samples of the same distributions:
 
 ## 8. Not yet done [O]
 
-- **Intel and AMD processors.** No comparison with other solvers was timed there. The order could differ.
-- **Windows timings.** The scripts in `windows/` repeat the campaign on a Windows PC; they have not been run on a quiet one. Accuracy there has been checked for 2.1.1 (`results/windows_github/`).
+- **Intel processors.** No comparison with other solvers was timed there. On one AMD processor it was: [results_ryzen.md](results_ryzen.md).
+- **Windows timings on more than one PC.** One run of the scripts in `windows/` on a Ryzen 5 5500 (`results/ryzen5500/`).
 - **Batch functions** of the other solvers, and Fastlambert's AVX-512 mode, which its author recommends.
 - **ivLam built with Intel Fortran, and ivLam1 with several revolutions** (needs its 930 MB tables).

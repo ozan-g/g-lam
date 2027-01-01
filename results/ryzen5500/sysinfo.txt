@@ -1,0 +1,9 @@
+kit: dev   quick: False   started: 2026-12-31T03:40:58
+CPU: AMD Ryzen 5 5500   cores: 6   threads: 12   max clock: 3600 MHz   L2: 3072 KB   L3: 16384 KB
+RAM: 32 GB (8 GB @ 2133 MT/s, 8 GB @ 2133 MT/s, 8 GB @ 2133 MT/s, 8 GB @ 2133 MT/s)
+board: Gigabyte Technology Co., Ltd. B550 AORUS ELITE V2
+OS: Microsoft Windows 10 Home 10.0.19045 build 19045
+power plan: Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+virtualization-based security status (0 off, 2 running): 0
+antivirus: Windows Defender   Defender real-time protection: True
+timing steps are pinned to logical processor 2 (affinity mask 0x4), except extra_*

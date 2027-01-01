@@ -38,7 +38,7 @@ One solve reads one cell of 832 bytes (13 cache lines of 64 bytes) and one entry
 | M = 1 | 445 kB | 98 kB | 98.58% |
 | M = 5 / 20 / 1000 | 408 / 411 / 388 kB | | 96.6 / 96.5 / 96.5% |
 
-So the working set is larger than L1 on any processor, and fits in an L2 cache of 1 MB; with 512 KB (AMD Zen 3, for example) most solves would find their cell there and the rest in L3. That last sentence is arithmetic, not a measurement.
+So the working set is larger than L1 on any processor, and fits in an L2 cache of 1 MB; with 512 KB (AMD Zen 3, for example) most solves would find their cell there and the rest in L3. The part about 512 KB is arithmetic, not a measurement; on such a processor (Ryzen 5 5500) the time per solve at M = 0 rose from 70 ns with 64 different problems to 76 with 200,000, and without tables from 116 to 125 (`results/ryzen5500/table_cost_gcc.txt`).
 
 ## 3. Repeated and new problems
 

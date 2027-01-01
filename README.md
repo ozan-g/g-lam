@@ -61,8 +61,8 @@ Where another solver is better: [docs/limitations.md](docs/limitations.md) §5.
 - an extended-precision solver;
 - flight-qualified software.
 
-It has been compared for speed with other solvers on one CPU so far (Apple M2). On x86-64, 2.0 was timed
-only against 1.0: 11–39% less time per call. The accuracy of 2.1.1 has also been checked on x86-64 Windows, on the
+It has been compared for speed with other solvers on two computers: an Apple M2, and a PC with an AMD Ryzen 5 5500
+([docs/results_ryzen.md](docs/results_ryzen.md)). No Intel processor has been measured. The accuracy of 2.1.1 has also been checked on x86-64 Windows, on the
 same reference sets, with Microsoft's compiler, Clang and GCC ([results/windows_github](results/windows_github/README.md)).
 
 ## Install
@@ -174,7 +174,9 @@ g-lam is meant for the cases where that is not so:
 - geometries where other solvers can fail or lose accuracy: transfer angles near 0°, 180° or 360°, nearly coincident
   endpoints, very short or long flights, many revolutions.
 
-The speed comparisons with other solvers were made on one computer, an Apple M2. On x86-64, 2.0 has only been timed against 1.0.
+The speed comparisons with other solvers were made on two computers. On each, g-lam was the fastest on all 14 timing sets among the solvers that solve at least
+99% of the set: 1.7 to 3.7 times faster than the next one on an Apple M2, 2.0 to 4.2 times on an AMD Ryzen 5 5500 ([docs/results_ryzen.md](docs/results_ryzen.md)).
+For first derivatives alone ivLam2 was slightly faster on the Ryzen in one of two builds. Other processors may differ.
 
 ## Check it yourself
 

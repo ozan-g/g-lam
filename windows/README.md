@@ -13,7 +13,7 @@ of `windows/bench.sh`.
 `val-data`, made by `zsh tools/make_val_data.sh upload`, and every file is checked against
 `data/val.SHA256SUMS`. Results: `results/windows_github/`.
 
-The timing steps need a quiet PC of your own. Run `RUN_ME.bat` from a clone of the repository.
+The timing steps need a quiet PC of your own. Results from one, an AMD Ryzen 5 5500: [`docs/results_ryzen.md`](../docs/results_ryzen.md). Run `RUN_ME.bat` from a clone of the repository.
 The timing sets are generated during the build by the same programs and seed as on the M2 (the
 mission scenarios are timed only if `data/scenarios/timing/` has been made as described in
 `docs/reproducing.md`). `-Quick` uses small sets.

@@ -145,8 +145,8 @@ Its header shows the timing command. `validation/v21/against_v2.py` and `validat
 the third-party solvers, builds everything with both compilers and repeats the M2 campaign: unit
 tests, same-harness timing, survey, accuracy on all 2.6 M problems, derivatives. The
 hand-started workflow **Windows accuracy (2.6 M)** runs its accuracy steps on a GitHub Windows
-machine: `results/windows_github/`. The timing steps have not been run on a quiet Windows PC
-(`docs/limitations.md` §3).
+machine: `results/windows_github/`. The timing steps have been run on one PC, an AMD Ryzen 5 5500:
+`results/ryzen5500/`, summarised by `python tools/report_ryzen.py` in `docs/results_ryzen.md`.
 
 ## Measured run times (Apple M2, 8 cores, 27 November 2026)
 

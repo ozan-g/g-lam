@@ -8,6 +8,13 @@ Versions follow [Semantic Versioning](https://semver.org/). The stable interface
 
 Breaking changes to these interfaces bump the major version.
 
+## Unreleased
+
+- **Measured on an AMD processor:** g-lam and the other solvers on a Ryzen 5 5500 with Windows ([docs/results_ryzen.md](docs/results_ryzen.md)).
+- **Known fault, probable fix not yet tested on Windows:** built with one Clang kit for Windows (llvm-mingw with the old `msvcrt` library), a batch on several threads could differ
+  from single calls on 1 or 2 of 3,000 multi-revolution problems. Worker threads now take over the x87 setting of the calling thread. Other systems are not affected.
+- **Benchmark kit:** compares the contents of unpacked files with the zip, not only their sizes, and unpacks the compilers again if an earlier run stopped before the build was done.
+
 ## 2.2.0 — 30 December 2026
 
 A fix, two small functions, and tests. The solver itself is that of 2.1.1; only the derivatives changed.

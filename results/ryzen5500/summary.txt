@@ -1,0 +1,38 @@
+g-lam test run finished 2026-12-31T03:43:54, kit dev, 3 min (this session)
+unit tests (gcc): 100% tests passed out of 42
+unit tests (clang): 95% tests passed, 2 tests failed out of 42
+all steps completed
+
+Median ns per problem, gcc build. For mrev sets both solutions: g-lam in one call; g-lam_two_calls, excali and ccs in one call per solution.
+set                          g-lam g-lam_two_calls   g-lam_headers          excali             ccs     fastlambert            izzo          ivlam2          ivlam1    ivlam1_hires         gooding
+main                            78               -             125             214             337             275             236             283               -             205             534
+hyperbolic                      76               -             123             241             381             276             226             324               -             253             508
+nearpara                        67               -             130             172             279             192             336             253               -             132             466
+longtof                         69               -             118             192             294             320             209             318               -             110             537
+near180                         68               -             125             226             344             281             233             298               -             165             536
+near0                           69               -             119             182             321             230             248             280               -             153             519
+near360                         74               -             124             211             332             280             231             279               -             167             541
+nearsame                        73               -             159             253             897             341             281             144               -              75             526
+mrev1                          130             190             275             461             593               -             638             470               -               -            1097
+mrev5                          130             188             249             459             704               -             575             458               -               -            1073
+mrev20                         130             188             264             459             704               -             567             455               -               -            1050
+mrev100                        138             188             246             459             703               -             566             454               -               -            1088
+mrev1000                       130             188             245             457             702               -             565             454               -               -            1859
+mrev100000                     130             188             246             458             703               -             563             641               -               -           84491
+
+Median ns per problem, clang build. For mrev sets both solutions: g-lam in one call; g-lam_two_calls, excali and ccs in one call per solution.
+set                          g-lam g-lam_two_calls   g-lam_headers          excali             ccs     fastlambert            izzo          ivlam2          ivlam1    ivlam1_hires         gooding
+main                            86               -             134             213             337             279             228             285               -             202             592
+hyperbolic                      85               -             137             241             380             280             218             325               -             237             567
+nearpara                        78               -             137             173             279             189             333             256               -             135             538
+longtof                         82               -             128             192             296             328             210             320               -             112             594
+near180                         79               -             133             225             345             282             225             298               -             168             594
+near0                           80               -             131             182             323             237             244             283               -             158             578
+near360                         88               -             132             211             333             292             224             281               -             173             605
+nearsame                        86               -             167             252             896             344             274             146               -              76             585
+mrev1                          109             194             263             462             593               -             619             472               -               -            1170
+mrev5                          109             195             238             461             705               -             555             460               -               -            1145
+mrev20                         109             194             236             460             704               -             548             458               -               -            1120
+mrev100                        109             194             236             460             703               -             546             456               -               -            1156
+mrev1000                       109             194             235             458             703               -             545             456               -               -            1923
+mrev100000                     109             194             235             458             703               -             543             641               -               -           84533

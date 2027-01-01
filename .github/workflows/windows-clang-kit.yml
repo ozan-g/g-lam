@@ -1,0 +1,73 @@
+name: Windows kit checks (Clang threads, damaged files)
+
+# Unit tests with the Clang kit for Windows on which a batch on several threads differed in the last bits from single calls
+# (docs/limitations.md, section 3). First with the header of 2.2.0, to see the fault; then with the present one, which must pass.
+# Started by hand, or by a push to the branch windows-clang-test.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-clang-test]
+
+permissions:
+  contents: read
+
+jobs:
+  threads:
+    name: llvm-mingw, msvcrt
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # for the tag v2.2.0
+      - name: Get the Clang kit (the one of windows/downloads.txt)
+        run: |
+          IFS='|' read -r url file sha _ < <(grep '/llvm-mingw-' windows/downloads.txt | tr -d ' \r')
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$file" "$url"
+          echo "$sha  $RUNNER_TEMP/$file" | sed 's/\\/\//g' | sha256sum -c
+          mkdir "$RUNNER_TEMP/kit" && unzip -q "$RUNNER_TEMP/$file" -d "$RUNNER_TEMP/kit"
+          cygpath -m "$RUNNER_TEMP"/kit/*/bin > kitbin.txt; cygpath -w "$(cat kitbin.txt)" >> "$GITHUB_PATH"
+      - name: With the header of 2.2.0 (may fail; shows how large the differences are)
+        continue-on-error: true
+        run: |
+          cp include/glam/lambert.hpp now.hpp
+          git show v2.2.0:include/glam/lambert.hpp > include/glam/lambert.hpp
+          K=$(cat kitbin.txt); r=0
+          cmake -S . -B old -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER="$K/clang.exe" -DCMAKE_CXX_COMPILER="$K/clang++.exe" -DGLAM_BUILD_EXAMPLES=OFF && cmake --build old || r=1
+          cp now.hpp include/glam/lambert.hpp
+          [ $r = 0 ] && ctest --test-dir old -R batch --output-on-failure
+      - name: With the present header (must pass)
+        run: |
+          K=$(cat kitbin.txt); git diff --exit-code include
+          cmake -S . -B new -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER="$K/clang.exe" -DCMAKE_CXX_COMPILER="$K/clang++.exe" -DGLAM_BUILD_EXAMPLES=OFF
+          cmake --build new
+          for i in 1 2 3; do ctest --test-dir new -R batch --output-on-failure; done
+          ctest --test-dir new --output-on-failure
+
+  unpack:
+    name: The kit finds damaged files
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zeros of the right length, a wrong size and a missing file are found (Windows PowerShell 5, as RUN_ME.bat uses)
+        shell: powershell
+        run: |
+          $errs = $null
+          $ast = [Management.Automation.Language.Parser]::ParseFile("$PWD\windows\kit.ps1", [ref]$null, [ref]$errs)
+          if ($errs.Count) { $errs; exit 1 }
+          $f = $ast.Find({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] -and $args[0].Name -eq "Test-Unpacked" }, $true)
+          . ([scriptblock]::Create($f.Extent.Text))
+          $t = "$env:RUNNER_TEMP\unpack"; New-Item -ItemType Directory "$t\src\sub" | Out-Null
+          foreach ($n in "good.txt", "zeros.txt", "short.txt", "sub\gone.txt") { Set-Content "$t\src\$n" ("contents of $n " * 1000) }
+          Compress-Archive "$t\src\*" "$t\a.zip"; Expand-Archive "$t\a.zip" "$t\out"
+          $clean = Test-Unpacked "$t\a.zip" "$t\out"
+          Write-Host "undamaged: $($clean.Count) wrong files"
+          [IO.File]::WriteAllBytes("$t\out\zeros.txt", (New-Object byte[] (Get-Item "$t\out\zeros.txt").Length))
+          [IO.File]::WriteAllBytes("$t\out\short.txt", (New-Object byte[] 5)); Remove-Item "$t\out\sub\gone.txt"
+          $bad = Test-Unpacked "$t\a.zip" "$t\out"
+          $bad | ForEach-Object { Write-Host "  $_" }
+          if ($clean.Count -ne 0 -or $bad.Count -ne 3 -or -not ($bad -match "zeros.txt has other contents")) { exit 1 }
